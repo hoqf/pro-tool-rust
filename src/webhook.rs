@@ -72,7 +72,7 @@ fn need_hooks(app: &App) -> Result<Vec<String>, PlanError> {
 
 /// A request with a JSON body. Returns (HTTP status, body); Err is a connection problem.
 pub fn call(method: &str, url: &str, body: &Value, timeout: u64) -> Result<(u16, String), String> {
-    let req = if method == "PATCH" { ureq::patch(url) } else { ureq::post(url) };
+    let req = if method == "PATCH" { crate::accounts::agent().patch(url) } else { crate::accounts::agent().post(url) };
     let mut r = req.content_type("application/json").config().timeout_global(Some(Duration::from_secs(timeout)))
         .http_status_as_error(false).build().send(body.to_string().as_str()).map_err(|e| e.to_string())?;
     let status = r.status().as_u16();

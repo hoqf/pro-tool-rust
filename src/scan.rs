@@ -306,7 +306,7 @@ fn set_dict_msg(app: &App, text: String, kind: &str) {
 fn download_dict(app: Shared, code: String) {
     let name = lang_name(&code).to_string();
     let res = (|| -> Result<(), String> {
-        let mut r = ureq::get(&DICT_URL.replace("{code}", &code)).config().timeout_global(Some(Duration::from_secs(60)))
+        let mut r = crate::accounts::agent().get(&DICT_URL.replace("{code}", &code)).config().timeout_global(Some(Duration::from_secs(60)))
             .http_status_as_error(false).build().call().map_err(|e| e.to_string())?;
         if r.status() != 200 {
             return Err(format!("server answered HTTP {}", r.status().as_u16()));
@@ -351,7 +351,7 @@ fn described_words(text: &str) -> Result<(Vec<String>, Vec<String>, bool), PlanE
     }
     let (mut found, mut failed) = (seeds.clone(), 0);
     for w in &seeds {
-        let res = ureq::get(DESCRIBE_URL).query("ml", w).query("max", "80").config()
+        let res = crate::accounts::agent().get(DESCRIBE_URL).query("ml", w).query("max", "80").config()
             .timeout_global(Some(Duration::from_secs(10))).build().call()
             .map_err(|e| e.to_string())
             .and_then(|mut r| r.body_mut().read_to_string().map_err(|e| e.to_string()));
@@ -790,7 +790,7 @@ enum Outcome {
 
 fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook_cfg, hook_done): (Vec<String>, crate::webhook::HookCfg, bool)) {
     let sc = &app.scan;
-    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false)
+    let agent: ureq::Agent = ureq::Agent::config_builder().tls_config(crate::accounts::tls()).http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(15))).build().into();
     let mut pacer = Pacer::new(p.dmin, p.dmax);
     let mut cooldown: HashMap<String, Instant> = HashMap::new();   // token -> when its rate limit ends

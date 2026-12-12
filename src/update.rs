@@ -130,7 +130,7 @@ fn download_and_swap(m: &Value) -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| fail(e.to_string()))?;
     let (new, old) = (exe.with_extension("exe.new"), exe.with_extension("exe.old"));
     let url = m["url"].as_str().unwrap_or("");
-    let mut r = ureq::get(url).config().timeout_global(Some(Duration::from_secs(120))).build().call().map_err(|e| fail(e.to_string()))?;
+    let mut r = crate::accounts::agent().get(url).config().timeout_global(Some(Duration::from_secs(120))).build().call().map_err(|e| fail(e.to_string()))?;
     let want = m["size"].as_u64().unwrap_or(0);
     let mut reader = r.body_mut().with_config().limit(want + 1).reader();
     let mut file = std::fs::File::create(&new).map_err(|e| fail(e.to_string()))?;

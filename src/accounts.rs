@@ -8,9 +8,21 @@ use std::time::Duration;
 
 pub const ME_URL: &str = "https://discord.com/api/v9/users/@me";
 
+/// Every web request goes through Windows' own TLS and certificate store (no bundled C crypto library,
+/// whose build paths would otherwise end up inside the exe).
+pub fn tls() -> ureq::tls::TlsConfig {
+    ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls)
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier).build()
+}
+
+pub fn agent() -> &'static ureq::Agent {
+    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    AGENT.get_or_init(|| ureq::Agent::config_builder().tls_config(tls()).build().into())
+}
+
 /// A GET with a token. Returns (HTTP status, body); Err is a connection problem.
 pub fn get(url: &str, token: Option<&str>, timeout: u64) -> Result<(u16, String), String> {
-    let mut req = ureq::get(url).header("Content-Type", "application/json");
+    let mut req = agent().get(url).header("Content-Type", "application/json");
     if let Some(t) = token {
         req = req.header("Authorization", t);
     }
