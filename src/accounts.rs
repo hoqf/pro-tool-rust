@@ -22,7 +22,7 @@ pub fn get(url: &str, token: Option<&str>, timeout: u64) -> Result<(u16, String)
 }
 
 /// Why Discord turned a token away, in plain words.
-fn token_problem(status: u16, body: &str) -> String {
+pub fn token_problem(status: u16, body: &str) -> String {
     if status == 401 {
         return "rejected - invalid or expired (401)".into();
     }
@@ -138,6 +138,9 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &App) -> Result<Value,
             let msg = match path.rsplit('/').next().unwrap_or("") {
                 "use" => {
                     s.token = s.accounts[i].token.clone();
+                    if app.scan.running() {
+                        app.scan.add_log(&format!("Switched to account '{}'", s.accounts[i].label), "info");
+                    }
                     format!("Using {}", s.accounts[i].label)
                 }
                 "remove" => {

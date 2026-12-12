@@ -18,6 +18,7 @@ const MAX_BODY: usize = 40 * 1024 * 1024;
 pub struct App {
     pub store: Store,
     pub secrets: Mutex<Secrets>,
+    pub scan: crate::scan::Scan,
 }
 
 pub type Shared = Arc<App>;
@@ -80,7 +81,7 @@ fn get_header<'a>(req: &'a Request, name: &'static str) -> &'a str {
     req.headers().iter().find(|h| h.field.equiv(name)).map(|h| h.value.as_str()).unwrap_or("")
 }
 
-fn handle(mut req: Request, app: &App) {
+fn handle(mut req: Request, app: &Shared) {
     // local only: refuse other Host names (blocks DNS-rebinding pages)
     let host = get_header(&req, "Host").to_ascii_lowercase();
     let host = host.rsplit_once(':').map(|(h, p)| if p.bytes().all(|b| b.is_ascii_digit()) { h } else { host.as_str() })
@@ -95,7 +96,10 @@ fn handle(mut req: Request, app: &App) {
     if *req.method() == Method::Get {
         return match path.as_str() {
             "/api/config" => respond_json(req, 200, &config(app)),
-            "/api/state" => respond_json(req, 200, &idle_state(app)),
+            "/api/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::scan::snapshot(app, since))
+            }
             "/api/results" => results(req, app, &query),
             _ => static_file(req, &path),
         };
@@ -152,11 +156,11 @@ fn config(app: &App) -> Value {
         "settings": settings,
         "presets": presets,
         "secrets": app.secrets.lock().unwrap_or_else(|e| e.into_inner()).public(),
-        "languages": [],
-        "dict_label": "Off (all combinations)",
-        "dict_msg": {"text": "", "kind": "muted"},
+        "languages": app.scan.languages(&app.store),
+        "dict_label": app.scan.dict_label(&cfg),
+        "dict_msg": app.scan.dict_msg.lock().unwrap_or_else(|e| e.into_inner()).clone(),
         "history": count_lines(&p.checked),
-        "results_file": p.results.to_string_lossy(),
+        "results_file": crate::scan::results_file(&app.store, &cfg).to_string_lossy(),
         "data_dir": p.dir.to_string_lossy(),
         "is_windows": cfg!(windows),
         "credit": CREDIT,
@@ -166,17 +170,8 @@ fn config(app: &App) -> Value {
     })
 }
 
-/// No scan yet (stage 1): the page polls this for the scan's state.
-fn idle_state(app: &App) -> Value {
-    let s = app.secrets.lock().unwrap_or_else(|e| e.into_inner());
-    json!({"running": false, "paused": false, "status": "Ready.", "status_kind": "muted",
-           "stats": {"checked": 0, "available": 0, "taken": 0, "errors": 0}, "total": 0, "elapsed": 0,
-           "eta": 0, "pace": 0, "found": [], "errors_pending": 0, "account": "", "active": s.active_index(),
-           "switches": 0, "token_alerts": s.alerts, "log": [], "seq": 0})
-}
-
 fn results(req: Request, app: &App, query: &str) {
-    let file = &app.store.paths.results;
+    let file = &crate::scan::results_file(&app.store, &app.store.merged());
     let names: Vec<String> = std::fs::read_to_string(file).unwrap_or_default()
         .lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect();
     if query.split('&').any(|kv| kv.starts_with("download=")) {
@@ -194,7 +189,10 @@ fn count_lines(path: &std::path::Path) -> usize {
 
 // ------------------------------------------------------------------ POST handlers
 
-fn post(path: &str, body: &Map<String, Value>, app: &App) -> Option<Result<Value, PlanError>> {
+fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
+    if let Some(r) = crate::scan::handle(path, body, app) {
+        return Some(r);
+    }
     Some(match path {
         "/api/settings" => {
             app.store.patch(Store::clean(body));

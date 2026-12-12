@@ -17,11 +17,14 @@ tao = "0.34"
 wry = "0.53"
 base64 = "0.22"
 ureq = "3"
+rand = "0.9"
+unicode-normalization = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.60", features = [
     "Win32_Foundation",
     "Win32_Security_Cryptography",
+    "Win32_System_SystemInformation",
 ] }
 
 [profile.release]

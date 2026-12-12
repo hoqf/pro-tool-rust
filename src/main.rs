@@ -3,6 +3,8 @@
 #![recursion_limit = "256"]   // the default settings list is one big json! block
 
 mod accounts;
+mod names;
+mod scan;
 mod secrets;
 mod server;
 mod settings;
@@ -54,7 +56,7 @@ fn main() {
     };
     let store = settings::Store::new(settings::Paths::new(&a.data.unwrap_or_else(default_data_dir)));
     let secrets = secrets::Secrets::load(&store);
-    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets) });
+    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default() });
     println!("Pro Tool - {}\nData folder: {}\nOpen: {url}", server::CREDIT, app.store.paths.dir.display());
 
     if a.headless {
