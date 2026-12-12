@@ -12,7 +12,7 @@ a small, fast Windows app with the same look and the same data files.
 | 1 | Window, local server, page, settings, encrypted accounts (read) | ✅ |
 | 2 | Accounts: add, test, replace, import, cycle, profile pictures (auto-switch comes with scanning) | ✅ |
 | 3 | Scanning: names, real words, word builder, ratings, pacing, auto-switch, results, history, presets, test mode | ✅ |
-| 4 | Webhooks: cards, send, rename, pings, summary, live scoreboard | |
+| 4 | Webhooks: cards, send, rename, name and picture, found-name messages, summary, live scoreboard | ✅ |
 | 5 | Tray icon, notifications, minimize to background, test mode | |
 | 6 | Signed self-updates | |
 | 7 | Setup: install, repair, uninstall | |

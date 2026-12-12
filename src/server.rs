@@ -166,7 +166,7 @@ fn config(app: &App) -> Value {
         "credit": CREDIT,
         "favourites": favourites,
         "signup_url": "https://discord.com/register",
-        "templates": [],
+        "templates": crate::webhook::templates(),
     })
 }
 
@@ -190,7 +190,7 @@ fn count_lines(path: &std::path::Path) -> usize {
 // ------------------------------------------------------------------ POST handlers
 
 fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
-    if let Some(r) = crate::scan::handle(path, body, app) {
+    if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

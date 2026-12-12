@@ -8,6 +8,7 @@ mod scan;
 mod secrets;
 mod server;
 mod settings;
+mod webhook;
 mod window;
 
 use std::path::PathBuf;
@@ -59,6 +60,8 @@ fn main() {
     let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default() });
     println!("Pro Tool - {}\nData folder: {}\nOpen: {url}", server::CREDIT, app.store.paths.dir.display());
 
+    let board = app.clone();
+    std::thread::spawn(move || webhook::live_board(board));
     if a.headless {
         server::serve(server, app);
         return;

@@ -58,8 +58,8 @@ pub fn now_secs() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
 
-/// Local time as HH:MM:SS, for the log.
-fn clock() -> String {
+/// Local date and time: [year, month, day, hour, minute, second].
+pub fn local_now() -> [u16; 6] {
     #[cfg(windows)]
     {
         use windows_sys::Win32::System::SystemInformation::GetLocalTime;
@@ -69,13 +69,19 @@ fn clock() -> String {
             GetLocalTime(&mut t);
             t
         };
-        format!("{:02}:{:02}:{:02}", t.wHour, t.wMinute, t.wSecond)
+        [t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond]
     }
     #[cfg(not(windows))]
     {
-        let s = now_secs() as u64 % 86400;
-        format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+        let s = now_secs() as u64 % 86400;   // shortcut: UTC and no date off Windows; the app only ships for Windows
+        [1970, 1, 1, (s / 3600) as u16, (s / 60 % 60) as u16, (s % 60) as u16]
     }
+}
+
+/// Local time as HH:MM:SS, for the log.
+fn clock() -> String {
+    let [.., h, m, s] = local_now();
+    format!("{h:02}:{m:02}:{s:02}")
 }
 
 /// 1234567 -> "1,234,567" (Python's {:,}).
@@ -659,6 +665,17 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
     if token.is_empty() {
         return Err(plan_err("No token", "Add your token first (Account tab), or turn on Test mode in Personalization."));
     }
+    let hooks = if b(&cfg, "hook_on") {
+        let urls = crate::webhook::hooks(app);
+        if urls.is_empty() {
+            return Err(plan_err("Webhook", "Webhook notifications are on but no Discord webhook URL is set (Webhook tab)."));
+        }
+        crate::webhook::check_hooks(&urls)?;
+        urls
+    } else {
+        vec![]
+    };
+    let hook = (hooks, crate::webhook::hook_cfg(&cfg), b(&cfg, "hook_done"));
     let auto_switch = b(&cfg, "auto_switch");
     if auto_switch && app.secrets.lock().unwrap_or_else(|e| e.into_inner()).accounts.iter().filter(|a| !a.bad).count() < 2 {
         app.scan.add_log("Auto-switch is on, but you have fewer than 2 usable saved accounts, so rate limits will just be waited out.", "warn");
@@ -681,7 +698,7 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
     app.scan.running.store(true, SeqCst);
     let a = app.clone();
     let eta = total * p.delay;
-    std::thread::spawn(move || run(&a, &p, token, auto_switch));
+    std::thread::spawn(move || run(&a, &p, token, auto_switch, hook));
     Ok(json!({"ok": true, "total": num(total), "eta": eta}))
 }
 
@@ -771,7 +788,7 @@ enum Outcome {
     Error(String),
 }
 
-fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool) {
+fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook_cfg, hook_done): (Vec<String>, crate::webhook::HookCfg, bool)) {
     let sc = &app.scan;
     let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(15))).build().into();
@@ -789,6 +806,7 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool) {
     let mut reason = "Finished".to_string();
     let t0 = now_secs();
     let mut rng = rand::rng();
+    let mut found_names: Vec<String> = vec![];
 
     for_each_name(p, &mut |name: &str| {
         if sc.stop.load(SeqCst) {
@@ -908,7 +926,10 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool) {
                 if let Err(e) = saved {
                     sc.add_log(&format!("Couldn't save '{name}' to {}: {e}", rfile.display()), "err");
                 }
-                // webhook messages for found names come in stage 4; notifications in stage 5
+                if !hooks.is_empty() {
+                    crate::webhook::announce(app, &hooks, &hook_cfg, name, n.available, n.checked);
+                }
+                found_names.push(name.to_string());
                 n.available += 1;
                 n.checked += 1;
                 let mut st = guard(&sc.st);
@@ -949,6 +970,9 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool) {
     }
     if low_rated > 0 {
         sc.add_log(&format!("Skipped {} names not rated {}.", commas(low_rated), range_text(p.rating.unwrap_or((0, 10)))), "info");
+    }
+    if !hooks.is_empty() && hook_done && reason != "Token not working" {
+        crate::webhook::summary(app, &hooks, hook_cfg.color, &reason, [n.checked, n.available, n.taken, n.errors], now_secs() - t0, &found_names);
     }
     let kind = if reason == "Token not working" { "err" } else { "idle" };
     finish(app, reason.split(':').next().unwrap_or("").to_string(), kind);
