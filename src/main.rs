@@ -3,6 +3,7 @@
 #![recursion_limit = "256"]   // the default settings list is one big json! block
 
 mod accounts;
+mod icon;
 mod names;
 mod scan;
 mod secrets;

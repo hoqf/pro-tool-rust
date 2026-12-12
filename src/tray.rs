@@ -9,8 +9,6 @@ pub enum TrayEvent {
     Quit,
 }
 
-static ICON: &[u8] = include_bytes!("../web/icons/app.ico");
-
 #[cfg(windows)]
 mod win {
     use super::*;
@@ -38,19 +36,6 @@ mod win {
             out[i] = c;
         }
         out
-    }
-
-    /// The image in app.ico closest to `size` pixels, as an icon handle.
-    pub fn icon(size: i32) -> HICON {
-        let count = u16::from_le_bytes([ICON[4], ICON[5]]) as usize;
-        let best = (0..count).map(|i| &ICON[6 + 16 * i..22 + 16 * i])
-            .min_by_key(|e| ((if e[0] == 0 { 256 } else { e[0] as i32 }) - size).abs());
-        let Some(e) = best else { return null_mut() };
-        let len = u32::from_le_bytes([e[8], e[9], e[10], e[11]]) as usize;
-        let off = u32::from_le_bytes([e[12], e[13], e[14], e[15]]) as usize;
-        let Some(img) = ICON.get(off..off + len) else { return null_mut() };
-        // SAFETY: img is a complete icon image (BMP or PNG) inside the embedded file.
-        unsafe { CreateIconFromResourceEx(img.as_ptr(), len as u32, 1, 0x0003_0000, size, size, 0) }
     }
 
     fn menu(hwnd: HWND) {
@@ -112,8 +97,8 @@ mod win {
                 nid.uID = 7001;
                 nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE;
                 nid.uCallbackMessage = WM_TRAY;
-                nid.hIcon = icon(16);
-                nid.hBalloonIcon = icon(64);
+                nid.hIcon = crate::icon::icon(16);
+                nid.hBalloonIcon = crate::icon::icon(64);
                 nid.szTip = wide("Pro Tool");
                 let ok = !hwnd.is_null() && Shell_NotifyIconW(NIM_ADD, &nid) != 0;
                 nid.Anonymous.uVersion = NOTIFYICON_VERSION_4;
@@ -159,7 +144,7 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{icon, notify, remove, start};
+pub use win::{notify, remove, start};
 
 #[cfg(not(windows))]
 pub fn start(_: impl Fn(TrayEvent) + Send + Sync + 'static) -> bool { false }

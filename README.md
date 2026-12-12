@@ -15,7 +15,7 @@ a small, fast Windows app with the same look and the same data files.
 | 4 | Webhooks: cards, send, rename, name and picture, found-name messages, summary, live scoreboard | ✅ |
 | 5 | Tray icon, Windows notifications, minimize to background, rounded window, test mode | ✅ |
 | 6 | Signed self-updates (own signing key, hidden build number) | ✅ |
-| 7 | Setup: install, repair, uninstall | |
+| 7 | Setup: install, repair, uninstall (ProToolSetup, own folder and shortcuts) | ✅ |
 | 8 | Release script | |
 
 ## Build

@@ -64,8 +64,8 @@ fn style_window(window: &tao::window::Window) {
     unsafe {
         DwmSetWindowAttribute(hwnd, 33, (&round as *const i32).cast(), 4);   // DWMWA_WINDOW_CORNER_PREFERENCE
         DwmExtendFrameIntoClientArea(hwnd, &MARGINS { cxLeftWidth: 1, cxRightWidth: 1, cyTopHeight: 1, cyBottomHeight: 1 });
-        SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, crate::tray::icon(16) as isize);
-        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, crate::tray::icon(32) as isize);
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, crate::icon::icon(16) as isize);
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, crate::icon::icon(32) as isize);
     }
 }
 

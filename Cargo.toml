@@ -10,6 +10,10 @@ publish = false
 name = "ProTool"
 path = "src/main.rs"
 
+[[bin]]
+name = "ProToolSetup"
+path = "src/setup/main.rs"
+
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
 tiny_http = "0.12"
@@ -21,6 +25,9 @@ rand = "0.9"
 unicode-normalization = "0.1"
 ed25519-dalek = "2"
 sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies.rfd]
+version = "0.15"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.60", features = [

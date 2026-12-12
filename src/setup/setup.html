@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pro Tool Rust Setup</title>
+<style>
+  :root{
+    --bg0:#000; --panel:#0c0c0c; --panel2:#080808; --border:#1f1f1f; --chip:#141414; --chip-h:#1c1c1c;
+    --text:#e6e6e6; --muted:#8a8a8a; --ok:#86c99a; --err:#d98c8c;
+    --accent:#e4e4e4; --radius:14px;
+    --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+    --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%;margin:0}
+  body{background:#000;color:var(--text);font-family:var(--body);font-size:14px;overflow:hidden;user-select:none;-webkit-user-select:none}
+  .win{display:flex;flex-direction:column;height:100vh}
+  /* draggable title bar */
+  .bar{display:flex;align-items:center;gap:10px;height:46px;padding:0 10px 0 16px;flex:none;border-bottom:1px solid var(--border);background:#060606}
+  .bar .mark{display:flex;align-items:center;gap:9px;font:700 14px var(--display);letter-spacing:.06em}
+  .bar .mark svg{width:20px;height:20px}
+  .bar .spacer{flex:1}
+  .bar .ver{color:var(--muted);font-size:12px;letter-spacing:.04em}
+  .x{appearance:none;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:34px;height:30px;border-radius:8px;cursor:pointer}
+  .x:hover{background:#e81123;color:#fff}
+  /* scenes */
+  .stage{position:relative;flex:1;overflow:hidden}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;padding:34px 40px 24px;opacity:0;transform:translateX(var(--off,26px));
+    transition:opacity .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .scene.active{--off:0;opacity:1;pointer-events:auto}
+  .scene.past{--off:-26px}
+  h1{font:700 26px var(--display);letter-spacing:.04em;margin:0 0 6px}
+  h2{font:700 15px var(--display);letter-spacing:.06em;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:13.5px;line-height:1.5}
+  .grow{flex:1;min-height:0}
+  .foot{display:flex;gap:10px;align-items:center;margin-top:18px}
+  .foot .spacer{flex:1}
+  .btn{appearance:none;font:inherit;font-weight:600;border:1px solid #262626;background:var(--chip);color:var(--text);
+    padding:11px 20px;border-radius:11px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+  .btn:hover:not(:disabled){background:var(--chip-h)}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--accent);color:#000;border-color:transparent}
+  .btn.primary:hover:not(:disabled){background:#fff}
+  .link{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline;padding:6px}
+  .link:hover{color:var(--text)}
+  /* welcome */
+  .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;gap:4px}
+  .hero .glyph{width:84px;height:84px;margin-bottom:10px}
+  .hero .name{font:800 42px var(--display);letter-spacing:.06em;margin:0}
+  .hero .tag{color:var(--muted);font-size:15px;margin:2px 0 0}
+  .hero .os{color:var(--muted);font-size:12.5px;margin-top:18px;letter-spacing:.04em}
+  /* ToS box */
+  .tos{flex:1;min-height:0;overflow:auto;background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+    padding:16px 18px;font-size:13px;line-height:1.6;color:#cfcfcf}
+  .tos h3{color:var(--text);font:700 13px var(--display);letter-spacing:.05em;margin:16px 0 6px}
+  .tos h3:first-child{margin-top:0}
+  .tos::-webkit-scrollbar{width:9px} .tos::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:5px;border:2px solid var(--panel2)}
+  .agree{display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer;font-size:13.5px}
+  .agree input{width:17px;height:17px;accent-color:#e4e4e4;cursor:pointer}
+  /* location */
+  .field{display:block;margin-top:4px}
+  .field .lbl{font-size:12px;color:var(--muted);letter-spacing:.03em;display:block;margin-bottom:7px}
+  .pathrow{display:flex;gap:10px}
+  .pathrow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:11px 13px;font-family:var(--mono);font-size:12.5px}
+  .pathrow input:focus{outline:none;border-color:#3a3a3a}
+  .opts{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+  .opt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px}
+  .opt input{width:17px;height:17px;accent-color:#e4e4e4;cursor:pointer}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:16px}
+  /* installing / done */
+  .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+  .spin{width:46px;height:46px;border-radius:50%;border:3px solid #222;border-top-color:#e4e4e4;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tick{width:64px;height:64px;border-radius:50%;background:#10210f;border:1px solid #2f5a2c;display:flex;align-items:center;justify-content:center}
+  .tick svg{width:34px;height:34px;stroke:var(--ok)}
+  .donepath{font-family:var(--mono);font-size:12px;color:var(--muted);word-break:break-all;max-width:80%}
+  .msg{min-height:18px;font-size:13px;color:var(--muted)}
+  .msg.err{color:var(--err)}
+  /* already installed: repair / uninstall */
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .choice{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:14px 16px}
+  .choice b{display:block;font:700 14px var(--display);letter-spacing:.03em}
+  .choice small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px}
+  .choice svg{width:22px;height:22px;flex:none;stroke:var(--text)}
+  .choice.danger:hover:not(:disabled){border-color:#5a2a2a;background:#1a1010}
+  .confirm{margin-top:14px;padding:14px 16px;border:1px solid #3a2222;border-radius:12px;background:#120a0a}
+  .confirm[hidden]{display:none}
+  .btn.red{background:#8f2a2a;border-color:transparent;color:#fff} .btn.red:hover:not(:disabled){background:#a83232}
+  .donelist{margin:0;padding:0;list-style:none;text-align:left;font-size:13px;color:#cfcfcf;display:flex;flex-direction:column;gap:6px;max-width:85%}
+  .donelist li::before{content:"\2713";color:var(--ok);margin-right:8px}
+  @media (prefers-reduced-motion:reduce){.scene{transition-duration:.001s}.spin{animation-duration:2s}}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar pywebview-drag-region">
+    <span class="mark"><svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8" stroke="#e6e6e6" stroke-width="2.4"/><path d="M19.6 19.6 26.2 26.2" stroke="#e6e6e6" stroke-width="2.8" stroke-linecap="round"/></svg>Pro Tool</span>
+    <span class="spacer"></span>
+    <span class="ver" id="ver"></span>
+    <button class="x" id="btnClose" title="Close" aria-label="Close">&times;</button>
+  </div>
+
+  <div class="stage">
+    <!-- 1. welcome -->
+    <section class="scene active" data-scene="0">
+      <div class="hero">
+        <svg class="glyph" viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8" stroke="#e6e6e6" stroke-width="2.2"/><path d="M19.6 19.6 26.2 26.2" stroke="#e6e6e6" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <p class="name">Pro Tool</p>
+        <p class="tag">Find available Discord usernames.</p>
+        <p class="os">Setup &middot; Windows 10 &amp; 11</p>
+      </div>
+      <div class="foot">
+        <span class="spacer"></span>
+        <button class="btn primary" id="toTos">Get started</button>
+      </div>
+    </section>
+
+    <!-- 2. terms of service -->
+    <section class="scene" data-scene="1">
+      <h1>Terms of Service</h1>
+      <p class="sub">Please read and accept before installing.</p>
+      <div class="tos" id="tosBox">
+        <h3>What Pro Tool does</h3>
+        Pro Tool checks whether Discord usernames are available by signing in with a token you provide and
+        querying Discord. You are responsible for the accounts and tokens you use with it.
+        <h3>Discord's rules &amp; account risk</h3>
+        Automating a user account is against Discord's Terms of Service and can get the account rate limited,
+        flagged or banned. Use an alt account you can afford to lose, keep a sensible delay between checks,
+        and use Pro Tool at your own risk.
+        <h3>Non-commercial use only</h3>
+        Pro Tool is free for personal, non-commercial use. It may not be sold or used to make money.
+        It is based on DSV by suenerve; credit to the original author is kept.
+        <h3>No warranty</h3>
+        Pro Tool is provided "as is", without warranty of any kind. The author is not liable for any
+        damage, loss, or action taken against an account used with it.
+        <h3>Privacy</h3>
+        Everything stays on your PC. Your tokens are encrypted with your Windows account. Pro Tool only
+        contacts Discord (to check names), GitHub (word lists and updates) and, if you use "Describe the
+        names", Datamuse. It never sends your tokens anywhere but Discord.
+      </div>
+      <label class="agree"><input type="checkbox" id="agree"> I have read and agree to these terms.</label>
+      <div class="foot">
+        <button class="btn" id="tosBack">Back</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="toLoc" disabled>Agree &amp; continue</button>
+      </div>
+    </section>
+
+    <!-- 3. install location -->
+    <section class="scene" data-scene="2">
+      <h1>Choose where to install</h1>
+      <p class="sub">Pro Tool will be placed in this folder. Your settings and results are saved next to it.</p>
+      <label class="field">
+        <span class="lbl">Install folder</span>
+        <div class="pathrow"><input type="text" id="path" spellcheck="false" readonly><button class="btn" id="browse">Browse…</button></div>
+      </label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="optDesktop" checked> Create a desktop shortcut</label>
+        <label class="opt"><input type="checkbox" id="optStart" checked> Add to the Start menu</label>
+        <label class="opt"><input type="checkbox" id="optLaunch" checked> Open Pro Tool when finished</label>
+      </div>
+      <p class="note">Pro Tool keeps itself up to date after this, so you only run Setup once.</p>
+      <div class="grow"></div>
+      <div class="foot">
+        <button class="btn" id="locBack">Back</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="doInstall">Install</button>
+      </div>
+    </section>
+
+    <!-- 4. installing / done -->
+    <section class="scene" data-scene="3">
+      <div class="center" id="installing">
+        <div class="spin"></div>
+        <h2>Installing Pro Tool…</h2>
+        <p class="msg" id="installMsg">Copying files</p>
+      </div>
+      <div class="center" id="done" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
+        <h1 style="margin:0">All done</h1>
+        <p class="sub" style="margin:0">Pro Tool is installed.</p>
+        <p class="donepath" id="donePath"></p>
+        <div class="foot" style="justify-content:center;margin-top:8px">
+          <button class="btn" id="openFolder">Open folder</button>
+          <button class="btn primary" id="launch">Launch Pro Tool</button>
+        </div>
+      </div>
+      <div class="center" id="failed" hidden>
+        <h1 style="margin:0">Couldn't install</h1>
+        <p class="msg err" id="failMsg" style="max-width:80%"></p>
+        <div class="foot" style="justify-content:center;margin-top:8px">
+          <button class="btn" id="failBack">Choose another folder</button>
+        </div>
+      </div>
+    </section>
+    <!-- 5. already installed: repair / uninstall -->
+    <section class="scene" data-scene="4">
+      <h1>Pro Tool is already installed</h1>
+      <p class="sub">Found in <span class="donepath" id="foundPath" style="max-width:none"></span></p>
+      <div class="choices">
+        <button class="btn choice" id="doRepair"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3 18l3 3 6.5-6.5a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+          <span><b>Repair</b><small>Put back a fresh copy of the app and its shortcuts. Your accounts, settings and results stay.</small></span></button>
+        <button class="btn choice danger" id="askUninstall"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+          <span><b>Uninstall</b><small>Remove Pro Tool and its shortcuts from this PC.</small></span></button>
+      </div>
+      <div class="confirm" id="uninstallBox" hidden>
+        <label class="opt"><input type="checkbox" id="optData"> Also delete my saved accounts, settings and results</label>
+        <div class="foot" style="margin-top:12px">
+          <button class="btn" id="cancelUninstall">Cancel</button><span class="spacer"></span>
+          <button class="btn red" id="doUninstall">Uninstall</button>
+        </div>
+      </div>
+      <div class="grow"></div>
+      <div class="foot"><button class="link" id="installElsewhere">Install somewhere else instead</button></div>
+    </section>
+
+    <!-- 6. repairing / uninstalling -->
+    <section class="scene" data-scene="5">
+      <div class="center" id="working">
+        <div class="spin"></div>
+        <h2 id="workTitle">Repairing Pro Tool…</h2>
+      </div>
+      <div class="center" id="workDone" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
+        <h1 style="margin:0" id="workDoneTitle"></h1>
+        <ul class="donelist" id="workList"></ul>
+        <div class="foot" style="justify-content:center;margin-top:8px" id="workBtns"></div>
+      </div>
+      <div class="center" id="workFailed" hidden>
+        <h1 style="margin:0" id="workFailTitle"></h1>
+        <p class="msg err" id="workFailMsg" style="max-width:80%"></p>
+        <div class="foot" style="justify-content:center;margin-top:8px"><button class="btn" id="workBack">Back</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const stub = {
+    info: async () => ({version: "0.0.0 (preview)", defaultDir: "C:\\\\Users\\\\you\\\\AppData\\\\Local\\\\Pro Tool"}),
+    browse: async () => "C:\\\\Users\\\\you\\\\Desktop\\\\Pro Tool",
+    install: async () => (await new Promise(r => setTimeout(r, 1400)), {ok: true, path: "C:\\\\Users\\\\you\\\\AppData\\\\Local\\\\Pro Tool\\\\Pro Tool.exe"}),
+    launch: async () => {}, open_folder: async () => {}, close: () => {},
+    repair: async () => (await new Promise(r => setTimeout(r, 1200)), {ok: true, path: "", done: ["Replaced the app with a fresh copy", "Your settings, accounts and results are fine - left untouched"]}),
+    uninstall: async () => (await new Promise(r => setTimeout(r, 1200)), {ok: true, kept: true}),
+  };
+  const API = () => (window.pywebview && window.pywebview.api) || stub;
+
+  let cur = 0;
+  function go(n){
+    cur = n;
+    document.querySelectorAll(".scene").forEach((s, i) => {
+      s.classList.toggle("active", i === n);
+      s.classList.toggle("past", i < n);
+    });
+  }
+
+  async function start(){
+    let info;
+    try { info = await API().info(); } catch (e) { info = {version: "", defaultDir: ""}; }
+    $("#ver").textContent = info.version ? "v" + info.version : "";
+    $("#path").value = info.defaultDir || "";
+
+    $("#btnClose").onclick = () => API().close();
+    $("#toTos").onclick = () => go(1);
+    $("#tosBack").onclick = () => go(0);
+    $("#agree").onchange = e => $("#toLoc").disabled = !e.target.checked;
+    $("#toLoc").onclick = () => { if ($("#agree").checked) go(2); };
+    $("#locBack").onclick = () => go(1);
+    $("#browse").onclick = async () => { const f = await API().browse(); if (f) $("#path").value = f; };
+    $("#failBack").onclick = () => { $("#failed").hidden = true; $("#installing").hidden = false; go(2); };
+    $("#openFolder").onclick = () => API().open_folder();
+    $("#launch").onclick = async () => { $("#launch").disabled = true; await API().launch(); };
+
+    // already installed: Repair / Uninstall
+    const work = async (title, call, ok) => {
+      go(5); $("#workTitle").textContent = title;
+      $("#working").hidden = false; $("#workDone").hidden = true; $("#workFailed").hidden = true;
+      let r;
+      try { r = await call(); } catch (e) { r = {ok: false, error: "Something went wrong."}; }
+      $("#working").hidden = true;
+      if (r && r.ok) { $("#workDone").hidden = false; ok(r); }
+      else { $("#workFailed").hidden = false; $("#workFailTitle").textContent = title.replace("…", " failed");
+             $("#workFailMsg").textContent = (r && r.error) || ""; }
+    };
+    const btns = list => { $("#workBtns").innerHTML = ""; list.forEach(([text, cls, fn]) => {
+      const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = text; b.onclick = fn; $("#workBtns").append(b); }); };
+    const showList = items => { $("#workList").innerHTML = ""; items.forEach(t => { const li = document.createElement("li"); li.textContent = t; $("#workList").append(li); }); };
+    $("#doRepair").onclick = () => work("Repairing Pro Tool…", () => API().repair(), r => {
+      $("#workDoneTitle").textContent = "Repaired"; showList(r.done || []);
+      btns([["Close", "", () => API().close()], ["Launch Pro Tool", "primary", () => API().launch()]]); });
+    $("#askUninstall").onclick = () => { $("#uninstallBox").hidden = false; $("#doUninstall").focus(); };
+    $("#cancelUninstall").onclick = () => { $("#uninstallBox").hidden = true; $("#optData").checked = false; };
+    $("#doUninstall").onclick = () => work("Uninstalling Pro Tool…", () => API().uninstall({data: $("#optData").checked}), r => {
+      $("#workDoneTitle").textContent = "Pro Tool was removed";
+      showList(["Removed the app and its shortcuts",
+                r.kept ? "Kept your accounts, settings and results - install again to get them back" : "Deleted your saved data"]);
+      btns([["Close", "primary", () => API().close()]]); });
+    $("#installElsewhere").onclick = () => go(0);
+    $("#workBack").onclick = () => go(4);
+    if (info.installed) { $("#foundPath").textContent = info.installed; go(4); }
+
+    $("#doInstall").onclick = async () => {
+      go(3); $("#installing").hidden = false; $("#done").hidden = true; $("#failed").hidden = true;
+      let r;
+      try {
+        r = await API().install({folder: $("#path").value, desktop: $("#optDesktop").checked,
+                                  startmenu: $("#optStart").checked});
+      } catch (e) { r = {ok: false, error: "Something went wrong while installing."}; }
+      if (r && r.ok) {
+        $("#installing").hidden = true; $("#done").hidden = false;
+        $("#donePath").textContent = r.path || "";
+        window.__launchWanted = $("#optLaunch").checked;
+        if (window.__launchWanted) setTimeout(() => $("#launch").click(), 600);
+      } else {
+        $("#installing").hidden = true; $("#failed").hidden = false;
+        $("#failMsg").textContent = (r && r.error) || "The install folder could not be written to.";
+      }
+    };
+  }
+
+  // Setup's bridge can arrive after this script runs: wait for it, or the preview stub's "C:\Users\you" folder gets used.
+  // Only a page opened in a plain browser (no bridge after 5 s) falls back to the stub.
+  let started = false;
+  const begin = () => { if (!started) { started = true; start(); } };
+  if (window.pywebview && window.pywebview.api) begin();
+  else { window.addEventListener("pywebviewready", begin); setTimeout(() => { if (!window.pywebview) begin(); }, 5000); }
+</script>
+</body>
+</html>
