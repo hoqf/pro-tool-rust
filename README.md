@@ -1,0 +1,39 @@
+# Pro Tool (Rust)
+
+Find available Discord usernames. A from-scratch rewrite of [Pro Tool](https://github.com/hoqf/pro-tool) in Rust:
+a small, fast Windows app with the same look and the same data files.
+
+> **Work in progress.** The Python version is the one to use until this one does everything it does.
+
+## Status
+
+| Stage | What | Done |
+|---|---|---|
+| 1 | Window, local server, page, settings, encrypted accounts (read) | ✅ |
+| 2 | Accounts: add, test, replace, auto-switch, profile pictures | |
+| 3 | Scanning: names, real words, word builder, pacing, results, history | |
+| 4 | Webhooks: cards, send, rename, pings, summary, live scoreboard | |
+| 5 | Tray icon, notifications, minimize to background, test mode | |
+| 6 | Signed self-updates | |
+| 7 | Setup: install, repair, uninstall | |
+| 8 | Release script | |
+
+## Build
+
+Needs [Rust](https://rustup.rs) and Windows 10 or 11 (the window uses Edge WebView2, built into Windows).
+
+```
+cargo build --release
+```
+
+The app is `target/release/ProTool.exe`. Settings, accounts and results are kept in a `dist` folder next to it,
+in the same format as the Python version. Tokens are encrypted with your Windows account.
+
+Run `ProTool.exe --headless` to start only the local server (http://127.0.0.1:8767/) without a window.
+
+## Credit and license
+
+Based on DSV by suenerve (github.com/suenerve/DSV). Non-commercial use only - see [LICENSE](LICENSE).
+
+Automating a Discord user account is against Discord's Terms of Service and can get the account limited
+or banned. Use it at your own risk.

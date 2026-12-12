@@ -1,0 +1,16 @@
+# Build output
+/target/
+
+# Your own data - settings, saved accounts (encrypted tokens), results, history, logs
+dist/
+*.log
+dsv_settings.json
+available_usernames.txt
+dsv_checked.txt
+
+# Built programs are published under Releases instead
+*.exe
+
+# Never publish the update signing key
+*.pem
+*.key

@@ -1,0 +1,206 @@
+//! The local web server the page talks to (127.0.0.1 only).
+
+use crate::secrets::Secrets;
+use crate::settings::Store;
+use serde_json::{json, Map, Value};
+use std::io::Read;
+use std::sync::{Arc, Mutex};
+use tiny_http::{Header, Method, Request, Response, Server};
+
+pub const CREDIT: &str = "Based on DSV by suenerve (github.com/suenerve/DSV) - non-commercial use";
+pub const APP_VERSION: &str = "";   // the version name people see ("" = none)
+pub const APP_BUILD: u64 = 1;       // hidden update number; only this decides "update available"
+
+const LOCAL_HOSTS: [&str; 3] = ["127.0.0.1", "localhost", "[::1]"];
+const MAX_BODY: usize = 40 * 1024 * 1024;
+
+/// Everything the request handlers share.
+pub struct App {
+    pub store: Store,
+    pub secrets: Mutex<Secrets>,
+}
+
+pub type Shared = Arc<App>;
+
+/// A request the page sent that can't be done, said in plain words (shown as a toast).
+pub struct PlanError {
+    pub title: String,
+    pub msg: String,
+}
+
+pub fn plan_err(title: &str, msg: impl Into<String>) -> PlanError {
+    PlanError { title: title.into(), msg: msg.into() }
+}
+
+// ------------------------------------------------------------------ embedded page
+
+struct Asset {
+    path: &'static str,
+    body: &'static [u8],
+    mime: &'static str,
+}
+
+const ASSETS: &[Asset] = &[
+    Asset { path: "index.html", body: include_bytes!("../web/index.html"), mime: "text/html; charset=utf-8" },
+    Asset { path: "manifest.webmanifest", body: include_bytes!("../web/manifest.webmanifest"), mime: "application/manifest+json" },
+    Asset { path: "icons/app.ico", body: include_bytes!("../web/icons/app.ico"), mime: "image/x-icon" },
+    Asset { path: "icons/icon-32.png", body: include_bytes!("../web/icons/icon-32.png"), mime: "image/png" },
+    Asset { path: "icons/icon-180.png", body: include_bytes!("../web/icons/icon-180.png"), mime: "image/png" },
+    Asset { path: "icons/icon-192.png", body: include_bytes!("../web/icons/icon-192.png"), mime: "image/png" },
+    Asset { path: "icons/icon-512.png", body: include_bytes!("../web/icons/icon-512.png"), mime: "image/png" },
+];
+
+// ------------------------------------------------------------------ serving
+
+pub fn serve(server: Server, app: Shared) {
+    for req in server.incoming_requests() {
+        let app = app.clone();
+        std::thread::spawn(move || handle(req, &app));
+    }
+}
+
+fn header(k: &str, v: &str) -> Header {
+    Header::from_bytes(k.as_bytes(), v.as_bytes()).expect("valid header")
+}
+
+fn respond(req: Request, code: u16, body: Vec<u8>, ctype: &str, extra: &[(&str, &str)]) {
+    let mut r = Response::from_data(body).with_status_code(code).with_header(header("Content-Type", ctype));
+    for (k, v) in [("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                   ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer")].iter().chain(extra) {
+        r.add_header(header(k, v));
+    }
+    let _ = req.respond(r);
+}
+
+fn respond_json(req: Request, code: u16, v: &Value) {
+    respond(req, code, v.to_string().into_bytes(), "application/json; charset=utf-8", &[]);
+}
+
+fn get_header<'a>(req: &'a Request, name: &'static str) -> &'a str {
+    req.headers().iter().find(|h| h.field.equiv(name)).map(|h| h.value.as_str()).unwrap_or("")
+}
+
+fn handle(mut req: Request, app: &App) {
+    // local only: refuse other Host names (blocks DNS-rebinding pages)
+    let host = get_header(&req, "Host").to_ascii_lowercase();
+    let host = host.rsplit_once(':').map(|(h, p)| if p.bytes().all(|b| b.is_ascii_digit()) { h } else { host.as_str() })
+        .unwrap_or(&host).to_string();
+    if !LOCAL_HOSTS.contains(&host.as_str()) {
+        return respond(req, 403, b"Forbidden".to_vec(), "text/plain; charset=utf-8", &[]);
+    }
+    let url = req.url().to_string();
+    let (path, query) = url.split_once('?').unwrap_or((&url, ""));
+    let (path, query) = (path.to_string(), query.to_string());
+
+    if *req.method() == Method::Get {
+        return match path.as_str() {
+            "/api/config" => respond_json(req, 200, &config(app)),
+            "/api/state" => respond_json(req, 200, &idle_state(app)),
+            "/api/results" => results(req, app, &query),
+            _ => static_file(req, &path),
+        };
+    }
+    if *req.method() != Method::Post {
+        return respond_json(req, 405, &json!({"ok": false, "error": "Method not allowed"}));
+    }
+    // JSON only: browsers can't send this cross-site without a CORS preflight we never answer
+    if !get_header(&req, "Content-Type").starts_with("application/json") {
+        return respond_json(req, 415, &json!({"ok": false, "error": "JSON only"}));
+    }
+    let len: usize = get_header(&req, "Content-Length").parse().unwrap_or(0);
+    if len > MAX_BODY {
+        return respond_json(req, 413, &json!({"ok": false, "error": "Too large"}));
+    }
+    let mut raw = Vec::new();
+    if req.as_reader().take(MAX_BODY as u64 + 1).read_to_end(&mut raw).is_err() || raw.len() > MAX_BODY {
+        return respond_json(req, 400, &json!({"ok": false, "error": "Bad request"}));
+    }
+    let body = match serde_json::from_slice::<Value>(if raw.is_empty() { b"{}" } else { &raw }) {
+        Ok(Value::Object(m)) => m,
+        Ok(_) => Map::new(),
+        Err(_) => return respond_json(req, 400, &json!({"ok": false, "error": "Bad JSON"})),
+    };
+    match post(&path, &body, app) {
+        Some(Ok(v)) => respond_json(req, 200, &v),
+        Some(Err(e)) => respond_json(req, 200, &json!({"ok": false, "title": e.title, "error": e.msg})),
+        None => respond_json(req, 404, &json!({"ok": false, "error": "not found"})),
+    }
+}
+
+fn static_file(req: Request, path: &str) {
+    let rel = if path == "/" || path.is_empty() { "index.html" } else { path.trim_start_matches('/') };
+    match ASSETS.iter().find(|a| a.path == rel) {
+        Some(a) => respond(req, 200, a.body.to_vec(), a.mime, &[]),
+        None => respond_json(req, 404, &json!({"error": "not found"})),
+    }
+}
+
+// ------------------------------------------------------------------ GET handlers
+
+fn config(app: &App) -> Value {
+    let cfg = app.store.merged();
+    let mut settings = cfg.clone();
+    settings.remove("presets");
+    let mut presets: Vec<String> = cfg["presets"].as_object().map(|m| m.keys().cloned().collect()).unwrap_or_default();
+    presets.sort();
+    let favourites: Vec<Value> = app.store.load().get("favourites").and_then(Value::as_array)
+        .map(|a| a.iter().filter(|v| v.is_string()).cloned().collect()).unwrap_or_default();
+    let p = &app.store.paths;
+    json!({
+        "version": APP_VERSION,
+        "can_update": false,
+        "settings": settings,
+        "presets": presets,
+        "secrets": app.secrets.lock().unwrap_or_else(|e| e.into_inner()).public(),
+        "languages": [],
+        "dict_label": "Off (all combinations)",
+        "dict_msg": {"text": "", "kind": "muted"},
+        "history": count_lines(&p.checked),
+        "results_file": p.results.to_string_lossy(),
+        "data_dir": p.dir.to_string_lossy(),
+        "is_windows": cfg!(windows),
+        "credit": CREDIT,
+        "favourites": favourites,
+        "signup_url": "https://discord.com/register",
+        "templates": [],
+    })
+}
+
+/// No scan yet (stage 1): the page polls this for the scan's state.
+fn idle_state(app: &App) -> Value {
+    let s = app.secrets.lock().unwrap_or_else(|e| e.into_inner());
+    json!({"running": false, "paused": false, "status": "Ready.", "status_kind": "muted",
+           "stats": {"checked": 0, "available": 0, "taken": 0, "errors": 0}, "total": 0, "elapsed": 0,
+           "eta": 0, "pace": 0, "found": [], "errors_pending": 0, "account": "", "active": s.active_index(),
+           "switches": 0, "token_alerts": s.alerts, "log": [], "seq": 0})
+}
+
+fn results(req: Request, app: &App, query: &str) {
+    let file = &app.store.paths.results;
+    let names: Vec<String> = std::fs::read_to_string(file).unwrap_or_default()
+        .lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect();
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"available_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names, "file": file.to_string_lossy()}))
+}
+
+fn count_lines(path: &std::path::Path) -> usize {
+    std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
+}
+
+// ------------------------------------------------------------------ POST handlers
+
+fn post(path: &str, body: &Map<String, Value>, app: &App) -> Option<Result<Value, PlanError>> {
+    Some(match path {
+        "/api/settings" => {
+            app.store.patch(Store::clean(body));
+            Ok(json!({"ok": true}))
+        }
+        p if p.starts_with("/api/") => Err(plan_err("Not ready yet", "This part of Pro Tool isn't in the Rust version yet.")),
+        _ => return None,
+    })
+}

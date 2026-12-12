@@ -1,0 +1,235 @@
+//! Tokens, saved accounts and webhook URLs. Kept here in the app, never sent back to the page in full,
+//! and saved encrypted for this Windows user (DPAPI) in the same format the Python version uses.
+
+use crate::settings::{truthy, Store};
+use base64::{engine::general_purpose::STANDARD as B64, Engine};
+use serde_json::{json, Map, Value};
+
+pub const MAX_ACCOUNTS: usize = 50;
+
+#[derive(Clone, Debug, Default)]
+pub struct Account {
+    pub label: String,
+    pub token: String,
+    pub name: String,
+    pub bad: bool,
+    pub why: String,
+    pub uid: String,
+    pub avatar: String,
+    pub display: String,
+    pub tested: i64,
+}
+
+impl Account {
+    /// The Discord profile part, checked: these values end up in picture URLs on the page.
+    pub fn set_profile(&mut self, uid: &str, avatar: &str, display: &str, tested: i64) {
+        self.uid = if is_snowflake(uid) { uid.into() } else { String::new() };
+        self.avatar = if is_avatar_hash(avatar) { avatar.into() } else { String::new() };
+        self.display = display.chars().take(40).collect();
+        self.tested = tested;
+    }
+
+    fn profile_json(&self) -> Map<String, Value> {
+        let v = json!({"uid": self.uid, "avatar": self.avatar, "display": self.display, "tested": self.tested});
+        v.as_object().cloned().unwrap_or_default()
+    }
+}
+
+pub fn is_snowflake(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 20 && s.bytes().all(|b| b.is_ascii_digit())
+}
+
+pub fn is_avatar_hash(s: &str) -> bool {
+    let h = s.strip_prefix("a_").unwrap_or(s);
+    h.len() == 32 && h.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+#[derive(Default)]
+pub struct Secrets {
+    pub token: String,
+    pub hook: String,
+    pub accounts: Vec<Account>,
+    /// token -> why it stopped working (also covers a pasted token that isn't saved)
+    pub bad_why: std::collections::HashMap<String, String>,
+    pub alerts: Vec<Value>,
+}
+
+fn text(v: Option<&Value>) -> String {
+    v.and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+impl Secrets {
+    pub fn load(store: &Store) -> Secrets {
+        let d = store.load();
+        let mut s = Secrets::default();
+        if let Some(Value::String(enc)) = d.get("hook_enc") {
+            s.hook = unprotect(enc).unwrap_or_default();
+        }
+        // "remember" is on unless turned off; it isn't written to the file until changed, so the default counts too
+        let remember = d.get("remember_token").map(truthy).unwrap_or(true);
+        if cfg!(windows) && remember {
+            if let Some(Value::String(enc)) = d.get("token_enc") {
+                s.token = unprotect(enc).unwrap_or_default();
+            }
+            let list = d.get("accounts").and_then(Value::as_array).cloned().unwrap_or_default();
+            for a in list.iter().take(MAX_ACCOUNTS) {
+                let Some(tok) = a.get("enc").and_then(Value::as_str).and_then(|e| unprotect(e).ok()) else { continue };
+                if tok.is_empty() {
+                    continue;
+                }
+                let n = s.accounts.len() + 1;
+                let label = text(a.get("label"));
+                let mut acc = Account {
+                    label: if label.is_empty() { format!("Account {n}") } else { label.chars().take(30).collect() },
+                    name: text(a.get("name")).chars().take(40).collect(),
+                    bad: a.get("bad").map(truthy).unwrap_or(false),
+                    why: text(a.get("why")).chars().take(120).collect(),
+                    token: tok,
+                    ..Default::default()
+                };
+                let tested = a.get("tested").and_then(Value::as_i64).unwrap_or(0);
+                acc.set_profile(&text(a.get("uid")), &text(a.get("avatar")), &text(a.get("display")), tested);
+                if acc.bad {
+                    let why = if acc.why.is_empty() { "rejected".to_string() } else { acc.why.clone() };
+                    s.bad_why.insert(acc.token.clone(), why);
+                }
+                s.accounts.push(acc);
+            }
+        }
+        s
+    }
+
+    pub fn save(&self, store: &Store) {
+        let remember = cfg!(windows) && truthy(&store.merged()["remember_token"]);
+        let mut ch = Map::new();
+        let mut accounts = vec![];
+        let mut token_enc = String::new();
+        let hook_enc = if self.hook.is_empty() { Ok(String::new()) } else { protect(&self.hook) };
+        let Ok(hook_enc) = hook_enc else { return };   // couldn't encrypt: keep what's on disk
+        if remember {
+            if !self.token.is_empty() {
+                let Ok(t) = protect(&self.token) else { return };
+                token_enc = t;
+            }
+            for a in &self.accounts {
+                let Ok(enc) = protect(&a.token) else { return };
+                let mut m = json!({"label": a.label, "enc": enc, "name": a.name, "bad": a.bad, "why": a.why})
+                    .as_object().cloned().unwrap_or_default();
+                m.extend(a.profile_json());
+                accounts.push(Value::Object(m));
+            }
+        }
+        ch.insert("hook_enc".into(), Value::String(hook_enc));
+        ch.insert("token_enc".into(), Value::String(token_enc));
+        ch.insert("accounts".into(), Value::Array(accounts));
+        store.patch(ch);
+    }
+
+    pub fn active_index(&self) -> i64 {
+        if self.token.is_empty() {
+            return -1;
+        }
+        self.accounts.iter().position(|a| a.token == self.token).map(|i| i as i64).unwrap_or(-1)
+    }
+
+    /// What the page may see: no full tokens.
+    pub fn public(&self) -> Value {
+        let tail = |t: &str| t.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect::<String>();
+        let accounts: Vec<Value> = self.accounts.iter().map(|a| {
+            let mut m = json!({"label": a.label, "name": a.name, "bad": a.bad, "why": a.why, "tail": tail(&a.token)})
+                .as_object().cloned().unwrap_or_default();
+            m.extend(a.profile_json());
+            Value::Object(m)
+        }).collect();
+        json!({
+            "token_set": !self.token.is_empty(),
+            "token_tail": tail(&self.token),
+            "hook": self.hook,
+            "active": self.active_index(),
+            "token_bad": self.bad_why.get(&self.token).cloned().unwrap_or_default(),
+            "accounts": accounts,
+        })
+    }
+}
+
+// ------------------------------------------------------------------ encryption (DPAPI)
+
+pub fn protect(text: &str) -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        Ok(format!("dpapi:{}", B64.encode(dpapi::encrypt(text.as_bytes())?)))
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(format!("plain:{}", B64.encode(text.as_bytes())))
+    }
+}
+
+pub fn unprotect(blob: &str) -> Result<String, String> {
+    let (kind, payload) = blob.split_once(':').ok_or("unknown format")?;
+    let raw = B64.decode(payload).map_err(|e| e.to_string())?;
+    let bytes = match kind {
+        #[cfg(windows)]
+        "dpapi" => dpapi::decrypt(&raw)?,
+        "plain" => raw,
+        _ => return Err("unknown format".into()),
+    };
+    String::from_utf8(bytes).map_err(|e| e.to_string())
+}
+
+#[cfg(windows)]
+mod dpapi {
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Cryptography::{CryptProtectData, CryptUnprotectData, CRYPT_INTEGER_BLOB};
+
+    fn run(data: &[u8], encrypt: bool) -> Result<Vec<u8>, String> {
+        let input = CRYPT_INTEGER_BLOB { cbData: data.len() as u32, pbData: data.as_ptr() as *mut u8 };
+        let mut out = CRYPT_INTEGER_BLOB { cbData: 0, pbData: std::ptr::null_mut() };
+        use std::ptr::{null, null_mut};
+        // SAFETY: input points at `data`, which outlives the call; Windows allocates `out`, freed below.
+        let ok = unsafe {
+            if encrypt {
+                CryptProtectData(&input, null(), null(), null(), null(), 0, &mut out)
+            } else {
+                CryptUnprotectData(&input, null_mut(), null(), null(), null(), 0, &mut out)
+            }
+        };
+        if ok == 0 {
+            return Err(if encrypt { "CryptProtectData failed" } else { "CryptUnprotectData failed" }.into());
+        }
+        // SAFETY: on success out.pbData holds out.cbData bytes allocated with LocalAlloc.
+        let bytes = unsafe { std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec() };
+        unsafe { LocalFree(out.pbData as _) };
+        Ok(bytes)
+    }
+
+    pub fn encrypt(data: &[u8]) -> Result<Vec<u8>, String> {
+        run(data, true)
+    }
+
+    pub fn decrypt(data: &[u8]) -> Result<Vec<u8>, String> {
+        run(data, false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn protect_round_trip() {
+        let blob = protect("my.token.value").unwrap();
+        assert!(blob.starts_with(if cfg!(windows) { "dpapi:" } else { "plain:" }));
+        assert_eq!(unprotect(&blob).unwrap(), "my.token.value");
+        assert!(unprotect("weird:abc").is_err());
+    }
+
+    #[test]
+    fn profile_values_are_checked() {
+        let mut a = Account::default();
+        a.set_profile("123", "a_0123456789abcdef0123456789abcdef", "Name", 5);
+        assert_eq!((a.uid.as_str(), a.avatar.len()), ("123", 34));
+        a.set_profile("12x", "../evil", "N", 0);
+        assert!(a.uid.is_empty() && a.avatar.is_empty());
+    }
+}

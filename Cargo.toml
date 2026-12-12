@@ -1,0 +1,31 @@
+[package]
+name = "pro-tool"
+version = "0.1.0"
+edition = "2021"
+description = "Find available Discord usernames"
+license-file = "LICENSE"
+publish = false
+
+[[bin]]
+name = "ProTool"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+tiny_http = "0.12"
+tao = "0.34"
+wry = "0.53"
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

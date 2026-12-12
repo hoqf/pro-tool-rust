@@ -1,0 +1,67 @@
+// Pro Tool - find available Discord usernames. Based on DSV by suenerve - non-commercial use.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]   // no console window in the release build
+#![recursion_limit = "256"]   // the default settings list is one big json! block
+
+mod secrets;
+mod server;
+mod settings;
+mod window;
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+const PORT: u16 = 8767;   // its own port, so the Python version (8766) can run at the same time
+
+struct Args {
+    port: u16,
+    data: Option<PathBuf>,
+    headless: bool,
+}
+
+fn parse_args() -> Args {
+    let mut a = Args { port: PORT, data: None, headless: false };
+    let mut it = std::env::args().skip(1);
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--port" => a.port = it.next().and_then(|p| p.parse().ok()).unwrap_or(PORT),
+            "--data" => a.data = it.next().map(PathBuf::from),
+            "--headless" => a.headless = true,   // server only, no window (for testing)
+            _ => {}
+        }
+    }
+    a
+}
+
+/// Settings and results live in a "dist" folder next to the exe.
+fn default_data_dir() -> PathBuf {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("dist"))).unwrap_or_else(|| PathBuf::from("dist"))
+}
+
+fn main() {
+    let a = parse_args();
+    let url = format!("http://127.0.0.1:{}/", a.port);
+    let server = match tiny_http::Server::http(("127.0.0.1", a.port)) {
+        Ok(s) => s,
+        Err(e) => {
+            if !a.headless {                 // already running: open another window onto that copy
+                let _ = window::run(&url);
+                return;
+            }
+            eprintln!("Couldn't start on port {}: {e}", a.port);
+            std::process::exit(1);
+        }
+    };
+    let store = settings::Store::new(settings::Paths::new(&a.data.unwrap_or_else(default_data_dir)));
+    let secrets = secrets::Secrets::load(&store);
+    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets) });
+    println!("Pro Tool - {}\nData folder: {}\nOpen: {url}", server::CREDIT, app.store.paths.dir.display());
+
+    if a.headless {
+        server::serve(server, app);
+        return;
+    }
+    std::thread::spawn(move || server::serve(server, app));
+    if let Err(e) = window::run(&url) {
+        eprintln!("Couldn't open the window: {e}");
+    }
+}
