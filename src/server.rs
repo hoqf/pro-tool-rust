@@ -152,7 +152,7 @@ fn config(app: &App) -> Value {
     let p = &app.store.paths;
     json!({
         "version": APP_VERSION,
-        "can_update": false,
+        "can_update": crate::update::CAN_UPDATE,
         "settings": settings,
         "presets": presets,
         "secrets": app.secrets.lock().unwrap_or_else(|e| e.into_inner()).public(),
@@ -194,6 +194,8 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
         return Some(r);
     }
     Some(match path {
+        "/api/update/check" => Ok(crate::update::check()),
+        "/api/update/install" => crate::update::install(app),
         "/api/settings" => {
             app.store.patch(Store::clean(body));
             Ok(json!({"ok": true}))

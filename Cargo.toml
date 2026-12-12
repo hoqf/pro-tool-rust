@@ -19,6 +19,8 @@ base64 = "0.22"
 ureq = "3"
 rand = "0.9"
 unicode-normalization = "0.1"
+ed25519-dalek = "2"
+sha2 = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.60", features = [

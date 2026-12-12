@@ -9,6 +9,7 @@ mod secrets;
 mod server;
 mod settings;
 mod tray;
+mod update;
 mod webhook;
 mod window;
 
@@ -21,16 +22,18 @@ struct Args {
     port: u16,
     data: Option<PathBuf>,
     headless: bool,
+    after_update: bool,
 }
 
 fn parse_args() -> Args {
-    let mut a = Args { port: PORT, data: None, headless: false };
+    let mut a = Args { port: PORT, data: None, headless: false, after_update: false };
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--port" => a.port = it.next().and_then(|p| p.parse().ok()).unwrap_or(PORT),
             "--data" => a.data = it.next().map(PathBuf::from),
             "--headless" => a.headless = true,   // server only, no window (for testing)
+            "--after-update" => a.after_update = true,
             _ => {}
         }
     }
@@ -45,7 +48,19 @@ fn default_data_dir() -> PathBuf {
 fn main() {
     let a = parse_args();
     let url = format!("http://127.0.0.1:{}/", a.port);
-    let server = match tiny_http::Server::http(("127.0.0.1", a.port)) {
+    if a.after_update {
+        update::cleanup_old_exe();
+    }
+    // right after an update the old copy may still be closing: give it a few seconds to free the port
+    let mut bound = tiny_http::Server::http(("127.0.0.1", a.port));
+    for _ in 0..(if a.after_update { 40 } else { 0 }) {
+        if bound.is_ok() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        bound = tiny_http::Server::http(("127.0.0.1", a.port));
+    }
+    let server = match bound {
         Ok(s) => s,
         Err(e) => {
             if !a.headless {                 // already running: open another window onto that copy
