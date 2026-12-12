@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]   // no console window in the release build
 #![recursion_limit = "256"]   // the default settings list is one big json! block
 
+mod accounts;
 mod secrets;
 mod server;
 mod settings;

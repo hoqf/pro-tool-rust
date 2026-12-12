@@ -16,6 +16,7 @@ tiny_http = "0.12"
 tao = "0.34"
 wry = "0.53"
 base64 = "0.22"
+ureq = "3"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.60", features = [

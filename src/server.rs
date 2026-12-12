@@ -200,6 +200,7 @@ fn post(path: &str, body: &Map<String, Value>, app: &App) -> Option<Result<Value
             app.store.patch(Store::clean(body));
             Ok(json!({"ok": true}))
         }
+        p if p == "/api/token" || p.starts_with("/api/token/") || p.starts_with("/api/accounts/") => crate::accounts::handle(p, body, app),
         p if p.starts_with("/api/") => Err(plan_err("Not ready yet", "This part of Pro Tool isn't in the Rust version yet.")),
         _ => return None,
     })

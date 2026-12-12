@@ -52,6 +52,17 @@ pub struct Secrets {
     /// token -> why it stopped working (also covers a pasted token that isn't saved)
     pub bad_why: std::collections::HashMap<String, String>,
     pub alerts: Vec<Value>,
+    /// token -> when it was last alerted (no repeats within a minute)
+    alerted: std::collections::HashMap<String, u64>,
+}
+
+pub fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+pub fn tail(t: &str) -> String {
+    let n = t.chars().count();
+    t.chars().skip(n.saturating_sub(4)).collect()
 }
 
 fn text(v: Option<&Value>) -> String {
@@ -125,6 +136,49 @@ impl Secrets {
         store.patch(ch);
     }
 
+    /// A test answered: `user` is Discord's /users/@me reply (picture, ID, display name).
+    pub fn note(&mut self, store: &Store, token: &str, user: &Value, bad: bool) {
+        if !bad {
+            self.bad_why.remove(token);                       // works again
+        }
+        let Some(a) = self.accounts.iter_mut().find(|a| a.token == token) else { return };
+        let name = text(user.get("username"));
+        if !name.is_empty() {
+            a.name = name.chars().take(40).collect();
+        }
+        a.set_profile(&text(user.get("id")), &text(user.get("avatar")), &text(user.get("global_name")), now() as i64);
+        a.bad = bad;
+        if !bad {
+            a.why.clear();
+        }
+        self.save(store);
+    }
+
+    /// A token stopped working: mark it (shown in yellow in the list) and raise an alert.
+    pub fn flag(&mut self, store: &Store, token: &str, why: &str) {
+        if token.is_empty() {
+            return;
+        }
+        self.bad_why.insert(token.into(), why.into());
+        let mut label = "Pasted token".to_string();
+        for a in self.accounts.iter_mut().filter(|a| a.token == token) {
+            a.bad = true;
+            a.why = why.into();
+            label = a.label.clone();
+        }
+        self.save(store);
+        let t = now();
+        if t.saturating_sub(*self.alerted.get(token).unwrap_or(&0)) < 60 {
+            return;                                           // already alerted about this one just now
+        }
+        self.alerted.insert(token.into(), t);
+        let last = self.alerts.last().and_then(|a| a["id"].as_u64()).unwrap_or(0);
+        let id = (t * 1000).max(last + 1);
+        self.alerts.push(json!({"id": id, "label": label, "tail": tail(token), "why": why}));
+        let extra = self.alerts.len().saturating_sub(20);
+        self.alerts.drain(..extra);
+    }
+
     pub fn active_index(&self) -> i64 {
         if self.token.is_empty() {
             return -1;
@@ -134,7 +188,6 @@ impl Secrets {
 
     /// What the page may see: no full tokens.
     pub fn public(&self) -> Value {
-        let tail = |t: &str| t.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect::<String>();
         let accounts: Vec<Value> = self.accounts.iter().map(|a| {
             let mut m = json!({"label": a.label, "name": a.name, "bad": a.bad, "why": a.why, "tail": tail(&a.token)})
                 .as_object().cloned().unwrap_or_default();
