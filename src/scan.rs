@@ -930,6 +930,7 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook
                     crate::webhook::announce(app, &hooks, &hook_cfg, name, n.available, n.checked);
                 }
                 found_names.push(name.to_string());
+                crate::tray::found(&app.store.merged(), name);
                 n.available += 1;
                 n.checked += 1;
                 let mut st = guard(&sc.st);

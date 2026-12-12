@@ -175,6 +175,7 @@ impl Secrets {
         let last = self.alerts.last().and_then(|a| a["id"].as_u64()).unwrap_or(0);
         let id = (t * 1000).max(last + 1);
         self.alerts.push(json!({"id": id, "label": label, "tail": tail(token), "why": why}));
+        crate::tray::notify("Token not working", &format!("{label} (...{}): {why}", tail(token)), true);
         let extra = self.alerts.len().saturating_sub(20);
         self.alerts.drain(..extra);
     }

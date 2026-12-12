@@ -8,6 +8,7 @@ mod scan;
 mod secrets;
 mod server;
 mod settings;
+mod tray;
 mod webhook;
 mod window;
 
@@ -48,7 +49,7 @@ fn main() {
         Ok(s) => s,
         Err(e) => {
             if !a.headless {                 // already running: open another window onto that copy
-                let _ = window::run(&url);
+                let _ = window::run(&url, &a.data.clone().unwrap_or_else(default_data_dir));
                 return;
             }
             eprintln!("Couldn't start on port {}: {e}", a.port);
@@ -66,8 +67,9 @@ fn main() {
         server::serve(server, app);
         return;
     }
+    let dir = app.store.paths.dir.clone();
     std::thread::spawn(move || server::serve(server, app));
-    if let Err(e) = window::run(&url) {
+    if let Err(e) = window::run(&url, &dir) {
         eprintln!("Couldn't open the window: {e}");
     }
 }
