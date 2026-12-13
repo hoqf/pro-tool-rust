@@ -1,5 +1,8 @@
 # Changelog
 
+## build 7 - 2026-12-12
+- Setup now deletes itself after it installs or repairs Pro Tool, so it doesn't stay in your Downloads.
+
 ## build 6 - 2026-12-12
 - Pro Tool Rust now comes as one download: ProToolSetup.exe. Updates install from it too.
 
