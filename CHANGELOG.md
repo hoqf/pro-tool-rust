@@ -1,5 +1,8 @@
 # Changelog
 
+## build 8 - 2026-12-12
+- New app icon, sized to match your other apps. Shortcuts and the exe files now show it too.
+
 ## build 7 - 2026-12-12
 - Setup now deletes itself after it installs or repairs Pro Tool, so it doesn't stay in your Downloads.
 
