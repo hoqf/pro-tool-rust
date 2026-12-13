@@ -1,5 +1,8 @@
 # Changelog
 
+## build 6 - 2026-12-12
+- Pro Tool Rust now comes as one download: ProToolSetup.exe. Updates install from it too.
+
 ## build 5 - 2026-12-12
 - The logo's parallax now follows your mouse across the whole screen and glides more smoothly.
 
