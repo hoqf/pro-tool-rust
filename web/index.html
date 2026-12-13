@@ -2554,6 +2554,7 @@ boot();
   const gl = cv && cv.getContext("webgl2", {alpha: true, antialias: true, premultipliedAlpha: true});
   if (!gl) { if (cv) cv.remove(); return; }
   const TURN_SECONDS = 24;                      // one full turn
+  const PARALLAX = 0.09;                        // how far the logo drifts away from the mouse (it is ~2 units wide)
   const FRAME_MS = 1000 / 30 - 2;               // 30 fps is smooth at this speed; full refresh rate costs ~4x the CPU
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2587,6 +2588,12 @@ boot();
   const model = (a, s, c) => { const co = Math.cos(a) * s, si = Math.sin(a) * s;   // turn about Y, after centring and scaling
     return [co, 0, -si, 0, 0, s, 0, 0, si, 0, co, 0, -(co * c[0] + si * c[2]), -s * c[1], si * c[0] - co * c[2], 1]; };
   const EYE = [0, 0, 6];
+  // parallax: the logo eases slightly away from the mouse, and back to the middle when the mouse leaves
+  const aim = {x: 0, y: 0}, at = {x: 0, y: 0};
+  if (!still) {
+    addEventListener("pointermove", e => { aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1; }, {passive: true});
+    document.documentElement.addEventListener("pointerleave", () => { aim.x = aim.y = 0; });
+  }
 
   let draws = [], center = [0, 0, 0], scale = 1, ready = false;
   fetch("/models/logo.glb").then(r => r.arrayBuffer()).then(buf => {
@@ -2624,7 +2631,10 @@ boot();
     const asp = w / Math.max(h, 1), fit = Math.min(1, asp * 1.15);        // shrink in narrow windows so it stays whole
     gl.uniformMatrix4fv(U("uProj"), false, persp(0.5, asp, 0.1, 50));
     gl.uniformMatrix4fv(U("uView"), false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -EYE[0], -EYE[1], -EYE[2], 1]);
-    gl.uniformMatrix4fv(U("uModel"), false, model(still ? 0.5 : now / 1000 / TURN_SECONDS * Math.PI * 2, scale * fit, center));
+    at.x += (aim.x - at.x) * 0.06; at.y += (aim.y - at.y) * 0.06;      // ease, so it glides instead of following
+    const m = model((still ? 0.5 : now / 1000 / TURN_SECONDS * Math.PI * 2) + at.x * 0.12, scale * fit, center);
+    m[12] -= at.x * PARALLAX; m[13] += at.y * PARALLAX;
+    gl.uniformMatrix4fv(U("uModel"), false, m);
     gl.uniform3fv(U("uEye"), EYE);
     for (const d of draws) { gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.b); gl.drawElements(gl.TRIANGLES, d.count, d.type, 0); }
   }
