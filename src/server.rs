@@ -43,6 +43,7 @@ struct Asset {
 
 const ASSETS: &[Asset] = &[
     Asset { path: "index.html", body: include_bytes!("../web/index.html"), mime: "text/html; charset=utf-8" },
+    Asset { path: "models/logo.glb", body: include_bytes!("../web/models/logo.glb"), mime: "model/gltf-binary" },
     Asset { path: "manifest.webmanifest", body: include_bytes!("../web/manifest.webmanifest"), mime: "application/manifest+json" },
     Asset { path: "icons/app.ico", body: include_bytes!("../web/icons/app.ico"), mime: "image/x-icon" },
     Asset { path: "icons/icon-32.png", body: include_bytes!("../web/icons/icon-32.png"), mime: "image/png" },

@@ -130,6 +130,7 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                 Cmd::Close => *flow = ControlFlow::Exit,
                 Cmd::Hide => {                   // leaves the taskbar; the tray icon brings it back
                     window.set_visible(false);
+                    let _ = webview.set_visible(false);   // the page pauses its animations while hidden
                     if !told {
                         told = true;             // say once where it went
                         crate::tray::notify("Pro Tool is still running", "Click the Pro Tool icon by the clock to open it again.", false);
@@ -137,6 +138,7 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                 }
                 Cmd::Show => {
                     window.set_visible(true);
+                    let _ = webview.set_visible(true);
                     window.set_minimized(false);
                     window.set_focus();
                 }
@@ -149,7 +151,11 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                     }
                 }
             },
+            Event::WindowEvent { event: WindowEvent::Focused(_), .. } => {
+                let _ = webview.set_visible(window.is_visible() && !window.is_minimized());   // minimized: pause the page
+            }
             Event::WindowEvent { event: WindowEvent::Resized(_), .. } => {
+                let _ = webview.set_visible(window.is_visible() && !window.is_minimized());
                 let max = window.is_maximized();
                 if max != was_max {          // the page swaps the maximize / restore icon
                     was_max = max;

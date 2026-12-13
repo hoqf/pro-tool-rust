@@ -621,6 +621,20 @@ textarea{min-height:64px}
 @keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes popBg{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.modal[open],.palette[open],.modal[open]::backdrop,.palette[open]::backdrop{animation-duration:.001s}}
+/* ---- see-through windows over the spinning 3D logo (backgrounds only, so text stays fully solid) */
+#logo3d{position:fixed;top:0;left:var(--side);width:calc(100% - var(--side));height:100%;z-index:0;pointer-events:none;
+  transition:left .25s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1)}
+html.in-app #logo3d{top:34px;height:calc(100% - 34px)}
+html.nav-closed #logo3d{left:0;width:100%}
+@media (max-width:900px){#logo3d{left:0;width:100%}}
+.glass,.panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.cat-card,.cat-presets-card,.status,.warn-note,.test-badge{
+  background:rgba(12,12,12,.55)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+.cat-card:hover{background:rgba(28,28,28,.65)!important}
+header.glass-bar{background:rgba(6,6,6,.6)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+.log,.list,input,select,textarea,.chips button:not(.on),.btn:not(.primary),#navToggle{background-color:rgba(8,8,8,.5)!important}
+.modal,.palette,.toast{background:rgba(14,14,14,.72)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+html.in-app #titlebar{background:rgba(0,0,0,.6)!important}
+footer{background:rgba(5,5,5,.6)}
 </style>
 </head>
 <body>
@@ -647,6 +661,7 @@ textarea{min-height:64px}
   <button class="i-skip" id="introSkip">Skip</button>
 </div>
 <canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="logo3d" aria-hidden="true"></canvas>
 <div id="spot" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- slight refraction for the liquid-glass top bar (Chromium browsers; others fall back to plain blur) -->
@@ -2530,6 +2545,93 @@ boot();
   apply(load());
   const reset = document.getElementById("winReset");
   if (reset) reset.onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} flip(null, () => apply(null)); if (typeof toast === "function") toast("Window layout reset"); };
+})();
+</script>
+<script>
+// The Pro Tool logo (models/logo.glb), polished silver, turning slowly in the middle of the app.
+(() => {
+  const cv = document.getElementById("logo3d");
+  const gl = cv && cv.getContext("webgl2", {alpha: true, antialias: true, premultipliedAlpha: true});
+  if (!gl) { if (cv) cv.remove(); return; }
+  const TURN_SECONDS = 24;                      // one full turn
+  const FRAME_MS = 1000 / 30 - 2;               // 30 fps is smooth at this speed; full refresh rate costs ~4x the CPU
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+    in vec3 aPos; in vec3 aNrm; uniform mat4 uProj, uView, uModel; out vec3 vN, vP;
+    void main(){ vec4 w = uModel * vec4(aPos, 1.0); vP = w.xyz; vN = mat3(uModel) * aNrm; gl_Position = uProj * uView * w; }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; in vec3 vN, vP; uniform vec3 uEye; out vec4 o;
+    vec3 studio(vec3 r){                                       // soft-box lit room reflected in the chrome
+      float y = r.y;
+      vec3 c = mix(vec3(0.03), vec3(0.85), smoothstep(-0.15, 0.7, y));
+      c += 0.55 * exp(-pow((y - 0.05) * 12.0, 2.0));           // bright horizon line
+      c += 1.2 * pow(max(dot(r, normalize(vec3(-0.6, 0.7, 0.5))), 0.0), 40.0);
+      c += 0.8 * pow(max(dot(r, normalize(vec3(0.7, 0.3, 0.6))), 0.0), 60.0);
+      return c; }
+    void main(){
+      vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+      vec3 v = normalize(uEye - vP);
+      float f = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+      vec3 c = studio(reflect(-v, n)) * 0.807 + f * 0.25;
+      o = vec4(min(c, vec3(1.0)), 1.0); }`));
+  gl.linkProgram(prog);
+  const U = n => gl.getUniformLocation(prog, n);
+
+  // 4x4 matrices, column-major
+  const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2);
+    return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; };
+  const model = (a, s, c) => { const co = Math.cos(a) * s, si = Math.sin(a) * s;   // turn about Y, after centring and scaling
+    return [co, 0, -si, 0, 0, s, 0, 0, si, 0, co, 0, -(co * c[0] + si * c[2]), -s * c[1], si * c[0] - co * c[2], 1]; };
+  const EYE = [0, 0, 6];
+
+  let draws = [], center = [0, 0, 0], scale = 1, ready = false;
+  fetch("/models/logo.glb").then(r => r.arrayBuffer()).then(buf => {
+    const jl = new DataView(buf).getUint32(12, true);
+    const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+    const bin = 28 + jl;                                       // after the JSON chunk and the BIN chunk header
+    const T = {5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array};
+    const N = {SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4};
+    const read = i => { const a = j.accessors[i], bv = j.bufferViews[a.bufferView], A = T[a.componentType];
+      const off = bin + (bv.byteOffset || 0) + (a.byteOffset || 0);
+      return {a, data: new A(buf.slice(off, off + N[a.type] * a.count * A.BYTES_PER_ELEMENT))}; };
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const attr = (name, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, read(i).data, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0); };
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const mesh of j.meshes) for (const p of mesh.primitives) {   // the model's primitives share one vertex list
+      const pa = j.accessors[p.attributes.POSITION];
+      for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pa.min[k]); hi[k] = Math.max(hi[k], pa.max[k]); }
+      if (!draws.length) { attr("aPos", p.attributes.POSITION); attr("aNrm", p.attributes.NORMAL); }
+      const idx = read(p.indices), b = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx.data, gl.STATIC_DRAW);
+      draws.push({vao, b, count: idx.a.count, type: idx.a.componentType});
+    }
+    center = lo.map((v, k) => (v + hi[k]) / 2);
+    scale = 2.0 / Math.max(hi[0] - lo[0], hi[1] - lo[1]);
+    ready = true; frame(performance.now());
+  }).catch(() => cv.remove());
+
+  function frame(now) {
+    const w = Math.round(cv.clientWidth * devicePixelRatio), h = Math.round(cv.clientHeight * devicePixelRatio);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.useProgram(prog);
+    const asp = w / Math.max(h, 1), fit = Math.min(1, asp * 1.15);        // shrink in narrow windows so it stays whole
+    gl.uniformMatrix4fv(U("uProj"), false, persp(0.5, asp, 0.1, 50));
+    gl.uniformMatrix4fv(U("uView"), false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -EYE[0], -EYE[1], -EYE[2], 1]);
+    gl.uniformMatrix4fv(U("uModel"), false, model(still ? 0.5 : now / 1000 / TURN_SECONDS * Math.PI * 2, scale * fit, center));
+    gl.uniform3fv(U("uEye"), EYE);
+    for (const d of draws) { gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.b); gl.drawElements(gl.TRIANGLES, d.count, d.type, 0); }
+  }
+  let last = 0;
+  const loop = now => { if (ready && !document.hidden && now - last >= FRAME_MS) { last = now; frame(now); } requestAnimationFrame(loop); };
+  if (!still) requestAnimationFrame(loop);
+  else addEventListener("resize", () => ready && frame(0));
 })();
 </script>
 </body>
