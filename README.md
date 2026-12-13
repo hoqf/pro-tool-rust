@@ -39,7 +39,8 @@ python release.py "What changed" --dry-run  # everything except uploading
 ```
 
 It builds the app and `ProToolSetup.exe` (Setup with the app inside), stops if either contains the
-publisher's user name or home folder, signs the update and publishes it as a GitHub release. Copies of
+publisher's user name or home folder, signs the Setup and publishes it with `update.json` as a GitHub
+release. Setup is the only download; copies of the app update by taking the app out of the signed Setup. Copies of
 the app offer it the next time they open. Needs Python with `cryptography`, the GitHub CLI and the
 publisher's signing key (kept outside this folder).
 

@@ -19,8 +19,8 @@ SERVER = os.path.join(HERE, "src", "server.rs")
 UPDATE = os.path.join(HERE, "src", "update.rs")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 KEY_FILE = os.path.join(os.path.expanduser("~"), ".protool-release", "rust_signing_key.pem")
-APP_ASSET, SETUP_ASSET = "ProTool.exe", "ProToolSetup.exe"
-MAGIC = b"PTRUSTPL"          # Setup finds the app it carries by this ending (see src/setup/main.rs)
+SETUP_ASSET, MANIFEST = "ProToolSetup.exe", "update.json"   # the only files published: copies update from the Setup
+MAGIC = b"PTRUSTPL"          # Setup carries the app at its end, found by this ending (see src/payload.rs)
 
 
 def read(p):
@@ -71,10 +71,10 @@ def private_strings(path):
     return sorted({w for w in filter(None, words) for enc in ("utf-8", "utf-16-le") if w.lower().encode(enc) in data})
 
 
-def sign(exe, bnum, name, notes, repo, tag, key):
-    data = open(exe, "rb").read()
+def sign(setup, bnum, name, notes, repo, tag, key):
+    data = open(setup, "rb").read()
     m = {"version": str(bnum), "name": name, "notes": notes, "sha256": hashlib.sha256(data).hexdigest(),
-         "size": len(data), "url": f"https://github.com/{repo}/releases/download/{tag}/{APP_ASSET}"}
+         "size": len(data), "url": f"https://github.com/{repo}/releases/download/{tag}/{SETUP_ASSET}"}
     m["sig"] = base64.b64encode(key.sign(f"pro-tool-update\n{m['version']}\n{m['sha256']}\n{m['size']}".encode())).decode()
     return m
 
@@ -115,17 +115,16 @@ def main():
         app, setup_stub = build()
         out = a.out or tempfile.mkdtemp(prefix="protool-rust-release-")
         os.makedirs(out, exist_ok=True)
-        up, setup = os.path.join(out, APP_ASSET), os.path.join(out, SETUP_ASSET)
-        shutil.copyfile(app, up)
-        appdata = open(up, "rb").read()
+        setup = os.path.join(out, SETUP_ASSET)
+        appdata = open(app, "rb").read()
         with open(setup, "wb") as f:                     # Setup = the setup program + the app + its length + MAGIC
             f.write(open(setup_stub, "rb").read() + appdata + struct.pack("<Q", len(appdata)) + MAGIC)
-        for f in (up, setup):                            # checked before anything leaves this PC
+        for f in (app, setup):                           # checked before anything leaves this PC
             leak = private_strings(f)
             if leak:
                 sys.exit(f"Stopped: {os.path.basename(f)} contains {', '.join(map(repr, leak))} (personal info). Nothing was published.")
-        manifest = sign(up, bnum, name, a.notes, repo, tag, key)
-        mf = os.path.join(out, "latest.json")
+        manifest = sign(setup, bnum, name, a.notes, repo, tag, key)
+        mf = os.path.join(out, MANIFEST)
         json.dump(manifest, open(mf, "w", encoding="utf-8"), indent=2)
     except BaseException:
         set_build(old_build, current)                    # leave the numbers as they were
@@ -139,7 +138,7 @@ def main():
     print(f"Publishing to github.com/{repo} ...")
     body = ((a.notes or title) + f"\n\n**Download:** `{SETUP_ASSET}` below and run it - or, if you already have"
             " Pro Tool Rust, just open it and choose **Update now**.")
-    if subprocess.run(["gh", "release", "create", tag, setup, up, mf, "--repo", repo, "--title", title, "--notes", body]).returncode != 0:
+    if subprocess.run(["gh", "release", "create", tag, setup, mf, "--repo", repo, "--title", title, "--notes", body]).returncode != 0:
         set_build(old_build, current)
         sys.exit("Upload failed (see above). Nothing changed here. The build is still in " + out)
     add_to_changelog(label, a.notes)

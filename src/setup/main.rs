@@ -5,6 +5,8 @@
 
 #[path = "../icon.rs"]
 mod icon;
+#[path = "../payload.rs"]
+mod payload;
 
 use serde_json::{json, Value};
 use std::fs;
@@ -14,7 +16,6 @@ use std::time::Duration;
 
 const APP_NAME: &str = "ProTool.exe";
 const LINK_NAME: &str = "Pro Tool Rust.lnk";
-const MAGIC: &[u8; 8] = b"PTRUSTPL";      // end of Setup: [app bytes][length: u64 LE][MAGIC]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const DETACHED: u32 = 0x0000_0008 | 0x0000_0200;
 
@@ -23,13 +24,8 @@ const DETACHED: u32 = 0x0000_0008 | 0x0000_0200;
 /// The Pro Tool app attached to the end of this Setup (or, in a development build, ProTool.exe next to it).
 fn payload() -> Option<Vec<u8>> {
     let me = std::env::current_exe().ok()?;
-    let data = fs::read(&me).ok()?;
-    if data.len() > 16 && &data[data.len() - 8..] == MAGIC {
-        let len = u64::from_le_bytes(data[data.len() - 16..data.len() - 8].try_into().ok()?) as usize;
-        let end = data.len() - 16;
-        if len > 0 && len <= end {
-            return Some(data[end - len..end].to_vec());
-        }
+    if let Some(app) = fs::read(&me).ok().as_deref().and_then(payload::app_in) {
+        return Some(app.to_vec());
     }
     fs::read(me.parent()?.join(APP_NAME)).ok()
 }

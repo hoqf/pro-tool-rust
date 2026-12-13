@@ -1,13 +1,15 @@
-//! Signed self-updates. The release page has latest.json: {version (the hidden build number), name, notes,
-//! sha256, size, url, sig}. The signature (Ed25519) covers the build number, hash and size, so neither the
-//! file nor the number can be swapped. Only a newer build number counts as an update.
+//! Signed self-updates. The release page has update.json: {version (the hidden build number), name, notes,
+//! sha256, size, url, sig}, where url is the release's ProToolSetup.exe. The signature (Ed25519) covers the
+//! build number and the Setup's hash and size, so neither the file nor the number can be swapped. The app is
+//! taken out of the checked Setup. Only a newer build number counts as an update.
+//! (Builds 2-5 read latest.json, which pointed at a separate ProTool.exe; that file is no longer published.)
 
 use crate::server::{plan_err, App, PlanError, APP_BUILD, APP_VERSION};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -22,7 +24,7 @@ static FOUND: Mutex<Option<Value>> = Mutex::new(None);
 static BUSY: Mutex<bool> = Mutex::new(false);
 
 fn manifest_url() -> String {
-    std::env::var("PT_UPDATE_URL").unwrap_or_else(|_| format!("https://github.com/{UPDATE_REPO}/releases/latest/download/latest.json"))
+    std::env::var("PT_UPDATE_URL").unwrap_or_else(|_| format!("https://github.com/{UPDATE_REPO}/releases/latest/download/update.json"))
 }
 
 /// Build numbers are plain whole numbers; anything else counts as 0 (older than every build).
@@ -132,24 +134,14 @@ fn download_and_swap(m: &Value) -> Result<PathBuf, String> {
     let url = m["url"].as_str().unwrap_or("");
     let mut r = crate::accounts::agent().get(url).config().timeout_global(Some(Duration::from_secs(120))).build().call().map_err(|e| fail(e.to_string()))?;
     let want = m["size"].as_u64().unwrap_or(0);
-    let mut reader = r.body_mut().with_config().limit(want + 1).reader();
-    let mut file = std::fs::File::create(&new).map_err(|e| fail(e.to_string()))?;
-    let (mut h, mut size, mut buf) = (Sha256::new(), 0u64, vec![0u8; 1 << 16]);
-    loop {
-        let n = reader.read(&mut buf).map_err(|e| fail(e.to_string()))?;
-        if n == 0 {
-            break;
-        }
-        h.update(&buf[..n]);
-        size += n as u64;
-        file.write_all(&buf[..n]).map_err(|e| fail(e.to_string()))?;
-    }
-    drop(file);
-    let hash: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
-    if size != want || Some(hash.as_str()) != m["sha256"].as_str() {
-        let _ = std::fs::remove_file(&new);
+    let mut setup = Vec::new();
+    r.body_mut().with_config().limit(want + 1).reader().read_to_end(&mut setup).map_err(|e| fail(e.to_string()))?;
+    let hash: String = Sha256::digest(&setup).iter().map(|b| format!("{b:02x}")).collect();
+    if setup.len() as u64 != want || Some(hash.as_str()) != m["sha256"].as_str() {
         return Err("The download didn't match the signed update, so it wasn't installed. Try again later.".into());
     }
+    let app = crate::payload::app_in(&setup).ok_or("The update's Setup doesn't contain the app, so it wasn't installed.")?;
+    std::fs::write(&new, app).map_err(|e| { let _ = std::fs::remove_file(&new); fail(e.to_string()) })?;
     let _ = std::fs::remove_file(&old);
     std::fs::rename(&exe, &old).map_err(|e| fail(e.to_string()))?;            // step the running copy aside...
     if let Err(e) = std::fs::rename(&new, &exe) {                             // ...and put the new one in its place

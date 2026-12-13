@@ -5,6 +5,7 @@
 mod accounts;
 mod icon;
 mod names;
+mod payload;
 mod scan;
 mod secrets;
 mod server;
