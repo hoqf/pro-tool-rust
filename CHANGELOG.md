@@ -1,5 +1,8 @@
 # Changelog
 
+## build 9 - 2026-12-12
+- A waffle menu next to the sidebar toggle, for more apps coming later. Nothing in it yet.
+
 ## build 8 - 2026-12-12
 - New app icon, sized to match your other apps. Shortcuts and the exe files now show it too.
 
