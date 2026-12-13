@@ -21,13 +21,27 @@ const DETACHED: u32 = 0x0000_0008 | 0x0000_0200;
 
 // ------------------------------------------------------------------ the app inside Setup
 
-/// The Pro Tool app attached to the end of this Setup (or, in a development build, ProTool.exe next to it).
-fn payload() -> Option<Vec<u8>> {
+/// The Pro Tool app attached to the end of this Setup (or, in a development build, ProTool.exe next to it),
+/// and whether it came from inside this Setup.
+fn payload() -> Option<(Vec<u8>, bool)> {
     let me = std::env::current_exe().ok()?;
     if let Some(app) = fs::read(&me).ok().as_deref().and_then(payload::app_in) {
-        return Some(app.to_vec());
+        return Some((app.to_vec(), true));
     }
-    fs::read(me.parent()?.join(APP_NAME)).ok()
+    fs::read(me.parent()?.join(APP_NAME)).ok().map(|app| (app, false))
+}
+
+/// Delete this Setup file once it has closed (a running exe can't delete itself): a hidden cmd waits
+/// a moment, then retries the delete for a few seconds.
+#[cfg(windows)]
+fn delete_me_later() {
+    use std::os::windows::process::CommandExt;
+    let Ok(me) = std::env::current_exe() else { return };
+    let me = me.to_string_lossy().replace('"', "");         // Windows paths can't contain quotes anyway
+    let _ = Command::new("cmd.exe")
+        .raw_arg(format!("/d /q /c \"for /l %i in (1,1,10) do (ping -n 2 127.0.0.1 >nul & del /f /q \"{me}\" 2>nul & if not exist \"{me}\" exit)\""))
+        .creation_flags(CREATE_NO_WINDOW | DETACHED)
+        .spawn();
 }
 
 // ------------------------------------------------------------------ folders and shortcuts
@@ -106,6 +120,7 @@ fn leftovers(folder: &Path) -> Vec<PathBuf> {
 
 struct Setup {
     installed: Option<PathBuf>,   // the installed app, once done
+    remove_setup: bool,           // installed from the app inside this Setup: delete the Setup file when it closes
     found: Option<PathBuf>,       // the folder of an existing install (for Repair / Uninstall)
     last_dir: PathBuf,
 }
@@ -137,7 +152,7 @@ impl Setup {
         if folder.as_os_str().is_empty() {
             return err("Please choose a folder to install into.");
         }
-        let Some(app) = payload() else {
+        let Some((app, from_setup)) = payload() else {
             return err("Setup is missing its copy of Pro Tool. Please download Setup again.");
         };
         let dest = folder.join(APP_NAME);
@@ -152,6 +167,7 @@ impl Setup {
             });
         }
         self.installed = Some(dest.clone());
+        self.remove_setup |= from_setup;
         let dirs = shortcut_dirs();
         for (i, want) in [opts["desktop"] == true, opts["startmenu"] == true].into_iter().enumerate() {
             if let (true, Some(d)) = (want, dirs.get(i)) {
@@ -282,7 +298,8 @@ fn main() {
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, icon::icon(16) as isize);
         SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, icon::icon(32) as isize);
     }
-    let setup = Arc::new(Mutex::new(Setup { installed: None, found: None, last_dir: default_dir() }));
+    let setup = Arc::new(Mutex::new(Setup { installed: None, remove_setup: false, found: None, last_dir: default_dir() }));
+    let at_exit = setup.clone();
     let proxy = event_loop.create_proxy();
     let mut context = WebContext::new(Some(std::env::temp_dir().join("pro-tool-rust-setup")));
     let mut builder = WebViewBuilder::new_with_web_context(&mut context);
@@ -328,6 +345,11 @@ fn main() {
             Event::UserEvent(Ev::Drag) => { let _ = window.drag_window(); }
             Event::UserEvent(Ev::Minimize) => window.set_minimized(true),
             Event::UserEvent(Ev::Close) | Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => *flow = ControlFlow::Exit,
+            Event::LoopDestroyed => {
+                if at_exit.lock().map(|s| s.remove_setup).unwrap_or(false) {
+                    delete_me_later();               // installed: the downloaded Setup isn't needed any more
+                }
+            }
             _ => {}
         }
     });
