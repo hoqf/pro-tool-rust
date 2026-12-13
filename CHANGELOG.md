@@ -1,5 +1,8 @@
 # Changelog
 
+## build 3 - 2026-12-12
+- Runs on any Windows 10 or 11 PC without installing anything else (the Visual C++ runtime is now built in).
+
 ## build 2 - 2026-12-12
 - First release of Pro Tool rebuilt in Rust: a much smaller, faster download with the same look and the same data files.
 
