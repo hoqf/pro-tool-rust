@@ -531,6 +531,16 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 #navToggle:hover{background:#161616;border-color:#3a3a3a}
 #navToggle svg{width:18px;height:18px}
 html.in-app #navToggle{top:46px}
+#appsToggle{position:fixed;top:14px;left:58px;z-index:45;width:36px;height:36px;border-radius:9px;border:1px solid #262626;
+  background:#0c0c0c;color:#d8d8d8;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
+#appsToggle:hover{background:#161616;border-color:#3a3a3a}
+#appsToggle svg{width:18px;height:18px}
+html.in-app #appsToggle{top:46px}
+.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.apps-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:12px;
+  border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
+.apps-tile svg{width:22px;height:22px;opacity:.5}
+.apps-tile span{font-size:12px;font-weight:600;letter-spacing:.02em}
 header.glass-bar{position:fixed!important;top:0!important;left:0;bottom:0;width:var(--side);max-width:none!important;margin:0!important;
   border-radius:0!important;border-width:0 1px 0 0!important;flex-direction:column;flex-wrap:nowrap!important;align-items:stretch;gap:4px;
   padding:66px 12px 14px!important;z-index:30;overflow-y:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -631,7 +641,7 @@ html.nav-closed #logo3d{left:0;width:100%}
   background:rgba(12,12,12,.55)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
 .cat-card:hover{background:rgba(28,28,28,.65)!important}
 header.glass-bar{background:rgba(6,6,6,.6)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
-.log,.list,input,select,textarea,.chips button:not(.on),.btn:not(.primary),#navToggle{background-color:rgba(8,8,8,.5)!important}
+.log,.list,input,select,textarea,.chips button:not(.on),.btn:not(.primary),#navToggle,#appsToggle{background-color:rgba(8,8,8,.5)!important}
 .modal,.palette,.toast{background:rgba(14,14,14,.72)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 html.in-app #titlebar{background:rgba(0,0,0,.6)!important}
 footer{background:rgba(5,5,5,.6)}
@@ -674,6 +684,11 @@ footer{background:rgba(5,5,5,.6)}
 <div class="app">
   <button id="navToggle" type="button" aria-label="Show or hide the menu" aria-controls="sidebar" aria-expanded="true" title="Menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <button id="appsToggle" type="button" aria-label="More apps" aria-haspopup="dialog" title="More apps">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+      <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+      <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
   </button>
   <header class="glass glass-bar" id="sidebar">
     <a class="logo" href="#home" aria-label="Pro Tool home">
@@ -1057,6 +1072,15 @@ footer{background:rgba(5,5,5,.6)}
   </main>
 
 </div>
+<dialog id="appsDlg" class="glass modal" aria-labelledby="appsDlgTitle">
+  <div class="modal-h"><h2 id="appsDlgTitle">More apps</h2><button class="x" id="appsDlgX" aria-label="Close">×</button></div>
+  <p class="note" style="font-size:14px;margin:10px 0 16px">More tools are on the way. Updates install seamlessly, so they'll just show up here when they're ready.</p>
+  <div class="apps-grid">
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+  </div>
+</dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
   <div class="modal-h"><h2 id="bgAskTitle">Minimize to background?</h2><button class="x" id="bgAskX" aria-label="Close">×</button></div>
   <p class="note" style="font-size:14px;margin:10px 0 18px">Pro Tool will keep running in the background. Scans carry on and found names still pop up as notifications. To bring it back, click the Pro Tool icon by the clock in the taskbar.</p>
@@ -2274,6 +2298,11 @@ function fx(){
   const winCall = m => { const a = window.pywebview && window.pywebview.api; if (a && a[m]) a[m](); };
   $("#tbMin").onclick = () => winCall("minimize");
   // minimize to background: ask first, then hide the window; the tray icon brings it back
+  const appsDlg = $("#appsDlg");
+  $("#appsToggle").onclick = () => appsDlg.showModal();
+  $("#appsDlgX").onclick = () => appsDlg.close();
+  appsDlg.addEventListener("click", e => { if (e.target === appsDlg) appsDlg.close(); });
+
   const bgAsk = $("#bgAsk");
   $("#tbHide").onclick = () => { bgAsk.showModal(); $("#bgAskYes").focus(); };
   $("#bgAskNo").onclick = $("#bgAskX").onclick = () => bgAsk.close();
