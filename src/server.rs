@@ -9,7 +9,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 pub const CREDIT: &str = "Based on DSV by suenerve (github.com/suenerve/DSV) - non-commercial use";
 pub const APP_VERSION: &str = "";   // the version name people see ("" = none)
-pub const APP_BUILD: u64 = 3;       // hidden update number; only this decides "update available"
+pub const APP_BUILD: u64 = 4;       // hidden update number; only this decides "update available"
 
 const LOCAL_HOSTS: [&str; 3] = ["127.0.0.1", "localhost", "[::1]"];
 const MAX_BODY: usize = 40 * 1024 * 1024;

@@ -1,5 +1,8 @@
 # Changelog
 
+## build 4 - 2026-12-12
+- See-through windows with the Pro Tool logo slowly turning in the background, with a subtle parallax that follows your mouse.
+
 ## build 3 - 2026-12-12
 - Runs on any Windows 10 or 11 PC without installing anything else (the Visual C++ runtime is now built in).
 
