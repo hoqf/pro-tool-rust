@@ -2555,7 +2555,9 @@ boot();
   if (!gl) { if (cv) cv.remove(); return; }
   const TURN_SECONDS = 24;                      // one full turn
   const PARALLAX = 0.09;                        // how far the logo drifts away from the mouse (it is ~2 units wide)
-  const FRAME_MS = 1000 / 30 - 2;               // 30 fps is smooth at this speed; full refresh rate costs ~4x the CPU
+  const FRAME_MS = 1000 / 30 - 2;               // 30 fps is smooth for the slow turn; full refresh rate costs ~4x the CPU
+  const MOVING_MS = 1000 / 60 - 2;              // 60 fps while the parallax is gliding, so it doesn't look choppy
+  const GLIDE_MS = 320;                         // how long the logo takes to catch up with the mouse (about 2/3 of the way)
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -2589,11 +2591,15 @@ boot();
     return [co, 0, -si, 0, 0, s, 0, 0, si, 0, co, 0, -(co * c[0] + si * c[2]), -s * c[1], si * c[0] - co * c[2], 1]; };
   const EYE = [0, 0, 6];
   // parallax: the logo eases slightly away from the mouse, and back to the middle when the mouse leaves
+  // The app sends the mouse position on the whole screen (__ptCursor); in a browser only the page's own area is known.
   const aim = {x: 0, y: 0}, at = {x: 0, y: 0};
+  let screenWide = false, prevNow = 0;
   if (!still) {
-    addEventListener("pointermove", e => { aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1; }, {passive: true});
-    document.documentElement.addEventListener("pointerleave", () => { aim.x = aim.y = 0; });
+    window.__ptCursor = (x, y) => { screenWide = true; aim.x = x; aim.y = y; };
+    addEventListener("pointermove", e => { if (!screenWide) { aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1; } }, {passive: true});
+    document.documentElement.addEventListener("pointerleave", () => { if (!screenWide) aim.x = aim.y = 0; });
   }
+  const gliding = () => Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) > 0.002;
 
   let draws = [], center = [0, 0, 0], scale = 1, ready = false;
   fetch("/models/logo.glb").then(r => r.arrayBuffer()).then(buf => {
@@ -2631,7 +2637,8 @@ boot();
     const asp = w / Math.max(h, 1), fit = Math.min(1, asp * 1.15);        // shrink in narrow windows so it stays whole
     gl.uniformMatrix4fv(U("uProj"), false, persp(0.5, asp, 0.1, 50));
     gl.uniformMatrix4fv(U("uView"), false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -EYE[0], -EYE[1], -EYE[2], 1]);
-    at.x += (aim.x - at.x) * 0.06; at.y += (aim.y - at.y) * 0.06;      // ease, so it glides instead of following
+    const k = 1 - Math.exp(-Math.min(now - prevNow, 100) / GLIDE_MS); prevNow = now;   // same glide at any frame rate
+    at.x += (aim.x - at.x) * k; at.y += (aim.y - at.y) * k;
     const m = model((still ? 0.5 : now / 1000 / TURN_SECONDS * Math.PI * 2) + at.x * 0.12, scale * fit, center);
     m[12] -= at.x * PARALLAX; m[13] += at.y * PARALLAX;
     gl.uniformMatrix4fv(U("uModel"), false, m);
@@ -2639,7 +2646,7 @@ boot();
     for (const d of draws) { gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.b); gl.drawElements(gl.TRIANGLES, d.count, d.type, 0); }
   }
   let last = 0;
-  const loop = now => { if (ready && !document.hidden && now - last >= FRAME_MS) { last = now; frame(now); } requestAnimationFrame(loop); };
+  const loop = now => { if (ready && !document.hidden && now - last >= (gliding() ? MOVING_MS : FRAME_MS)) { last = now; frame(now); } requestAnimationFrame(loop); };
   if (!still) requestAnimationFrame(loop);
   else addEventListener("resize", () => ready && frame(0));
 })();

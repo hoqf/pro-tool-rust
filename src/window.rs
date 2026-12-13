@@ -15,6 +15,7 @@ enum Cmd {
     Resize(ResizeDirection),
     Hide,
     Show,
+    Cursor(f32, f32),
 }
 
 /// The page's window controls, under the names it already uses.
@@ -53,6 +54,48 @@ fn direction(edge: &str) -> Option<ResizeDirection> {
 
 /// Windows 11: rounded corners and a soft shadow for the borderless window; the app icon in the taskbar.
 #[cfg(windows)]
+/// Where the mouse is on the whole screen, for the logo's parallax: -1..1 from the window's centre to the
+/// edges of its monitor. Sent about 60 times a second while it moves (the page only sees the mouse over itself).
+#[cfg(windows)]
+fn watch_cursor(window: &tao::window::Window, proxy: tao::event_loop::EventLoopProxy<Cmd>) {
+    use tao::platform::windows::WindowExtWindows;
+    use windows_sys::Win32::Foundation::{POINT, RECT};
+    use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect, IsIconic, IsWindowVisible};
+    let hwnd = window.hwnd() as usize;   // a plain number crosses threads; the window outlives this loop's use of it
+    std::thread::spawn(move || {
+        let hwnd = hwnd as windows_sys::Win32::Foundation::HWND;
+        let mut sent = (f32::NAN, f32::NAN);
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(16));
+            // SAFETY: read-only queries on our own window handle, with valid out-pointers.
+            let now = unsafe {
+                if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
+                    continue;                                   // hidden or minimized: nothing to move
+                }
+                let (mut p, mut r) = (POINT { x: 0, y: 0 }, RECT { left: 0, top: 0, right: 0, bottom: 0 });
+                let mut mi: MONITORINFO = std::mem::zeroed();
+                mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+                if GetCursorPos(&mut p) == 0 || GetWindowRect(hwnd, &mut r) == 0
+                    || GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut mi) == 0 {
+                    continue;
+                }
+                let m = mi.rcMonitor;
+                let half = |a: i32, b: i32| ((b - a) as f32 / 2.0).max(1.0);
+                let x = (p.x as f32 - (r.left + r.right) as f32 / 2.0) / half(m.left, m.right);
+                let y = (p.y as f32 - (r.top + r.bottom) as f32 / 2.0) / half(m.top, m.bottom);
+                (x.clamp(-1.0, 1.0), y.clamp(-1.0, 1.0))
+            };
+            if (now.0 - sent.0).abs() > 0.002 || (now.1 - sent.1).abs() > 0.002 || sent.0.is_nan() {
+                sent = now;
+                if proxy.send_event(Cmd::Cursor(now.0, now.1)).is_err() {
+                    return;                                     // the window has closed
+                }
+            }
+        }
+    });
+}
+
 fn style_window(window: &tao::window::Window) {
     use tao::platform::windows::WindowExtWindows;
     use windows_sys::Win32::Graphics::Dwm::{DwmExtendFrameIntoClientArea, DwmSetWindowAttribute};
@@ -119,6 +162,9 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
         .build(&window)
         .map_err(|e| e.to_string())?;
 
+    #[cfg(windows)]
+    watch_cursor(&window, event_loop.create_proxy());
+
     let mut was_max = false;
     let mut told = false;
     event_loop.run(move |event, _, flow| {
@@ -126,6 +172,9 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
         match event {
             Event::UserEvent(cmd) => match cmd {
                 Cmd::Minimize => window.set_minimized(true),
+                Cmd::Cursor(x, y) => {
+                    let _ = webview.evaluate_script(&format!("window.__ptCursor && __ptCursor({x:.4}, {y:.4})"));
+                }
                 Cmd::ToggleMaximize => window.set_maximized(!window.is_maximized()),
                 Cmd::Close => *flow = ControlFlow::Exit,
                 Cmd::Hide => {                   // leaves the taskbar; the tray icon brings it back
