@@ -54,7 +54,8 @@ def load_key():
 
 def build():
     """Release build with this PC's home folder replaced by ~ (otherwise the exe contains your user name)."""
-    env = dict(os.environ, RUSTFLAGS=f"--remap-path-prefix={os.path.expanduser('~')}=~")
+    # RUSTFLAGS replaces .cargo/config.toml's flags, so the static C++ runtime is repeated here
+    env = dict(os.environ, RUSTFLAGS=f"--remap-path-prefix={os.path.expanduser('~')}=~ -C target-feature=+crt-static")
     print("Building (about two minutes)...")
     if subprocess.run(["cargo", "build", "--release", "--bins"], cwd=HERE, env=env).returncode != 0:
         sys.exit("Build failed.")
