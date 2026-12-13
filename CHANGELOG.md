@@ -1,5 +1,8 @@
 # Changelog
 
+## build 5 - 2026-12-12
+- The logo's parallax now follows your mouse across the whole screen and glides more smoothly.
+
 ## build 4 - 2026-12-12
 - See-through windows with the Pro Tool logo slowly turning in the background, with a subtle parallax that follows your mouse.
 
