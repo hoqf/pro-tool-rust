@@ -1,5 +1,8 @@
 # Changelog
 
+## build 13 - 2026-12-14
+- Fixed Auto React: the Gateway connection was missing required WebSocket handshake headers.
+
 ## build 12 - 2026-12-14
 - Page icons moved into the top bar (icon-only, hover for the name); the Pro Tool wordmark is gone.
 
