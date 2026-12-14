@@ -65,6 +65,11 @@ pub fn tail(t: &str) -> String {
     t.chars().skip(n.saturating_sub(4)).collect()
 }
 
+/// Still the auto-generated "Account N" - never renamed by hand, so it's fine to replace with the real username.
+fn is_default_label(label: &str) -> bool {
+    label.strip_prefix("Account ").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
 fn text(v: Option<&Value>) -> String {
     v.and_then(Value::as_str).unwrap_or("").to_string()
 }
@@ -144,6 +149,9 @@ impl Secrets {
         let Some(a) = self.accounts.iter_mut().find(|a| a.token == token) else { return };
         let name = text(user.get("username"));
         if !name.is_empty() {
+            if is_default_label(&a.label) {                   // never renamed by hand: keep it following the real username
+                a.label = name.chars().take(30).collect();
+            }
             a.name = name.chars().take(40).collect();
         }
         a.set_profile(&text(user.get("id")), &text(user.get("avatar")), &text(user.get("global_name")), now() as i64);
@@ -269,6 +277,15 @@ mod dpapi {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_label_detection() {
+        assert!(is_default_label("Account 1"));
+        assert!(is_default_label("Account 42"));
+        assert!(!is_default_label("Account"));
+        assert!(!is_default_label("Account abc"));
+        assert!(!is_default_label("My main"));
+    }
 
     #[test]
     fn protect_round_trip() {

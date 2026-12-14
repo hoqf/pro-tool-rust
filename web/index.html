@@ -524,18 +524,27 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 .palette,.modal,.toast{background:#0e0e0e!important;border:1px solid #222!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .palette li.sel{background:#1c1c1c!important}
 .test-badge{color:#cfcfcf;border-color:#444;background:#141414;font-family:var(--display)}
-/* ---------- left sidebar (was the top bar), opened/closed with the 3-bar button */
-:root{--side:228px}
-#navToggle{position:fixed;top:14px;left:14px;z-index:45;width:36px;height:36px;border-radius:9px;border:1px solid #262626;
-  background:#0c0c0c;color:#d8d8d8;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
-#navToggle:hover{background:#161616;border-color:#3a3a3a}
-#navToggle svg{width:18px;height:18px}
-html.in-app #navToggle{top:46px}
-#appsToggle{position:fixed;top:14px;left:58px;z-index:45;width:36px;height:36px;border-radius:9px;border:1px solid #262626;
-  background:#0c0c0c;color:#d8d8d8;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
-#appsToggle:hover{background:#161616;border-color:#3a3a3a}
-#appsToggle svg{width:18px;height:18px}
-html.in-app #appsToggle{top:46px}
+/* ---------- top bar: one Menu button opens #mainMenu instead of an always-visible nav list ---- */
+#menuToggle{width:36px;height:36px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
+  display:grid;place-items:center;padding:0;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+#menuToggle:hover{background:#161616;border-color:#3a3a3a}
+#menuToggle svg{width:18px;height:18px}
+header.glass-bar .logo{margin-left:4px}
+/* back / forward, bottom-left of the window */
+#navHist{position:fixed;left:14px;bottom:14px;z-index:45;display:flex;gap:6px}
+#navHist button{width:34px;height:34px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
+  display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
+#navHist button:hover{background:#161616;border-color:#3a3a3a}
+#navHist button:disabled{opacity:.35;cursor:default}
+#navHist svg{width:16px;height:16px}
+/* the main menu: every page and app, grouped */
+.menu-group{margin-bottom:18px}
+.menu-group h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.menu-group nav{flex-direction:column;gap:2px}
+.menu-group nav button{width:100%;justify-content:flex-start;padding:9px 10px;border-radius:8px;font-size:14px}
+.menu-group nav button.on{background:#161616}
+.menu-group nav button:hover{background:#111}
+.menu-group nav .dia{display:none}
 .apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
 .apps-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:12px;
   border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
@@ -546,40 +555,22 @@ html.in-app #appsToggle{top:46px}
 .apps-tile.live svg{opacity:1}
 .ar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .ar-row label{flex:1;font-size:13.5px}
-#arEmoji{width:90px;text-align:center;font-size:17px}
 .ar-status{font-size:12.5px;color:var(--muted);margin-top:2px}
 .ar-status.err{color:var(--err)} .ar-status.ok{color:var(--ok)}
-header.glass-bar{position:fixed!important;top:0!important;left:0;bottom:0;width:var(--side);max-width:none!important;margin:0!important;
-  border-radius:0!important;border-width:0 1px 0 0!important;flex-direction:column;flex-wrap:nowrap!important;align-items:stretch;gap:4px;
-  padding:66px 12px 14px!important;z-index:30;overflow-y:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-html.in-app header.glass-bar{top:34px!important}
-header.glass-bar .logo{padding:0 8px 16px;order:0}
-header.glass-bar nav{order:1;flex:0 0 auto!important;flex-direction:column;justify-content:flex-start!important;gap:2px;overflow:visible;flex-basis:auto!important}
-header.glass-bar nav button{width:100%;justify-content:flex-start;padding:9px 10px;border-radius:8px;font-size:14px}
-header.glass-bar nav button.on{background:#161616}
-header.glass-bar nav button:hover{background:#111}
-header.glass-bar nav .dia{display:none}
-header.glass-bar .bar-r{order:2;margin-top:auto;flex-direction:column;align-items:stretch;gap:8px;padding-top:14px}
-header.glass-bar .bar-r .status,header.glass-bar #runBtn{justify-content:center;text-align:center}
-header.glass-bar .test-badge{text-align:center}
-header.glass-bar #paletteBtn,header.glass-bar #persBtn{order:3;margin-top:8px}
-header.glass-bar #paletteBtn{width:auto}
-header.glass-bar .side-tools{order:3}
-.app{padding-left:var(--side);transition:padding-left .25s cubic-bezier(.2,.8,.2,1)}
-html.nav-closed header.glass-bar{transform:translateX(-100%)}
-html.nav-closed .app{padding-left:0}
-html.nav-closed main{padding-top:64px}
-@media (max-width:900px){
-  .app{padding-left:0}
-  main{padding-top:64px}
-  header.glass-bar{box-shadow:0 0 40px rgba(0,0,0,.8)!important}
-}
-@media (prefers-reduced-motion:reduce){header.glass-bar,.app{transition:none}}
+/* emoji picker */
+#arEmojiBtn{font-size:19px;min-width:52px;max-width:220px;padding:6px 10px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emoji-pop{width:min(360px,calc(100vw - 32px))}
+.emoji-pop input{margin-bottom:10px}
+.emoji-cats{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.emoji-cats button{padding:5px 9px;font-size:12px;border-radius:7px}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:260px;overflow-y:auto}
+.emoji-grid button{font-size:20px;padding:6px 0;border-radius:6px;background:none;border:1px solid transparent}
+.emoji-grid button:hover{background:var(--chip-h);border-color:var(--border)}
 /* sharp edges on every window, panel, card and pop-up */
 .panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.glass,header.glass-bar,.modal,.palette,.toast,.log,.list,
 .wins .win,.lk-warn-box,dialog{border-radius:0!important}
 .nav-badge{margin-left:auto;font:600 11px var(--display);color:#d98c8c;background:#1a1212;border:1px solid #3a2222;padding:1px 7px;border-radius:0}
-header.glass-bar nav button{display:flex;align-items:center}
+.menu-group nav button{display:flex;align-items:center}
 .page-win .log{height:calc(100vh - 230px);min-height:260px}
 html.in-app .page-win .log{height:calc(100vh - 264px)}
 html{background:#000}
@@ -640,16 +631,13 @@ textarea{min-height:64px}
 @keyframes popBg{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.modal[open],.palette[open],.modal[open]::backdrop,.palette[open]::backdrop{animation-duration:.001s}}
 /* ---- see-through windows over the spinning 3D logo (backgrounds only, so text stays fully solid) */
-#logo3d{position:fixed;top:0;left:var(--side);width:calc(100% - var(--side));height:100%;z-index:0;pointer-events:none;
-  transition:left .25s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1)}
+#logo3d{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 html.in-app #logo3d{top:34px;height:calc(100% - 34px)}
-html.nav-closed #logo3d{left:0;width:100%}
-@media (max-width:900px){#logo3d{left:0;width:100%}}
 .glass,.panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.cat-card,.cat-presets-card,.status,.warn-note,.test-badge{
   background:rgba(12,12,12,.55)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
 .cat-card:hover{background:rgba(28,28,28,.65)!important}
 header.glass-bar{background:rgba(6,6,6,.6)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
-.log,.list,input,select,textarea,.chips button:not(.on),.btn:not(.primary),#navToggle,#appsToggle{background-color:rgba(8,8,8,.5)!important}
+.log,.list,input,select,textarea,.chips button:not(.on),.btn:not(.primary),#menuToggle,#navHist button{background-color:rgba(8,8,8,.5)!important}
 .modal,.palette,.toast{background:rgba(14,14,14,.72)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 html.in-app #titlebar{background:rgba(0,0,0,.6)!important}
 footer{background:rgba(5,5,5,.6)}
@@ -690,32 +678,27 @@ footer{background:rgba(5,5,5,.6)}
   </filter>
 </svg>
 <div class="app">
-  <button id="navToggle" type="button" aria-label="Show or hide the menu" aria-controls="sidebar" aria-expanded="true" title="Menu">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <button id="appsToggle" type="button" aria-label="More apps" aria-haspopup="dialog" title="More apps">
-    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
-      <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
-      <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
-  </button>
-  <header class="glass glass-bar" id="sidebar">
+  <header class="glass glass-bar" id="topbar">
+    <button id="menuToggle" type="button" aria-label="Main menu" aria-haspopup="dialog" title="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <a class="logo" href="#home" aria-label="Pro Tool home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="lgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></radialGradient></defs>
         <circle cx="13.5" cy="13.5" r="8" fill="url(#lgl)" stroke="url(#lg)" stroke-width="2.2"/><path d="M19.6 19.6 26.2 26.2" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round"/>
         </svg>
       <span>Pro Tool</span>
     </a>
-    <nav id="nav"></nav>
-    <div class="side-tools" style="display:flex;gap:6px;margin-top:10px">
-    <button class="kbd-hint" id="paletteBtn" title="Command palette">Ctrl K</button>
-    <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    </div>
     <div class="bar-r">
       <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
       <div class="status" id="status" data-k="idle"><i class="dot"></i><span class="txt">Idle</span></div>
       <button class="btn primary" id="runBtn" data-act="start">Start scan</button>
+      <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
+  <div id="navHist">
+    <button id="navBack" type="button" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="navFwd" type="button" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
 
   <main>
     <!-- SCAN -->
@@ -1077,26 +1060,38 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="uReset">Reset to defaults</button>
       </div>
     </section>
+
+    <!-- AUTO REACT -->
+    <section class="page" data-page="autoreact">
+      <h1>Auto React</h1>
+      <p class="sub">Watches one of your accounts live and adds an emoji to every message it sends, in any server or DM.</p>
+      <div class="panel glass">
+        <div class="ar-row"><label for="arOn">Turn it on</label><label class="tog"><input type="checkbox" id="arOn"></label></div>
+        <div class="ar-row"><label for="arAcct">Account</label><select id="arAcct"></select></div>
+        <div class="ar-row"><label for="arEmojiBtn">Emoji</label><button type="button" class="btn" id="arEmojiBtn">🙂</button></div>
+        <p class="ar-status" id="arStatus"></p>
+      </div>
+    </section>
   </main>
 
 </div>
-<dialog id="appsDlg" class="glass modal" aria-labelledby="appsDlgTitle">
-  <div class="modal-h"><h2 id="appsDlgTitle">More apps</h2><button class="x" id="appsDlgX" aria-label="Close">×</button></div>
-  <p class="note" style="font-size:14px;margin:10px 0 16px">More tools are on the way. Updates install seamlessly, so they'll just show up here when they're ready.</p>
-  <div class="apps-grid">
-    <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+<dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
+  <div class="modal-h"><h2 id="mainMenuTitle">Menu</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
+  <div class="menu-group"><h3>Pro Tool</h3><nav id="nav"></nav></div>
+  <div class="menu-group"><h3>Apps</h3>
+    <div class="apps-grid">
+      <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
+      <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+      <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    </div>
   </div>
 </dialog>
-<dialog id="arDlg" class="glass modal" aria-labelledby="arDlgTitle">
-  <div class="modal-h"><h2 id="arDlgTitle">Auto React</h2><button class="x" id="arDlgX" aria-label="Close">×</button></div>
-  <p class="note" style="font-size:14px;margin:10px 0 16px">Watches one of your accounts live and adds an emoji to every message it sends, in any server or DM.</p>
-  <div class="ar-row"><label for="arOn">Turn it on</label><label class="tog"><input type="checkbox" id="arOn"></label></div>
-  <div class="ar-row"><label for="arAcct">Account</label><select id="arAcct"></select></div>
-  <div class="ar-row"><label for="arEmoji">Emoji</label><input id="arEmoji" maxlength="60" placeholder="emoji"></div>
-  <p class="note" style="font-size:12px;margin:0 0 10px">A custom server emoji works too - type it as <code>name:id</code>.</p>
-  <p class="ar-status" id="arStatus"></p>
+<dialog id="emojiPop" class="glass modal emoji-pop" aria-labelledby="emojiPopTitle">
+  <div class="modal-h"><h2 id="emojiPopTitle">Choose an emoji</h2><button class="x" id="emojiPopX" aria-label="Close">×</button></div>
+  <input id="emojiSearch" placeholder="Search emoji…" autocomplete="off">
+  <div class="emoji-cats" id="emojiCats"></div>
+  <div class="emoji-grid" id="emojiGrid"></div>
+  <p class="note" style="font-size:12px;margin:10px 0 0">For a custom server emoji, type it here as <code>name:id</code>: <input id="arEmojiCustom" style="width:120px;display:inline-block" maxlength="60" placeholder="name:id"></p>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
   <div class="modal-h"><h2 id="bgAskTitle">Minimize to background?</h2><button class="x" id="bgAskX" aria-label="Close">×</button></div>
@@ -1109,10 +1104,6 @@ footer{background:rgba(5,5,5,.6)}
   <div class="note" id="updNotes" style="white-space:pre-wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--border);max-height:220px;overflow:auto" hidden></div>
   <p class="msg" id="updAskMsg"></p>
   <div class="btns" style="justify-content:flex-end"><button class="btn" id="updLater">Later</button><button class="btn primary" id="updNow">Update now</button></div>
-</dialog>
-<dialog id="palette" class="glass palette" aria-label="Command palette">
-  <input id="palIn" placeholder="Type a command…" autocomplete="off" spellcheck="false">
-  <ul id="palList"></ul>
 </dialog>
 <div class="toast" id="toast"></div>
 <div class="tok-alert" id="tokAlert" role="alert" hidden><b>&#9888; Token not working</b><span class="txt" id="tokAlertTxt"></span>
@@ -1138,6 +1129,49 @@ function renderAutoreact(){
   if (AR.error) { el.textContent = AR.error; el.className = "ar-status err"; return; }
   el.textContent = AR.connected ? `Connected - reacted ${AR.reacted} time${AR.reacted === 1 ? "" : "s"}` : "Connecting…";
   el.className = "ar-status" + (AR.connected ? " ok" : "");
+}
+function openAutoreactPage(){
+  $("#arOn").checked = !!S.autoreact_on;
+  $("#arEmojiBtn").textContent = S.autoreact_emoji || "🙂";
+  const accts = (CFG.secrets && CFG.secrets.accounts) || [];
+  const cur = S.autoreact_account || "";
+  $("#arAcct").innerHTML = accts.length
+    ? accts.map((a, i) => `<option value="${i}" ${String(i) === cur ? "selected" : ""}>${esc(a.label)}</option>`).join("")
+    : `<option value="">No saved accounts</option>`;
+  renderAutoreact();
+}
+// A Discord-style emoji picker: common emoji in the same categories Discord itself uses, plus search.
+const EMOJI_CATS = {
+  "Smileys": "😀 😃 😄 😁 😆 😅 😂 🤣 🙂 🙃 😉 😊 😇 🥰 😍 😘 😋 😛 😜 🤪 🤨 🧐 🤓 😎 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤫 🤭 🫡 🙄 😬 🤐 😴 🤤 😪 😵 🤢 🤮 🤧 😷 🤒 🤕 🥴 🤠 🥸 🤡 👻 💀 👽 🤖 😺 😻 😹",
+  "Gestures": "👋 🤚 🖐 ✋ 🖖 🫱 👌 🤌 🤏 ✌ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🙏 ✍ 💅 🤳 💪 🦾 🫵",
+  "Hearts": "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ♥️",
+  "Animals": "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦀 🐬 🐳 🦈",
+  "Food": "🍏 🍎 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🌶 🧄 🧅 🍄 🥜 🍞 🥐 🧀 🍗 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🍣 🍦 🍩 🍪 🎂 🍫 🍬 🍭 ☕ 🍺 🍻 🥂 🍷",
+  "Activities": "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🎮 🎲 🧩 🎯 🎳 🎸 🎧 🎤 🎨 🏆 🥇 🎉 🎊 🎁",
+  "Travel": "🚗 🚕 🚙 🚌 🚓 🚑 🚒 🚜 🏍 🚲 ✈️ 🚀 🛸 🚁 ⛵ 🚢 🗺 🏔 🌋 🏖 🏝 🏕 🏠 🏰 🗽 🌃 🌅 🌈 ⭐ 🔥 💧 🌙",
+  "Objects": "💡 🔦 🕯 📱 💻 ⌨️ 🖥 🖨 📷 🎥 📺 ⏰ 🔒 🔑 🔨 🧰 ⚙️ 🔗 📌 📎 ✂️ 📝 📚 🎓 💰 💎 🎁 🛒",
+  "Symbols": "✅ ❌ ❗ ❓ ⚠️ 🚫 💯 🔞 ♻️ ⬆️ ⬇️ ⬅️ ➡️ 🔄 🔀 🔁 ▶️ ⏸ ⏹ 🔊 🔇 🆗 🆕 💤 ♾",
+  "Flags": "🏁 🚩 🏴 🏳 🏳️‍🌈",
+};
+function wireEmojiPicker(){
+  const pop = $("#emojiPop"), grid = $("#emojiGrid"), cats = $("#emojiCats"), search = $("#emojiSearch"), custom = $("#arEmojiCustom");
+  let cat = "Smileys";
+  const setEmoji = e => { $("#arEmojiBtn").textContent = e; setSetting("autoreact_emoji", e, true); pop.close(); };
+  const renderGrid = () => {
+    const q = search.value.trim();
+    const list = q ? Object.values(EMOJI_CATS).join(" ").split(" ").filter(e => e.includes(q))
+                   : (EMOJI_CATS[cat] || "").split(" ");
+    grid.innerHTML = list.map(e => `<button type="button">${e}</button>`).join("");
+  };
+  cats.innerHTML = Object.keys(EMOJI_CATS).map(c => `<button type="button" data-c="${c}" class="btn sm${c === cat ? " on" : ""}">${c}</button>`).join("");
+  cats.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return;
+    cat = b.dataset.c; cats.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); search.value = ""; renderGrid(); };
+  grid.onclick = e => { const b = e.target.closest("button"); if (b) setEmoji(b.textContent); };
+  search.oninput = renderGrid;
+  custom.onchange = e => { const v = e.target.value.trim(); if (v) setEmoji(v); };
+  $("#arEmojiBtn").onclick = () => { search.value = ""; custom.value = ""; renderGrid(); pop.showModal(); };
+  $("#emojiPopX").onclick = () => pop.close();
+  pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
 }
 let FAVS = new Set();                 // starred names (lower-case), pinned at the top of Results
 let winFilter = "";                   // Scan-page search box text
@@ -1211,7 +1245,7 @@ function setMsg(el, text, kind){ el.textContent = text||""; el.className = "msg 
 function buildNav(){
   const nav = $("#nav");
   nav.innerHTML = TABS.map(t => `<button data-tab="${t[0]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg>${t[1]}${t[0] === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>' : t[0] === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : ""}<i class="dia"></i></button>`).join("");
-  nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
+  nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) { show(b.dataset.tab); $("#mainMenu").close(); } };
 }
 // Scan / Results / Activity / Errors: the list windows take exactly the space left, so the page doesn't scroll
 const FIT_SEL = ".win .log, .win .list, .page[data-page=results] .list, .page-win .log";
@@ -1231,6 +1265,7 @@ function fitLists(){
   });
 }
 addEventListener("resize", fitLists);
+let navigating = false;   // true while show() is reacting to Back/Forward, so it doesn't push a new entry
 function show(tab){
   document.querySelectorAll(".cat-modal[open]").forEach(d => d.close());
   if (!$(`.page[data-page="${tab}"]`)) tab = "home";
@@ -1239,15 +1274,16 @@ function show(tab){
   try { localStorage.setItem("dsv_tab", tab); } catch(e) {}
   window.scrollTo(0, 0);
   fitLists();
-  if (location.hash !== "#"+tab) history.replaceState(null, "", "#"+tab);
+  if (location.hash !== "#"+tab) {
+    if (navigating) history.replaceState(null, "", "#"+tab); else history.pushState(null, "", "#"+tab);
+  }
   if (tab === "results") loadResults();
   if (tab === "search") estimate();
+  if (tab === "autoreact") openAutoreactPage();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   stagger(tab);                                                   // v2: cards rise in one after another
-  const b = $(`nav button[data-tab="${tab}"]`), nav = $("#nav");   // keep the active tab visible inside the nav only
-  if (b && (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth))
-    nav.scrollLeft = b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2;
 }
+addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || "home"); navigating = false; });
 
 // ---------- settings binding
 function fillSettings(){
@@ -1619,7 +1655,7 @@ async function poll(){
   if (st.log.length) { logLines.push(...st.log); logLines = logLines.slice(-1500); seq = st.seq; renderLog(); }
   running = st.running;
   AR = st.autoreact || {};
-  if ($("#arDlg").open) renderAutoreact();
+  if ($('.page[data-page="autoreact"]').classList.contains("on")) renderAutoreact();
   setStatus(st.status, st.running ? (st.status_kind === "idle" ? "run" : st.status_kind) : st.status_kind);
   roll($("#sChecked"), st.stats.checked); roll($("#sAvail"), st.stats.available);   // v2: numbers count up
   roll($("#sTaken"), st.stats.taken); roll($("#sErr"), st.stats.errors);
@@ -2293,61 +2329,23 @@ function fx(){
   }); }, {passive: true});
   document.addEventListener("mouseleave", () => { if (tiltEl) { untilt(tiltEl); tiltEl = null; } });
 
-  // command palette: Ctrl+K (or the button in the top bar)
-  const pal = $("#palette"), pin = $("#palIn"), plist = $("#palList");
-  let psel = 0, pitems = [];
-  const cmds = () => [
-    ["Go to Scan", () => show("home")], ["Go to Search", () => show("search")], ["Go to Accounts", () => show("account")],
-    ["Go to Webhook", () => show("webhook")], ["Go to Results", () => show("results")], ["Go to Activity", () => show("activity")], ["Go to Errors", () => show("errors")], ["Go to Personalization", () => show("personal")],
-    [running ? "Stop scan" : "Start scan", () => $("#runBtn").click()],
-    ["Pause / resume scan", () => act("/api/pause")],
-    ["Next account", () => $("#cycleBtn").click()],
-    ["Copy all found names", () => $("#copyFound").click()],
-    ["Check a list of names", () => { show("search"); setTimeout(() => $("#nameList").focus(), 80); }],
-    [UI.parallax ? "Turn motion effects off" : "Turn motion effects on", () => setUI("parallax", !UI.parallax)],
-  ];
-  const render = () => {
-    const q = pin.value.trim().toLowerCase();
-    pitems = cmds().filter(c => c[0].toLowerCase().includes(q));
-    psel = Math.min(psel, Math.max(0, pitems.length - 1));
-    plist.innerHTML = pitems.length ? pitems.map((c, i) => `<li data-i="${i}" class="${i === psel ? "sel" : ""}">${esc(c[0])}<small>${i === psel ? "Enter ↵" : ""}</small></li>`).join("")
-                                    : '<li class="empty">No matching command</li>';
-  };
-  const open = () => { pin.value = ""; psel = 0; render(); pal.showModal(); pin.focus(); };
-  const run = i => { const c = pitems[i]; pal.close(); if (c) c[1](); };
-  addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.open ? pal.close() : open(); }
-  });
-  $("#paletteBtn").onclick = open;
   $("#persBtn").onclick = () => show("personal");
 
   // desktop app title bar -> window controls provided by the app (window.pywebview.api)
   const winCall = m => { const a = window.pywebview && window.pywebview.api; if (a && a[m]) a[m](); };
   $("#tbMin").onclick = () => winCall("minimize");
   // minimize to background: ask first, then hide the window; the tray icon brings it back
-  const appsDlg = $("#appsDlg");
-  $("#appsToggle").onclick = () => appsDlg.showModal();
-  $("#appsDlgX").onclick = () => appsDlg.close();
-  appsDlg.addEventListener("click", e => { if (e.target === appsDlg) appsDlg.close(); });
+  const mainMenu = $("#mainMenu");
+  $("#menuToggle").onclick = () => mainMenu.showModal();
+  $("#mainMenuX").onclick = () => mainMenu.close();
+  mainMenu.addEventListener("click", e => { if (e.target === mainMenu) mainMenu.close(); });
+  $("#navBack").onclick = () => history.back();
+  $("#navFwd").onclick = () => history.forward();
 
-  const arDlg = $("#arDlg");
-  $("#arTile").onclick = () => {
-    appsDlg.close();
-    $("#arOn").checked = !!S.autoreact_on;
-    $("#arEmoji").value = S.autoreact_emoji || "";
-    const accts = (CFG.secrets && CFG.secrets.accounts) || [];
-    const cur = S.autoreact_account || "";
-    $("#arAcct").innerHTML = accts.length
-      ? accts.map((a, i) => `<option value="${i}" ${String(i) === cur ? "selected" : ""}>${esc(a.label)}</option>`).join("")
-      : `<option value="">No saved accounts</option>`;
-    renderAutoreact();
-    arDlg.showModal();
-  };
-  $("#arDlgX").onclick = () => arDlg.close();
-  arDlg.addEventListener("click", e => { if (e.target === arDlg) arDlg.close(); });
+  $("#arTile").onclick = () => { mainMenu.close(); show("autoreact"); };
   $("#arOn").onchange = e => setSetting("autoreact_on", e.target.checked, true);
   $("#arAcct").onchange = e => setSetting("autoreact_account", e.target.value, true);
-  $("#arEmoji").onchange = e => setSetting("autoreact_emoji", e.target.value.trim(), true);
+  wireEmojiPicker();
 
   const bgAsk = $("#bgAsk");
   $("#tbHide").onclick = () => { bgAsk.showModal(); $("#bgAskYes").focus(); };
@@ -2446,16 +2444,6 @@ function fx(){
       document.body.appendChild(z);
     });
   }
-  pin.oninput = () => { psel = 0; render(); };
-  pin.onkeydown = e => {
-    const n = Math.max(1, pitems.length);
-    if (e.key === "ArrowDown") { psel = (psel + 1) % n; render(); e.preventDefault(); }
-    else if (e.key === "ArrowUp") { psel = (psel - 1 + n) % n; render(); e.preventDefault(); }
-    else if (e.key === "Enter") { e.preventDefault(); run(psel); }
-  };
-  plist.onclick = e => { const li = e.target.closest("li[data-i]"); if (li) run(+li.dataset.i); };
-  plist.onmousemove = e => { const li = e.target.closest("li[data-i]"); if (li && +li.dataset.i !== psel) { psel = +li.dataset.i; render(); } };
-  pal.addEventListener("click", e => { if (e.target === pal) pal.close(); });
 }
 
 async function init(){   // started by the lock screen once the password is accepted
@@ -2463,7 +2451,7 @@ async function init(){   // started by the lock screen once the password is acce
   buildNav(); wire(); bindSettings(); fx();
   let tab = location.hash.slice(1); try { tab = tab || localStorage.getItem("dsv_tab"); } catch(e) {}
   await loadConfig();
-  show(tab || "home");
+  navigating = true; show(tab || "home"); navigating = false;
   renderLog();
   addEventListener("hashchange", () => show(location.hash.slice(1)));
   poll();
@@ -2481,21 +2469,6 @@ function boot(){   // started by the lock screen, after the PIN: a short, plain 
 }
 </script>
 <script>
-// ---------- sidebar: the 3-bar button opens/closes it; the choice is remembered
-(function sidebar(){
-  const root = document.documentElement, btn = document.getElementById("navToggle"), narrow = () => innerWidth <= 900;
-  let closed = narrow();
-  try { const v = localStorage.getItem("pt_nav_closed"); if (v !== null && !narrow()) closed = v === "1"; } catch (e) {}
-  const apply = () => { root.classList.toggle("nav-closed", closed); btn.setAttribute("aria-expanded", String(!closed)); };
-  btn.addEventListener("click", () => {
-    closed = !closed; apply();
-    if (!narrow()) try { localStorage.setItem("pt_nav_closed", closed ? "1" : "0"); } catch (e) {}
-  });
-  document.getElementById("nav").addEventListener("click", e => { if (narrow() && e.target.closest("button")) { closed = true; apply(); } });
-  addEventListener("keydown", e => { if (e.key === "Escape" && narrow() && !closed) { closed = true; apply(); } });
-  apply();
-})();
-
 // ---------- start: the app opens straight away, with a short fade from black
 init();
 boot();
