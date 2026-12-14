@@ -1,5 +1,8 @@
 # Changelog
 
+## build 14 - 2026-12-14
+- Removed Auto React: Discord's own anti-automation detection was shutting down accounts that used it.
+
 ## build 13 - 2026-12-14
 - Fixed Auto React: the Gateway connection was missing required WebSocket handshake headers.
 
