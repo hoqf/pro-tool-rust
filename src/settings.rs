@@ -39,6 +39,7 @@ pub fn defaults() -> Map<String, Value> {
         "mode": "random", "place": "any", "skip_known": true, "log_taken": true,
         "dict_lang": "", "dict_file": "", "dict_skip_caps": true,
         "hook_on": false, "hook_done": false, "hook_name": "", "hook_live": false,
+        "ntfy_on": false, "ntfy_topic": "",
         "hook_names": {},
         "hook_content": "", "hook_embed": true,
         "hook_title": "Username `{username}` is available",

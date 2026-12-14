@@ -5,6 +5,7 @@
 mod accounts;
 mod icon;
 mod names;
+mod ntfy;
 mod payload;
 mod scan;
 mod secrets;

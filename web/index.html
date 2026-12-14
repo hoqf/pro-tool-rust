@@ -970,6 +970,17 @@ footer{background:rgba(5,5,5,.6)}
         <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="hookSave">Save</button><button class="btn sm" id="hookTest">Send test</button></div>
         <div class="msg" id="hookMsg"></div>
       </div>
+      <div class="panel glass">
+        <h2 style="margin:0 0 4px">Phone notifications</h2>
+        <p class="note" style="margin:0 0 12px">Free, no account needed on either end. Install the <b>ntfy</b> app
+          (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a>) on your phone, subscribe to a topic name
+          of your choosing, then type that same topic name here.</p>
+        <label class="tog"><input type="checkbox" data-k="ntfy_on"> Notify my phone for every available name</label>
+        <label class="field" style="margin-top:10px"><span>Topic name</span>
+          <input id="ntfyTopic" data-k="ntfy_topic" maxlength="64" spellcheck="false" placeholder="pro-tool-abc123" autocomplete="off"></label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm" id="ntfyTest">Send test</button></div>
+        <div class="msg" id="ntfyMsg"></div>
+      </div>
       <dialog class="modal glass" id="hookSendDlg"><div class="modal-h"><h2 id="hookSendTitle">Send a message</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <textarea id="hookText" rows="4" maxlength="2000" style="min-height:100px;font-family:inherit;font-size:14px;margin-top:8px"
                   placeholder="What do you want to send?"></textarea>
@@ -1762,6 +1773,8 @@ function wire(){
     if (r.ok) { $("#hookUrl").blur(); loadConfig(); } };
   $("#hookTest").onclick = async () => { await flush(); await api("/api/webhook", {url: $("#hookUrl").value}); setMsg($("#hookMsg"), "Sending…", "info");
     const r = await api("/api/webhook/test", {}); setMsg($("#hookMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
+  $("#ntfyTest").onclick = async () => { await flush(); setMsg($("#ntfyMsg"), "Sending…", "info");
+    const r = await api("/api/ntfy/test", {}); setMsg($("#ntfyMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
   const sendDlg = $("#hookSendDlg");
   $("#hookSend").onclick = async () => { const b = $("#hookSend"), i = sendDlg.dataset.i; b.disabled = true; setMsg($("#hookTextMsg"), "Sending…", "info");
     const r = await api("/api/webhook/send", {text: $("#hookText").value, i: i === "" ? null : +i}).catch(e => ({error: String(e)})); b.disabled = false;

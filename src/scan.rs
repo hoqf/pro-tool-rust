@@ -676,6 +676,15 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
         vec![]
     };
     let hook = (hooks, crate::webhook::hook_cfg(&cfg), b(&cfg, "hook_done"));
+    let ntfy_topic = if b(&cfg, "ntfy_on") {
+        let topic = as_text(&cfg["ntfy_topic"]).trim().to_string();
+        if !crate::ntfy::valid_topic(&topic) {
+            return Err(plan_err("Phone notifications", "Phone notifications are on but no ntfy topic is set (Webhook tab)."));
+        }
+        Some(topic)
+    } else {
+        None
+    };
     let auto_switch = b(&cfg, "auto_switch");
     if auto_switch && app.secrets.lock().unwrap_or_else(|e| e.into_inner()).accounts.iter().filter(|a| !a.bad).count() < 2 {
         app.scan.add_log("Auto-switch is on, but you have fewer than 2 usable saved accounts, so rate limits will just be waited out.", "warn");
@@ -698,7 +707,7 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
     app.scan.running.store(true, SeqCst);
     let a = app.clone();
     let eta = total * p.delay;
-    std::thread::spawn(move || run(&a, &p, token, auto_switch, hook));
+    std::thread::spawn(move || run(&a, &p, token, auto_switch, hook, ntfy_topic));
     Ok(json!({"ok": true, "total": num(total), "eta": eta}))
 }
 
@@ -788,7 +797,8 @@ enum Outcome {
     Error(String),
 }
 
-fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook_cfg, hook_done): (Vec<String>, crate::webhook::HookCfg, bool)) {
+fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook_cfg, hook_done): (Vec<String>, crate::webhook::HookCfg, bool),
+       ntfy_topic: Option<String>) {
     let sc = &app.scan;
     let agent: ureq::Agent = ureq::Agent::config_builder().tls_config(crate::accounts::tls()).http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(15))).build().into();
@@ -928,6 +938,9 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook
                 }
                 if !hooks.is_empty() {
                     crate::webhook::announce(app, &hooks, &hook_cfg, name, n.available, n.checked);
+                }
+                if let Some(topic) = &ntfy_topic {
+                    crate::ntfy::announce(app, topic, name, n.available + 1);
                 }
                 found_names.push(name.to_string());
                 crate::tray::found(&app.store.merged(), name);
