@@ -529,7 +529,6 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
   display:grid;place-items:center;padding:0;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
 #menuToggle:hover{background:#161616;border-color:#3a3a3a}
 #menuToggle svg{width:18px;height:18px}
-header.glass-bar .logo{margin-left:4px}
 /* back / forward, bottom-left of the window */
 #navHist{position:fixed;left:14px;bottom:14px;z-index:45;display:flex;gap:6px}
 #navHist button{width:34px;height:34px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
@@ -538,13 +537,12 @@ header.glass-bar .logo{margin-left:4px}
 #navHist button:disabled{opacity:.35;cursor:default}
 #navHist svg{width:16px;height:16px}
 /* the main menu: every page and app, grouped */
-.menu-group{margin-bottom:18px}
-.menu-group h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:700}
-.menu-group nav{flex-direction:column;gap:2px}
-.menu-group nav button{width:100%;justify-content:flex-start;padding:9px 10px;border-radius:8px;font-size:14px}
-.menu-group nav button.on{background:#161616}
-.menu-group nav button:hover{background:#111}
-.menu-group nav .dia{display:none}
+/* icon-only page nav, centred in the top bar: the name pops up instantly on hover, no native tooltip delay */
+nav button{position:relative;padding:9px 11px}
+nav button .tip{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;padding:5px 9px;
+  border-radius:7px;background:#111;border:1px solid #262626;font-size:12px;white-space:nowrap;color:#fff;
+  opacity:0;pointer-events:none;transition:opacity .05s;z-index:50}
+nav button:hover .tip,nav button:focus-visible .tip{opacity:1}
 .apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
 .apps-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:12px;
   border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
@@ -569,8 +567,7 @@ header.glass-bar .logo{margin-left:4px}
 /* sharp edges on every window, panel, card and pop-up */
 .panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.glass,header.glass-bar,.modal,.palette,.toast,.log,.list,
 .wins .win,.lk-warn-box,dialog{border-radius:0!important}
-.nav-badge{margin-left:auto;font:600 11px var(--display);color:#d98c8c;background:#1a1212;border:1px solid #3a2222;padding:1px 7px;border-radius:0}
-.menu-group nav button{display:flex;align-items:center}
+.nav-badge{position:absolute;top:1px;right:1px;font:600 10px var(--display);color:#d98c8c;background:#1a1212;border:1px solid #3a2222;padding:0 5px;border-radius:999px;line-height:1.5}
 .page-win .log{height:calc(100vh - 230px);min-height:260px}
 html.in-app .page-win .log{height:calc(100vh - 264px)}
 html{background:#000}
@@ -679,15 +676,12 @@ footer{background:rgba(5,5,5,.6)}
 </svg>
 <div class="app">
   <header class="glass glass-bar" id="topbar">
-    <button id="menuToggle" type="button" aria-label="Main menu" aria-haspopup="dialog" title="Menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <button id="menuToggle" type="button" aria-label="More apps" aria-haspopup="dialog" title="More apps">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+        <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+        <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
     </button>
-    <a class="logo" href="#home" aria-label="Pro Tool home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="lgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></radialGradient></defs>
-        <circle cx="13.5" cy="13.5" r="8" fill="url(#lgl)" stroke="url(#lg)" stroke-width="2.2"/><path d="M19.6 19.6 26.2 26.2" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round"/>
-        </svg>
-      <span>Pro Tool</span>
-    </a>
+    <nav id="nav"></nav>
     <div class="bar-r">
       <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
       <div class="status" id="status" data-k="idle"><i class="dot"></i><span class="txt">Idle</span></div>
@@ -1076,14 +1070,11 @@ footer{background:rgba(5,5,5,.6)}
 
 </div>
 <dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
-  <div class="modal-h"><h2 id="mainMenuTitle">Menu</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
-  <div class="menu-group"><h3>Pro Tool</h3><nav id="nav"></nav></div>
-  <div class="menu-group"><h3>Apps</h3>
-    <div class="apps-grid">
-      <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
-      <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
-      <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
-    </div>
+  <div class="modal-h"><h2 id="mainMenuTitle">More apps</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
+  <div class="apps-grid">
+    <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
   </div>
 </dialog>
 <dialog id="emojiPop" class="glass modal emoji-pop" aria-labelledby="emojiPopTitle">
@@ -1244,8 +1235,8 @@ function setMsg(el, text, kind){ el.textContent = text||""; el.className = "msg 
 // ---------- navigation
 function buildNav(){
   const nav = $("#nav");
-  nav.innerHTML = TABS.map(t => `<button data-tab="${t[0]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg>${t[1]}${t[0] === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>' : t[0] === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : ""}<i class="dia"></i></button>`).join("");
-  nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) { show(b.dataset.tab); $("#mainMenu").close(); } };
+  nav.innerHTML = TABS.map(t => `<button data-tab="${t[0]}" aria-label="${t[1]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg><span class="tip">${t[1]}</span>${t[0] === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>' : t[0] === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : ""}<i class="dia"></i></button>`).join("");
+  nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
 }
 // Scan / Results / Activity / Errors: the list windows take exactly the space left, so the page doesn't scroll
 const FIT_SEL = ".win .log, .win .list, .page[data-page=results] .list, .page-win .log";
