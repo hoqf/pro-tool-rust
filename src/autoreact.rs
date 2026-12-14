@@ -106,7 +106,10 @@ fn connect_and_listen(app: &Shared, gen: u64, token: &str, emoji: &str) -> Resul
     let connector = native_tls::TlsConnector::new().map_err(|e| e.to_string())?;
     let tls = connector.connect(GATEWAY_HOST, tcp).map_err(|e| e.to_string())?;
     let req = tungstenite::http::Request::builder().uri(GATEWAY_URL)
-        .header("Host", GATEWAY_HOST).header("User-Agent", "Mozilla/5.0").body(()).map_err(|e| e.to_string())?;
+        .header("Host", GATEWAY_HOST).header("User-Agent", "Mozilla/5.0")
+        .header("Connection", "Upgrade").header("Upgrade", "websocket").header("Sec-WebSocket-Version", "13")
+        .header("Sec-WebSocket-Key", tungstenite::handshake::client::generate_key())
+        .body(()).map_err(|e| e.to_string())?;
     let (mut ws, _) = client(req, tls).map_err(|e| e.to_string())?;
 
     let mut heartbeat_due: Option<Instant> = None;
