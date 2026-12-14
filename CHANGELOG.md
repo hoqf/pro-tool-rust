@@ -1,5 +1,8 @@
 # Changelog
 
+## build 15 - 2026-12-14
+- Added phone push notifications (ntfy.sh) for found names - no account needed, just a shared topic name.
+
 ## build 14 - 2026-12-14
 - Removed Auto React: Discord's own anti-automation detection was shutting down accounts that used it.
 
