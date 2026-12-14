@@ -1,5 +1,8 @@
 # Changelog
 
+## build 12 - 2026-12-14
+- Page icons moved into the top bar (icon-only, hover for the name); the Pro Tool wordmark is gone.
+
 ## build 11 - 2026-12-14
 - New main menu replaces the sidebar, with Back/Forward buttons. Auto React gets a Discord-style emoji picker. Saved accounts are now named after their real username.
 
