@@ -19,6 +19,7 @@ pub struct App {
     pub store: Store,
     pub secrets: Mutex<Secrets>,
     pub scan: crate::scan::Scan,
+    pub autoreact: crate::autoreact::AutoReact,
 }
 
 pub type Shared = Arc<App>;
@@ -165,6 +166,7 @@ fn config(app: &App) -> Value {
         "data_dir": p.dir.to_string_lossy(),
         "is_windows": cfg!(windows),
         "credit": CREDIT,
+        "autoreact": app.autoreact.snapshot(),
         "favourites": favourites,
         "signup_url": "https://discord.com/register",
         "templates": crate::webhook::templates(),
@@ -198,7 +200,12 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
         "/api/update/check" => Ok(crate::update::check()),
         "/api/update/install" => crate::update::install(app),
         "/api/settings" => {
+            let before = app.store.merged();
             app.store.patch(Store::clean(body));
+            let after = app.store.merged();
+            if ["autoreact_on", "autoreact_emoji", "autoreact_account"].iter().any(|k| before[*k] != after[*k]) {
+                crate::autoreact::sync(app);
+            }
             Ok(json!({"ok": true}))
         }
         p if p == "/api/token" || p.starts_with("/api/token/") || p.starts_with("/api/accounts/") => crate::accounts::handle(p, body, app),

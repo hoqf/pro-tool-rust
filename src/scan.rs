@@ -262,7 +262,8 @@ pub fn snapshot(app: &App, since: u64) -> Value {
            "pace": st.pace, "found": &st.found[st.found.len().saturating_sub(500)..],
            "errors_pending": st.error_names.len(), "account": account, "active": sec.active_index(),
            "switches": st.switches, "token_alerts": &sec.alerts[sec.alerts.len().saturating_sub(10)..],
-           "log": &log[log.len().saturating_sub(600)..], "seq": st.seq})
+           "log": &log[log.len().saturating_sub(600)..], "seq": st.seq,
+           "autoreact": app.autoreact.snapshot()})
 }
 
 // ------------------------------------------------------------------ word lists

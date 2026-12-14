@@ -541,6 +541,14 @@ html.in-app #appsToggle{top:46px}
   border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
 .apps-tile svg{width:22px;height:22px;opacity:.5}
 .apps-tile span{font-size:12px;font-weight:600;letter-spacing:.02em}
+.apps-tile.live{border-style:solid;color:var(--text);cursor:pointer;background:var(--chip)}
+.apps-tile.live:hover{background:var(--chip-h);border-color:var(--blue)}
+.apps-tile.live svg{opacity:1}
+.ar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ar-row label{flex:1;font-size:13.5px}
+#arEmoji{width:90px;text-align:center;font-size:17px}
+.ar-status{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ar-status.err{color:var(--err)} .ar-status.ok{color:var(--ok)}
 header.glass-bar{position:fixed!important;top:0!important;left:0;bottom:0;width:var(--side);max-width:none!important;margin:0!important;
   border-radius:0!important;border-width:0 1px 0 0!important;flex-direction:column;flex-wrap:nowrap!important;align-items:stretch;gap:4px;
   padding:66px 12px 14px!important;z-index:30;overflow-y:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -1076,10 +1084,19 @@ footer{background:rgba(5,5,5,.6)}
   <div class="modal-h"><h2 id="appsDlgTitle">More apps</h2><button class="x" id="appsDlgX" aria-label="Close">×</button></div>
   <p class="note" style="font-size:14px;margin:10px 0 16px">More tools are on the way. Updates install seamlessly, so they'll just show up here when they're ready.</p>
   <div class="apps-grid">
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
     <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
     <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
   </div>
+</dialog>
+<dialog id="arDlg" class="glass modal" aria-labelledby="arDlgTitle">
+  <div class="modal-h"><h2 id="arDlgTitle">Auto React</h2><button class="x" id="arDlgX" aria-label="Close">×</button></div>
+  <p class="note" style="font-size:14px;margin:10px 0 16px">Watches one of your accounts live and adds an emoji to every message it sends, in any server or DM.</p>
+  <div class="ar-row"><label for="arOn">Turn it on</label><label class="tog"><input type="checkbox" id="arOn"></label></div>
+  <div class="ar-row"><label for="arAcct">Account</label><select id="arAcct"></select></div>
+  <div class="ar-row"><label for="arEmoji">Emoji</label><input id="arEmoji" maxlength="60" placeholder="emoji"></div>
+  <p class="note" style="font-size:12px;margin:0 0 10px">A custom server emoji works too - type it as <code>name:id</code>.</p>
+  <p class="ar-status" id="arStatus"></p>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
   <div class="modal-h"><h2 id="bgAskTitle">Minimize to background?</h2><button class="x" id="bgAskX" aria-label="Close">×</button></div>
@@ -1113,7 +1130,15 @@ const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the tex
   activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
 };
-let CFG = null, S = {}, seq = 0, logLines = [], running = false;
+let CFG = null, S = {}, seq = 0, logLines = [], running = false, AR = {};
+function renderAutoreact(){
+  const el = $("#arStatus");
+  if (!el) return;
+  if (!AR.on) { el.textContent = ""; el.className = "ar-status"; return; }
+  if (AR.error) { el.textContent = AR.error; el.className = "ar-status err"; return; }
+  el.textContent = AR.connected ? `Connected - reacted ${AR.reacted} time${AR.reacted === 1 ? "" : "s"}` : "Connecting…";
+  el.className = "ar-status" + (AR.connected ? " ok" : "");
+}
 let FAVS = new Set();                 // starred names (lower-case), pinned at the top of Results
 let winFilter = "";                   // Scan-page search box text
 let foundList = [];                   // latest available names from the server
@@ -1593,6 +1618,8 @@ async function poll(){
   if (st.seq < seq) { logLines = []; seq = 0; return poll(); }  // server restarted / log cleared
   if (st.log.length) { logLines.push(...st.log); logLines = logLines.slice(-1500); seq = st.seq; renderLog(); }
   running = st.running;
+  AR = st.autoreact || {};
+  if ($("#arDlg").open) renderAutoreact();
   setStatus(st.status, st.running ? (st.status_kind === "idle" ? "run" : st.status_kind) : st.status_kind);
   roll($("#sChecked"), st.stats.checked); roll($("#sAvail"), st.stats.available);   // v2: numbers count up
   roll($("#sTaken"), st.stats.taken); roll($("#sErr"), st.stats.errors);
@@ -2302,6 +2329,25 @@ function fx(){
   $("#appsToggle").onclick = () => appsDlg.showModal();
   $("#appsDlgX").onclick = () => appsDlg.close();
   appsDlg.addEventListener("click", e => { if (e.target === appsDlg) appsDlg.close(); });
+
+  const arDlg = $("#arDlg");
+  $("#arTile").onclick = () => {
+    appsDlg.close();
+    $("#arOn").checked = !!S.autoreact_on;
+    $("#arEmoji").value = S.autoreact_emoji || "";
+    const accts = (CFG.secrets && CFG.secrets.accounts) || [];
+    const cur = S.autoreact_account || "";
+    $("#arAcct").innerHTML = accts.length
+      ? accts.map((a, i) => `<option value="${i}" ${String(i) === cur ? "selected" : ""}>${esc(a.label)}</option>`).join("")
+      : `<option value="">No saved accounts</option>`;
+    renderAutoreact();
+    arDlg.showModal();
+  };
+  $("#arDlgX").onclick = () => arDlg.close();
+  arDlg.addEventListener("click", e => { if (e.target === arDlg) arDlg.close(); });
+  $("#arOn").onchange = e => setSetting("autoreact_on", e.target.checked, true);
+  $("#arAcct").onchange = e => setSetting("autoreact_account", e.target.value, true);
+  $("#arEmoji").onchange = e => setSetting("autoreact_emoji", e.target.value.trim(), true);
 
   const bgAsk = $("#bgAsk");
   $("#tbHide").onclick = () => { bgAsk.showModal(); $("#bgAskYes").focus(); };
