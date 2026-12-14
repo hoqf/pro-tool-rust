@@ -1,5 +1,8 @@
 # Changelog
 
+## build 11 - 2026-12-14
+- New main menu replaces the sidebar, with Back/Forward buttons. Auto React gets a Discord-style emoji picker. Saved accounts are now named after their real username.
+
 ## build 10 - 2026-12-14
 - Auto React: pick an emoji and an account, and it reacts to every message that account sends, anywhere.
 
