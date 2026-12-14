@@ -1,5 +1,8 @@
 # Changelog
 
+## build 10 - 2026-12-14
+- Auto React: pick an emoji and an account, and it reacts to every message that account sends, anywhere.
+
 ## build 9 - 2026-12-12
 - A waffle menu next to the sidebar toggle, for more apps coming later. Nothing in it yet.
 
