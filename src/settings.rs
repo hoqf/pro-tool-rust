@@ -52,7 +52,6 @@ pub fn defaults() -> Map<String, Value> {
         "build_suf": "er, ly, ify, ist, io, ix, os, y, ium, ism, ed, ing",
         "build_aff": "x, z, o",
         "ui": {},
-        "autoreact_on": false, "autoreact_emoji": "", "autoreact_account": "",
         "theme": {"hue": 0.0, "sat": 1.0, "val": 1.0, "lift": 0.0, "mode": "dark"},
         "presets": {},
     });

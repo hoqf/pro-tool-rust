@@ -548,22 +548,6 @@ nav button:hover .tip,nav button:focus-visible .tip{opacity:1}
   border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
 .apps-tile svg{width:22px;height:22px;opacity:.5}
 .apps-tile span{font-size:12px;font-weight:600;letter-spacing:.02em}
-.apps-tile.live{border-style:solid;color:var(--text);cursor:pointer;background:var(--chip)}
-.apps-tile.live:hover{background:var(--chip-h);border-color:var(--blue)}
-.apps-tile.live svg{opacity:1}
-.ar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.ar-row label{flex:1;font-size:13.5px}
-.ar-status{font-size:12.5px;color:var(--muted);margin-top:2px}
-.ar-status.err{color:var(--err)} .ar-status.ok{color:var(--ok)}
-/* emoji picker */
-#arEmojiBtn{font-size:19px;min-width:52px;max-width:220px;padding:6px 10px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.emoji-pop{width:min(360px,calc(100vw - 32px))}
-.emoji-pop input{margin-bottom:10px}
-.emoji-cats{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
-.emoji-cats button{padding:5px 9px;font-size:12px;border-radius:7px}
-.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:260px;overflow-y:auto}
-.emoji-grid button{font-size:20px;padding:6px 0;border-radius:6px;background:none;border:1px solid transparent}
-.emoji-grid button:hover{background:var(--chip-h);border-color:var(--border)}
 /* sharp edges on every window, panel, card and pop-up */
 .panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.glass,header.glass-bar,.modal,.palette,.toast,.log,.list,
 .wins .win,.lk-warn-box,dialog{border-radius:0!important}
@@ -1055,34 +1039,16 @@ footer{background:rgba(5,5,5,.6)}
       </div>
     </section>
 
-    <!-- AUTO REACT -->
-    <section class="page" data-page="autoreact">
-      <h1>Auto React</h1>
-      <p class="sub">Watches one of your accounts live and adds an emoji to every message it sends, in any server or DM.</p>
-      <div class="panel glass">
-        <div class="ar-row"><label for="arOn">Turn it on</label><label class="tog"><input type="checkbox" id="arOn"></label></div>
-        <div class="ar-row"><label for="arAcct">Account</label><select id="arAcct"></select></div>
-        <div class="ar-row"><label for="arEmojiBtn">Emoji</label><button type="button" class="btn" id="arEmojiBtn">🙂</button></div>
-        <p class="ar-status" id="arStatus"></p>
-      </div>
-    </section>
   </main>
 
 </div>
 <dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
   <div class="modal-h"><h2 id="mainMenuTitle">More apps</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
   <div class="apps-grid">
-    <button type="button" class="apps-tile live" id="arTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg><span>Auto React</span></button>
+    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
     <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
     <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
   </div>
-</dialog>
-<dialog id="emojiPop" class="glass modal emoji-pop" aria-labelledby="emojiPopTitle">
-  <div class="modal-h"><h2 id="emojiPopTitle">Choose an emoji</h2><button class="x" id="emojiPopX" aria-label="Close">×</button></div>
-  <input id="emojiSearch" placeholder="Search emoji…" autocomplete="off">
-  <div class="emoji-cats" id="emojiCats"></div>
-  <div class="emoji-grid" id="emojiGrid"></div>
-  <p class="note" style="font-size:12px;margin:10px 0 0">For a custom server emoji, type it here as <code>name:id</code>: <input id="arEmojiCustom" style="width:120px;display:inline-block" maxlength="60" placeholder="name:id"></p>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
   <div class="modal-h"><h2 id="bgAskTitle">Minimize to background?</h2><button class="x" id="bgAskX" aria-label="Close">×</button></div>
@@ -1112,58 +1078,7 @@ const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the tex
   activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
 };
-let CFG = null, S = {}, seq = 0, logLines = [], running = false, AR = {};
-function renderAutoreact(){
-  const el = $("#arStatus");
-  if (!el) return;
-  if (!AR.on) { el.textContent = ""; el.className = "ar-status"; return; }
-  if (AR.error) { el.textContent = AR.error; el.className = "ar-status err"; return; }
-  el.textContent = AR.connected ? `Connected - reacted ${AR.reacted} time${AR.reacted === 1 ? "" : "s"}` : "Connecting…";
-  el.className = "ar-status" + (AR.connected ? " ok" : "");
-}
-function openAutoreactPage(){
-  $("#arOn").checked = !!S.autoreact_on;
-  $("#arEmojiBtn").textContent = S.autoreact_emoji || "🙂";
-  const accts = (CFG.secrets && CFG.secrets.accounts) || [];
-  const cur = S.autoreact_account || "";
-  $("#arAcct").innerHTML = accts.length
-    ? accts.map((a, i) => `<option value="${i}" ${String(i) === cur ? "selected" : ""}>${esc(a.label)}</option>`).join("")
-    : `<option value="">No saved accounts</option>`;
-  renderAutoreact();
-}
-// A Discord-style emoji picker: common emoji in the same categories Discord itself uses, plus search.
-const EMOJI_CATS = {
-  "Smileys": "😀 😃 😄 😁 😆 😅 😂 🤣 🙂 🙃 😉 😊 😇 🥰 😍 😘 😋 😛 😜 🤪 🤨 🧐 🤓 😎 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤫 🤭 🫡 🙄 😬 🤐 😴 🤤 😪 😵 🤢 🤮 🤧 😷 🤒 🤕 🥴 🤠 🥸 🤡 👻 💀 👽 🤖 😺 😻 😹",
-  "Gestures": "👋 🤚 🖐 ✋ 🖖 🫱 👌 🤌 🤏 ✌ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🙏 ✍ 💅 🤳 💪 🦾 🫵",
-  "Hearts": "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ♥️",
-  "Animals": "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦀 🐬 🐳 🦈",
-  "Food": "🍏 🍎 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🌶 🧄 🧅 🍄 🥜 🍞 🥐 🧀 🍗 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🍣 🍦 🍩 🍪 🎂 🍫 🍬 🍭 ☕ 🍺 🍻 🥂 🍷",
-  "Activities": "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🎮 🎲 🧩 🎯 🎳 🎸 🎧 🎤 🎨 🏆 🥇 🎉 🎊 🎁",
-  "Travel": "🚗 🚕 🚙 🚌 🚓 🚑 🚒 🚜 🏍 🚲 ✈️ 🚀 🛸 🚁 ⛵ 🚢 🗺 🏔 🌋 🏖 🏝 🏕 🏠 🏰 🗽 🌃 🌅 🌈 ⭐ 🔥 💧 🌙",
-  "Objects": "💡 🔦 🕯 📱 💻 ⌨️ 🖥 🖨 📷 🎥 📺 ⏰ 🔒 🔑 🔨 🧰 ⚙️ 🔗 📌 📎 ✂️ 📝 📚 🎓 💰 💎 🎁 🛒",
-  "Symbols": "✅ ❌ ❗ ❓ ⚠️ 🚫 💯 🔞 ♻️ ⬆️ ⬇️ ⬅️ ➡️ 🔄 🔀 🔁 ▶️ ⏸ ⏹ 🔊 🔇 🆗 🆕 💤 ♾",
-  "Flags": "🏁 🚩 🏴 🏳 🏳️‍🌈",
-};
-function wireEmojiPicker(){
-  const pop = $("#emojiPop"), grid = $("#emojiGrid"), cats = $("#emojiCats"), search = $("#emojiSearch"), custom = $("#arEmojiCustom");
-  let cat = "Smileys";
-  const setEmoji = e => { $("#arEmojiBtn").textContent = e; setSetting("autoreact_emoji", e, true); pop.close(); };
-  const renderGrid = () => {
-    const q = search.value.trim();
-    const list = q ? Object.values(EMOJI_CATS).join(" ").split(" ").filter(e => e.includes(q))
-                   : (EMOJI_CATS[cat] || "").split(" ");
-    grid.innerHTML = list.map(e => `<button type="button">${e}</button>`).join("");
-  };
-  cats.innerHTML = Object.keys(EMOJI_CATS).map(c => `<button type="button" data-c="${c}" class="btn sm${c === cat ? " on" : ""}">${c}</button>`).join("");
-  cats.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return;
-    cat = b.dataset.c; cats.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); search.value = ""; renderGrid(); };
-  grid.onclick = e => { const b = e.target.closest("button"); if (b) setEmoji(b.textContent); };
-  search.oninput = renderGrid;
-  custom.onchange = e => { const v = e.target.value.trim(); if (v) setEmoji(v); };
-  $("#arEmojiBtn").onclick = () => { search.value = ""; custom.value = ""; renderGrid(); pop.showModal(); };
-  $("#emojiPopX").onclick = () => pop.close();
-  pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
-}
+let CFG = null, S = {}, seq = 0, logLines = [], running = false;
 let FAVS = new Set();                 // starred names (lower-case), pinned at the top of Results
 let winFilter = "";                   // Scan-page search box text
 let foundList = [];                   // latest available names from the server
@@ -1270,7 +1185,6 @@ function show(tab){
   }
   if (tab === "results") loadResults();
   if (tab === "search") estimate();
-  if (tab === "autoreact") openAutoreactPage();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   stagger(tab);                                                   // v2: cards rise in one after another
 }
@@ -1645,8 +1559,6 @@ async function poll(){
   if (st.seq < seq) { logLines = []; seq = 0; return poll(); }  // server restarted / log cleared
   if (st.log.length) { logLines.push(...st.log); logLines = logLines.slice(-1500); seq = st.seq; renderLog(); }
   running = st.running;
-  AR = st.autoreact || {};
-  if ($('.page[data-page="autoreact"]').classList.contains("on")) renderAutoreact();
   setStatus(st.status, st.running ? (st.status_kind === "idle" ? "run" : st.status_kind) : st.status_kind);
   roll($("#sChecked"), st.stats.checked); roll($("#sAvail"), st.stats.available);   // v2: numbers count up
   roll($("#sTaken"), st.stats.taken); roll($("#sErr"), st.stats.errors);
@@ -2332,11 +2244,6 @@ function fx(){
   mainMenu.addEventListener("click", e => { if (e.target === mainMenu) mainMenu.close(); });
   $("#navBack").onclick = () => history.back();
   $("#navFwd").onclick = () => history.forward();
-
-  $("#arTile").onclick = () => { mainMenu.close(); show("autoreact"); };
-  $("#arOn").onchange = e => setSetting("autoreact_on", e.target.checked, true);
-  $("#arAcct").onchange = e => setSetting("autoreact_account", e.target.value, true);
-  wireEmojiPicker();
 
   const bgAsk = $("#bgAsk");
   $("#tbHide").onclick = () => { bgAsk.showModal(); $("#bgAskYes").focus(); };

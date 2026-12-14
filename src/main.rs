@@ -3,7 +3,6 @@
 #![recursion_limit = "256"]   // the default settings list is one big json! block
 
 mod accounts;
-mod autoreact;
 mod icon;
 mod names;
 mod payload;
@@ -76,8 +75,7 @@ fn main() {
     };
     let store = settings::Store::new(settings::Paths::new(&a.data.unwrap_or_else(default_data_dir)));
     let secrets = secrets::Secrets::load(&store);
-    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default(), autoreact: Default::default() });
-    autoreact::sync(&app);
+    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default() });
     println!("Pro Tool - {}\nData folder: {}\nOpen: {url}", server::CREDIT, app.store.paths.dir.display());
 
     let board = app.clone();
