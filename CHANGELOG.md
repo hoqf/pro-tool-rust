@@ -1,5 +1,8 @@
 # Changelog
 
+## build 16 - 2026-12-14
+- Added a batch of UX polish and features: Results search/export/Graveyard, a one-click Claim button, Stats and Changelog pages, drag-reorder accounts, confirm+undo on clearing finds, per-event sounds, tunable rating weights, and the re-enabled accent picker.
+
 ## build 15 - 2026-12-14
 - Added phone push notifications (ntfy.sh) for found names - no account needed, just a shared topic name.
 
