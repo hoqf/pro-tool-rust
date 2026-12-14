@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -85,6 +85,8 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .btn.primary{background:var(--grad-btn);color:#fff;border-color:transparent;box-shadow:0 0 18px hsl(calc(var(--hue) + 14) 90% 65% / .35)}
 .btn.primary:hover:not(:disabled){box-shadow:0 0 28px hsl(calc(var(--hue) + 14) 90% 65% / .6);filter:brightness(1.06)}
 .btn.danger{color:var(--err)} .btn.sm{padding:6px 12px;font-size:13px}
+.btn.on{border-color:var(--blue);background:var(--accent-soft)}
+.iconbtn.on{color:var(--text);border-color:var(--blue)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--border);background:var(--bg2);border-radius:9px;padding:6px 14px;cursor:pointer;font-size:13px}
@@ -114,6 +116,8 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .stat.ok{--c:var(--ok)} .stat.ok b{color:var(--ok);text-shadow:0 0 16px hsl(142 70% 55% / .45)}
 .stat.err{--c:var(--err)} .stat.err b{color:var(--err)} .stat.tk{--c:var(--violet)}
 .bar{height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden;margin:14px 0 8px}
+.bar.mini{position:absolute;left:16px;right:16px;bottom:-2px;height:3px;margin:0;z-index:2;border-radius:0 0 3px 3px}
+.bar.mini[hidden]{display:none}
 .bar i{display:block;height:100%;width:0;background:var(--grad-btn);box-shadow:0 0 12px var(--blue);transition:width .3s;border-radius:999px}
 .bar.indef i{width:30%;animation:slide 1.3s infinite ease-in-out}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
@@ -141,6 +145,14 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .list button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}
 .list button:hover{color:var(--cyan)}
 .empty{color:var(--muted);font-size:13px;padding:10px}
+/* skeleton shimmer while the first poll hasn't landed yet */
+html.loading .win .log, html.loading .win .list, html.loading .page[data-page="results"] .list{
+  background:linear-gradient(100deg,var(--bg2) 38%,rgba(255,255,255,.06) 50%,var(--bg2) 62%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+/* Results: dense list (smaller rows, fit more at once) */
+#results.dense div{padding:2px 6px;font-size:12px}
+/* Copy-all: brief checkmark after a successful copy */
+.btn.copied::after{content:" \2713";color:var(--ok)}
 .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .examples code{background:var(--chip);border:1px solid var(--border);padding:3px 9px;border-radius:8px;font-family:var(--mono);font-size:12.5px}
 .est{font-size:14px} .est b{color:var(--cyan)} .est.err{color:var(--err)}
@@ -153,6 +165,9 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .av.sm{width:28px;height:28px;font-size:13px} .av.lg{width:64px;height:64px;font-size:26px} .av.xl{width:84px;height:84px;font-size:34px}
 .accts-list .acct{padding:6px 10px;gap:9px;margin-bottom:5px;cursor:pointer}
 .accts-list .acct .who{line-height:1.25}
+.accts-list .acct[draggable="true"]{cursor:grab}
+.accts-list .acct.drag-over{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.drag-handle{color:var(--muted);font-size:13px;line-height:1;flex:none;cursor:grab;letter-spacing:-2px}
 .accts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
 .acct.card{flex-direction:column;justify-content:center;gap:6px;margin:0;padding:16px 10px 12px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
 .acct.card:hover{border-color:var(--blue);transform:translateY(-2px)}
@@ -660,6 +675,7 @@ footer{background:rgba(5,5,5,.6)}
 </svg>
 <div class="app">
   <header class="glass glass-bar" id="topbar">
+    <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
     <button id="menuToggle" type="button" aria-label="More apps" aria-haspopup="dialog" title="More apps">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
         <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
@@ -771,6 +787,8 @@ footer{background:rgba(5,5,5,.6)}
             <button class="btn sm danger" id="presetDel">Delete</button>
             <input type="text" id="presetName" maxlength="40" placeholder="Save current as…">
             <button class="btn sm primary" id="presetSave">Save</button>
+            <label class="tog" style="font-size:12.5px" title="Also switch to this account whenever the preset is loaded">
+              <input type="checkbox" id="presetRememberAcct"> Remember account</label>
           </div>
         </div>
         <button type="button" class="cat-card" data-cat="length"><span class="cat-title">Length</span><span class="cat-sum" id="sum-length"></span></button>
@@ -786,8 +804,8 @@ footer{background:rgba(5,5,5,.6)}
 
       <dialog class="modal glass cat-modal" id="cat-length"><div class="modal-h"><h2>Length</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <div class="row">
-          <label class="field"><span>From</span><input type="number" min="2" max="32" data-k="min"></label>
-          <label class="field"><span>To</span><input type="number" min="2" max="32" data-k="max"></label>
+          <label class="field"><span title="Shortest name length to generate, in characters">From</span><input type="number" min="2" max="32" data-k="min"></label>
+          <label class="field"><span title="Longest name length to generate, in characters (Discord's limit is 32)">To</span><input type="number" min="2" max="32" data-k="max"></label>
         </div>
         <div class="field" style="margin-top:14px"><span>Order</span>
           <div class="chips" data-chips="mode"><button data-v="shortest">Shortest first</button><button data-v="random">Random</button></div></div>
@@ -804,16 +822,16 @@ footer{background:rgba(5,5,5,.6)}
       </dialog>
 
       <dialog class="modal glass cat-modal" id="cat-must"><div class="modal-h"><h2>Must contain</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <label class="field"><span>Text in every name</span><input type="text" data-k="must" placeholder="e.g. cat"></label>
-        <div class="field" style="margin-top:12px"><span>Where</span>
+        <label class="field"><span title="Only names containing this text are checked">Text in every name</span><input type="text" data-k="must" placeholder="e.g. cat"></label>
+        <div class="field" style="margin-top:12px"><span title="Where the text must appear in the name">Where</span>
           <div class="chips" data-chips="place"><button data-v="any">Anywhere</button><button data-v="start">Start</button><button data-v="end">End</button></div></div>
       </dialog>
 
       <dialog class="modal glass cat-modal" id="cat-words"><div class="modal-h"><h2>Real words</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <label class="field"><span>Dictionary</span><select id="langSel"></select></label>
+        <label class="field"><span title="Names are built from real words in this language instead of random letters">Dictionary</span><select id="langSel"></select></label>
         <div class="row" style="margin-top:12px" id="wordsRow">
-          <label class="field"><span>Words per name, from</span><input type="number" min="1" max="8" data-k="wmin"></label>
-          <label class="field"><span>to</span><input type="number" min="1" max="8" data-k="wmax"></label>
+          <label class="field"><span title="Smallest number of dictionary words joined into one name">Words per name, from</span><input type="number" min="1" max="8" data-k="wmin"></label>
+          <label class="field"><span title="Largest number of dictionary words joined into one name">to</span><input type="number" min="1" max="8" data-k="wmax"></label>
         </div>
         <div class="msg" id="dictMsg"></div>
       </dialog>
@@ -856,7 +874,7 @@ footer{background:rgba(5,5,5,.6)}
 
       <dialog class="modal glass cat-modal" id="cat-stopping"><div class="modal-h"><h2>Stopping</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <div class="row" style="align-items:flex-end">
-          <label class="field" style="flex:1 1 90px"><span>Stop after (0 = never)</span><input type="number" min="0" data-k="stop_after"></label>
+          <label class="field" style="flex:1 1 90px"><span title="Automatically stop the scan once this many available names have been found">Stop after (0 = never)</span><input type="number" min="0" data-k="stop_after"></label>
           <label class="tog" style="flex:1 1 150px;padding-bottom:8px"><input type="checkbox" data-k="skip_known"> Skip names already checked</label>
         </div>
         <div class="field" style="margin-top:12px;margin-bottom:0"><span>Only make names rated (out of 10)</span></div>
@@ -992,11 +1010,19 @@ footer{background:rgba(5,5,5,.6)}
         <input id="hookNameIn" maxlength="80" autocomplete="off" style="width:100%">
         <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="hookNameSave">Save</button></div>
       </dialog>
+
+      <dialog class="modal glass" id="claimDlg"><div class="modal-h"><h2>Claim <span id="claimName"></span></h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <p class="note" style="margin:4px 0 10px">Renames the account currently in use to this name. Discord requires your
+          account password to confirm a username change - it's sent straight to Discord's own API, never saved.</p>
+        <label class="field"><span>Account password</span><input type="password" id="claimPw" autocomplete="off"></label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="claimGo">Claim it</button></div>
+        <div class="msg" id="claimMsg"></div>
+      </dialog>
     </section>
 
     <!-- RESULTS -->
     <section class="page" data-page="results">
-      <h1>Results</h1><p class="sub" id="resFile">Every available name ever found.</p>
+      <h1>Results</h1><p class="sub"><span id="resFile">Every available name ever found.</span> <button class="link" id="resGraveLink">See the Graveyard →</button></p>
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
           <div class="row" style="align-items:center;gap:10px;flex:1 1 auto">
@@ -1004,6 +1030,7 @@ footer{background:rgba(5,5,5,.6)}
             <div class="chips" id="resStars" title="Show only names rated at least this (out of 10)">
               <button data-stars="-1" class="on">Any</button><button data-stars="10">10</button><button data-stars="9">9+</button><button data-stars="8">8+</button><button data-stars="7">7+</button><button data-stars="6">6+</button>
             </div>
+            <button class="btn sm" id="resStarredOnly" title="Show only your favourited (starred) names">★ Starred only</button>
             <label class="res-sort"><span>Sort</span>
               <select id="resSort" aria-label="Sort results">
                 <option value="new">Newest first</option><option value="old">Oldest first</option>
@@ -1012,9 +1039,53 @@ footer{background:rgba(5,5,5,.6)}
                 <option value="short">Shortest first</option><option value="long">Longest first</option>
               </select></label>
           </div>
-          <div class="btns"><span id="resCount" class="note" style="margin:0 6px 0 0;align-self:center"></span><button class="btn sm" id="resCopy" title="Copies the names shown, in this order">Copy all</button><a class="btn sm" href="/api/results?download=1">Download .txt</a></div>
+          <div class="btns">
+            <span id="resCount" class="note" style="margin:0 6px 0 0;align-self:center"></span>
+            <button class="iconbtn" id="resDense" title="Dense list (fit more rows)" aria-pressed="false">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+            </button>
+            <button class="btn sm" id="resCopy" title="Copies the names shown, in this order">Copy all</button>
+            <button class="btn sm" id="resExportCsv">Export CSV</button>
+            <button class="btn sm" id="resExportJson">Export JSON</button>
+            <a class="btn sm" href="/api/results?download=1">Download .txt</a>
+          </div>
         </div>
         <div class="list" id="results" style="height:520px"></div>
+      </div>
+    </section>
+
+    <!-- GRAVEYARD -->
+    <section class="page" data-page="graveyard">
+      <h1>Graveyard</h1><p class="sub">Names that were available, then got taken again before you claimed them. Only shows up when "Skip names already checked" is off, since a skipped name is never re-checked.</p>
+      <div class="panel glass">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span id="graveCount" class="note" style="margin:0"></span>
+          <button class="btn sm" id="graveRefresh">Refresh</button>
+        </div>
+        <div class="list" id="graveyard" style="height:520px"></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="page" data-page="stats">
+      <h1>Stats</h1><p class="sub">How this session (and all of history) is going.</p>
+      <div class="stats">
+        <div class="stat glass ok"><b id="statHistAvail">0</b><span>Available, ever</span></div>
+        <div class="stat glass"><b id="statHistChecked">0</b><span>Checked, ever</span></div>
+        <div class="stat glass tk"><b id="statSessTaken">0</b><span>Taken this session</span></div>
+        <div class="stat glass err"><b id="statSessErr">0</b><span>Errors this session</span></div>
+      </div>
+      <div class="panel glass">
+        <h2>This session</h2>
+        <canvas id="statsChart" class="speed" style="height:140px"></canvas>
+      </div>
+    </section>
+
+    <!-- CHANGELOG -->
+    <section class="page" data-page="changelog">
+      <h1>Changelog</h1><p class="sub">What's changed, release by release.</p>
+      <div class="panel glass">
+        <pre id="changelogBody" style="white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;margin:0;max-height:70vh;overflow:auto"></pre>
       </div>
     </section>
 
@@ -1022,7 +1093,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="personal">
       <h1>Personalization</h1><p class="sub">Make it yours. Changes apply instantly and are saved.</p>
       <div class="grid">
-        <div class="panel glass" id="pColour" hidden>
+        <div class="panel glass" id="pColour">
           <h2>Accent colour</h2>
           <div class="swatches" id="swatches"></div>
           <div class="hue"></div>
@@ -1033,6 +1104,17 @@ footer{background:rgba(5,5,5,.6)}
           <h2>Test mode</h2>
           <label class="tog"><input type="checkbox" data-k="test_mode"> Generate usernames without a token</label>
           <p class="note">Start runs the name generator with your Search settings and lists the names, rated, on the Scan tab. No token is needed: nothing is checked with Discord, nothing is saved to your results or history, and no webhooks or notifications are sent. Applies the next time you press Start.</p>
+        </div>
+        <div class="panel glass">
+          <h2>Rating weights</h2>
+          <p class="note" style="margin-top:0">Tune how much each thing matters to the /10 rating. 100% is the normal weight.</p>
+          <div class="row" style="flex-direction:column;align-items:stretch;gap:12px;margin-top:10px">
+            <label class="field"><span>Short length <b style="color:var(--cyan);font-weight:700" id="rwLenV">100%</b></span><input type="range" id="rwLen" min="0" max="200" step="10" value="100"></label>
+            <label class="field"><span>Few digits <b style="color:var(--cyan);font-weight:700" id="rwDigV">100%</b></span><input type="range" id="rwDig" min="0" max="200" step="10" value="100"></label>
+            <label class="field"><span>Few dots/underscores <b style="color:var(--cyan);font-weight:700" id="rwMarkV">100%</b></span><input type="range" id="rwMark" min="0" max="200" step="10" value="100"></label>
+            <label class="field"><span>Easy to pronounce <b style="color:var(--cyan);font-weight:700" id="rwFlowV">100%</b></span><input type="range" id="rwFlow" min="0" max="200" step="10" value="100"></label>
+          </div>
+          <div class="btns" style="margin-top:12px"><button class="btn sm" id="rwReset">Reset to 100%</button></div>
         </div>
       </div>
       <div class="grid" style="margin-top:16px">
@@ -1056,9 +1138,9 @@ footer{background:rgba(5,5,5,.6)}
 <dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
   <div class="modal-h"><h2 id="mainMenuTitle">More apps</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
   <div class="apps-grid">
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
-    <div class="apps-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>Coming soon</span></div>
+    <button class="apps-tile" id="appGrave" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M4 21h16M9 21v-6M15 21v-6"/></svg><span>Graveyard</span></button>
+    <button class="apps-tile" id="appStats" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Stats</span></button>
+    <button class="apps-tile" id="appChangelog" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2z"/></svg><span>Changelog</span></button>
   </div>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
@@ -1097,13 +1179,16 @@ let foundInit = false;                // true after the first poll (so page-load
 
 // ---- name rating: a 0-10 score with reasons, computed in the browser (same rules as name_rating in dsv_web.py)
 const VOWELS = "aeiouy";
+const RW_DEFAULTS = {len: 1, dig: 1, mark: 1, flow: 1};   // rating weights, 1 = normal; user-tunable in Personalization
+let RW = {...RW_DEFAULTS};
+try { RW = {...RW_DEFAULTS, ...JSON.parse(localStorage.getItem("pt_rate_weights") || "{}")}; } catch(e) {}
 function rate(name){
   const why = [], n = name.length;
-  let score = n <= 3 ? 4 : n <= 5 ? 3 : n <= 7 ? 2 : n <= 9 ? 1 : 0;
+  let score = (n <= 3 ? 4 : n <= 5 ? 3 : n <= 7 ? 2 : n <= 9 ? 1 : 0) * RW.len;
   why.push(n <= 5 ? "short" : n <= 9 ? "medium length" : "long");
   const digits = (name.match(/[0-9]/g) || []).length, marks = (name.match(/[._]/g) || []).length;
-  score += digits === 0 ? 2 : digits === 1 ? 1 : 0; why.push(digits ? digits + " digit" + (digits > 1 ? "s" : "") : "no digits");
-  score += marks === 0 ? 2 : marks === 1 ? 1 : 0; if (marks) why.push(marks + " dot/underscore"); else why.push("letters only");
+  score += (digits === 0 ? 2 : digits === 1 ? 1 : 0) * RW.dig; why.push(digits ? digits + " digit" + (digits > 1 ? "s" : "") : "no digits");
+  score += (marks === 0 ? 2 : marks === 1 ? 1 : 0) * RW.mark; if (marks) why.push(marks + " dot/underscore"); else why.push("letters only");
   let longest = 0, run = 0, last = null;   // longest run of consonants or of vowels (other characters break a run)
   for (const ch of name) {
     const kind = ch >= "a" && ch <= "z" ? (VOWELS.includes(ch) ? "v" : "c") : null;
@@ -1111,9 +1196,9 @@ function rate(name){
     longest = Math.max(longest, run);
   }
   const hasVowel = [...name].some(ch => VOWELS.includes(ch));
-  if (hasVowel && longest < 5) { score += 1; why.push("easy to say"); }
-  if (hasVowel && longest < 3) { score += 1; why.push("flows well"); }
-  return {score, why};
+  if (hasVowel && longest < 5) { score += 1 * RW.flow; why.push("easy to say"); }
+  if (hasVowel && longest < 3) { score += 1 * RW.flow; why.push("flows well"); }
+  return {score: Math.max(0, Math.min(10, Math.round(score))), why};
 }
 function stars(score){   // the rating out of 10 (no stars)
   return `<b class="sf">${score}</b><i class="se">/10</i>`;
@@ -1126,14 +1211,15 @@ function notify(name){
   if (S.notify === false || !("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
   try { new Notification("Username available", {body: name, tag: "dsv-" + name, silent: S.sound === false}); } catch(e) {}
 }
-// ---- soft chime (shared by notify + in-page finds)
+// ---- soft chime (shared by notify + in-page finds); a different tone per event type
 let AC = null;
-function chime(){
+const CHIME_TONES = {found: [880, 1320], error: [330, 220], done: [660, 990, 1320]};
+function chime(kind){
   if (S.sound === false) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime;
-    [880, 1320].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain();
+    (CHIME_TONES[kind] || CHIME_TONES.found).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain();
       o.frequency.value = f; o.connect(g); g.connect(AC.destination);
       g.gain.setValueAtTime(0.0001, t + i*.08); g.gain.exponentialRampToValueAtTime(.12, t + i*.08 + .02);
       g.gain.exponentialRampToValueAtTime(.0001, t + i*.08 + .3); o.start(t + i*.08); o.stop(t + i*.08 + .32); });
@@ -1145,6 +1231,12 @@ const fmtN = n => Number(n).toLocaleString();
 function fmtDur(s){ s=Math.round(s); if(s<60) return s+"s"; if(s<3600) return Math.floor(s/60)+"m "+(s%60)+"s";
   if(s<86400) return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m"; return Math.floor(s/86400)+"d "+Math.floor(s%86400/3600)+"h"; }
 function toast(t, err){ const el=$("#toast"); el.textContent=t; el.className="toast show"+(err?" err":""); clearTimeout(toast.t); toast.t=setTimeout(()=>el.className="toast",2600); }
+function toastUndo(text, onUndo){      // a toast with its own Undo button, open a bit longer than a plain toast
+  const el = $("#toast");
+  el.innerHTML = `${esc(text)} <button class="link" id="toastUndoBtn" style="color:#fff;text-decoration:underline">Undo</button>`;
+  el.className = "toast show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "toast", 5000);
+  $("#toastUndoBtn").onclick = () => { el.className = "toast"; clearTimeout(toast.t); onUndo(); toast("Undone"); };
+}
 async function api(path, body){
   const r = await fetch(path, body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
   if (r.status === 403) { toast("Access denied - open the link printed in the Pro Tool window", true); throw new Error("403"); }
@@ -1196,6 +1288,9 @@ function show(tab){
   }
   if (tab === "results") loadResults();
   if (tab === "search") estimate();
+  if (tab === "graveyard") loadGraveyard();
+  if (tab === "stats") loadStats();
+  if (tab === "changelog") loadChangelog();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   stagger(tab);                                                   // v2: cards rise in one after another
 }
@@ -1452,7 +1547,8 @@ function renderSecrets(sec){
       ${avatar(a, "lg")}<b>${a.bad ? "&#9888; " : ""}${esc(a.name || a.label)}</b><small>${a.name ? esc(a.label) : "not tested"}</small>
     </button>`).join("")
     : shown.map(([a,i]) => `
-    <div class="acct ${i===sec.active?"on":""} ${a.bad?"tokbad":""}" data-info="${i}">
+    <div class="acct ${i===sec.active?"on":""} ${a.bad?"tokbad":""}" data-info="${i}" ${acctShowFailed ? "" : `draggable="true" data-idx="${i}"`} title="${acctShowFailed ? "" : "Drag to reorder"}">
+      ${acctShowFailed ? "" : '<span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>'}
       ${avatar(a, "sm")}
       <div class="who"><b>${a.bad ? "&#9888; " : ""}${esc(a.label)}</b><small>${a.bad ? `<span class="tokwhy">not working: ${esc(a.why || "rejected")}</span>` : esc(a.name || "not tested")} &middot; …${esc(a.tail)}</small></div>
       <div class="btns">${a.bad ? `<button class="btn sm" data-info="${i}">Replace token</button>` : ""}${acctButtons(i, sec)}</div>
@@ -1537,7 +1633,7 @@ function foundRow(n){
   const r = rate(n), fav = FAVS.has(n.toLowerCase());
   return `<div data-name="${esc(n)}"><button class="star ${fav?'on':''}" data-fav="${esc(n)}" title="Favourite">${fav?'★':'☆'}</button>`
     + `<span>${esc(n)}</span><span class="rate" title="${esc(r.why.join(', '))}">${stars(r.score)}</span>`
-    + `<button data-copy="${esc(n)}">copy</button></div>`;
+    + `<button data-copy="${esc(n)}">copy</button><button data-claim="${esc(n)}" title="Rename your Discord account to this name">claim</button></div>`;
 }
 function renderFound(found){
   const rows = winFilter ? found.filter(n => n.toLowerCase().includes(winFilter)) : found;
@@ -1563,12 +1659,14 @@ function tokenAlerts(list){
   $("#tokAlert").hidden = false;
   api("/api/config").then(c => { CFG.secrets = c.secrets; renderSecrets(c.secrets); }).catch(() => {});
 }
-let lastFound = "";
+let lastFound = "", LAST_STATE = null;
 async function poll(){
   let st;
   try { st = await api("/api/state?since=" + seq); } catch(e) { setStatus("Server offline", "err"); return setTimeout(poll, 2500); }
+  LAST_STATE = st;
   if (st.seq < seq) { logLines = []; seq = 0; return poll(); }  // server restarted / log cleared
   if (st.log.length) { logLines.push(...st.log); logLines = logLines.slice(-1500); seq = st.seq; renderLog(); }
+  if (running && !st.running && foundInit) chime(st.status_kind === "err" ? "error" : "done");   // scan just ended
   running = st.running;
   setStatus(st.status, st.running ? (st.status_kind === "idle" ? "run" : st.status_kind) : st.status_kind);
   roll($("#sChecked"), st.stats.checked); roll($("#sAvail"), st.stats.available);   // v2: numbers count up
@@ -1585,6 +1683,10 @@ async function poll(){
   const bar = $("#bar"), frac = st.total ? Math.min(1, st.stats.checked / st.total) : 0;
   bar.classList.toggle("indef", st.running && !st.stats.checked);
   bar.firstElementChild.style.width = (st.running || st.stats.checked ? frac*100 : 0) + "%";
+  const miniBar = $("#miniBar");                   // same progress, always visible (not just on the Scan tab)
+  miniBar.hidden = !st.running;
+  miniBar.classList.toggle("indef", st.running && !st.stats.checked);
+  miniBar.firstElementChild.style.width = (st.running ? frac*100 : 0) + "%";
   const parts = [];
   if (st.total) parts.push(`${fmtN(st.stats.checked)} / ${fmtN(st.total)} (${(frac*100).toFixed(frac<0.01?2:1)}%)`);
   if (st.elapsed) parts.push("Elapsed " + fmtDur(st.elapsed));
@@ -1608,10 +1710,11 @@ async function poll(){
     renderFound(st.found);
     const fresh = st.found.filter(n => !prev.includes(n));     // notify / chime only for genuinely new names
     if (fresh.length && foundInit) {
-      toast("Available: " + fresh[fresh.length - 1]); chime(); fresh.forEach(notify);
+      toast("Available: " + fresh[fresh.length - 1]); chime("found"); fresh.forEach(notify);
       celebrate();                                                // v2: burst + highlight the new row
     }
   }
+  if (!foundInit) document.documentElement.classList.remove("loading");   // first poll landed: skeletons off
   foundInit = true;
   setTimeout(poll, st.running ? 250 : 1500);   // poll often while scanning so stats feel live
 }
@@ -1666,6 +1769,10 @@ async function loadResults(){
 }
 let resSort = "new", resShown = [];
 try { resSort = localStorage.getItem("pt_res_sort") || "new"; } catch (e) {}
+let resStarredOnly = false;
+try { resStarredOnly = localStorage.getItem("pt_res_starred") === "1"; } catch (e) {}
+let resDense = false;
+try { resDense = localStorage.getItem("pt_res_dense") === "1"; } catch (e) {}
 const RES_SORTS = {                              // Results tab "Sort" (ties keep the newest first)
   new: null, old: null,
   best: (a, b) => rate(b).score - rate(a).score, worst: (a, b) => rate(a).score - rate(b).score,
@@ -1675,23 +1782,92 @@ const RES_SORTS = {                              // Results tab "Sort" (ties kee
 function renderResults(){
   setTimeout(fitLists, 0);                       // the header above the list can change height
   const q = $("#resFilter").value.trim().toLowerCase();
-  let rows = RES.filter(n => (!q || n.includes(q)) && (resStarsPick < 0 || rate(n).score >= resStarsPick));
+  let rows = RES.filter(n => (!q || n.includes(q)) && (resStarsPick < 0 || rate(n).score >= resStarsPick)
+    && (!resStarredOnly || FAVS.has(n.toLowerCase())));
   if (resSort !== "old") rows.reverse();         // newest first, unless "Oldest first"
   if (RES_SORTS[resSort]) rows.sort(RES_SORTS[resSort]);
   rows.sort((a, b) => (FAVS.has(b.toLowerCase()) - FAVS.has(a.toLowerCase())));  // favourites stay on top, order kept otherwise
   resShown = rows;
   $("#resCount").textContent = `${fmtN(rows.length)} name(s)`;
+  $("#results").classList.toggle("dense", resDense);
   $("#results").innerHTML = rows.length ? rows.slice(0, 3000).map(foundRow).join("") : '<div class="empty">No results yet.</div>';
 }
-async function copy(text){
+function downloadBlob(text, filename, mime){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: mime})); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportResultsCsv(){
+  if (!resShown.length) return toast(RES.length ? "No names match the filter" : "No results yet");
+  const rows = [["name", "rating"], ...resShown.map(n => [n, rate(n).score])];
+  downloadBlob(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "pro_tool_results.csv", "text/csv");
+}
+function exportResultsJson(){
+  if (!resShown.length) return toast(RES.length ? "No names match the filter" : "No results yet");
+  downloadBlob(JSON.stringify(resShown.map(n => ({name: n, rating: rate(n).score})), null, 2), "pro_tool_results.json", "application/json");
+}
+
+// ---------- graveyard / stats / changelog (the 3 "More apps" tiles)
+async function loadGraveyard(){
+  const r = await api("/api/graveyard");
+  const entries = (r.entries || []).slice().reverse();
+  $("#graveCount").textContent = `${fmtN(entries.length)} name(s)`;
+  $("#graveyard").innerHTML = entries.length ? entries.map(e =>
+    `<div data-name="${esc(e.name)}"><span>${esc(e.name)}</span><span class="note" style="margin:0">taken again ${timeAgo(e.at)}</span>` +
+    `<button data-copy="${esc(e.name)}">copy</button></div>`).join("")
+    : '<div class="empty">Nothing here yet. The Graveyard fills in when a name you found available gets taken again on a later scan (with "Skip names already checked" off).</div>';
+}
+function timeAgo(unixSecs){
+  const mins = Math.max(0, Math.round((Date.now() / 1000 - unixSecs) / 60));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1440) return `${Math.round(mins / 60)}h ago`;
+  return `${Math.round(mins / 1440)}d ago`;
+}
+async function loadStats(){
+  const [cfg, res] = await Promise.all([api("/api/config"), api("/api/results")]);
+  $("#statHistAvail").textContent = fmtN(res.names.length);
+  $("#statHistChecked").textContent = fmtN(cfg.history || 0);
+  const st = LAST_STATE || {}; const s = st.stats || {checked: 0, available: 0, taken: 0, errors: 0};
+  $("#statSessTaken").textContent = fmtN(s.taken);
+  $("#statSessErr").textContent = fmtN(s.errors);
+  drawStatsChart(s);
+}
+function drawStatsChart(s){
+  const cv = $("#statsChart"); if (!cv) return;
+  const w = cv.clientWidth || 600, hcss = 140, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = w * dpr; cv.height = hcss * dpr;
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, hcss);
+  const bars = [["Available", s.available || 0, "#86c99a"], ["Taken", s.taken || 0, "#8a8a8a"], ["Errors", s.errors || 0, "#d98c8c"]];
+  const max = Math.max(1, ...bars.map(b => b[1])), bw = w / bars.length;
+  bars.forEach(([label, val, color], i) => {
+    const h = (val / max) * (hcss - 34), x = i * bw + bw * 0.22, bwv = bw * 0.56;
+    ctx.fillStyle = color; ctx.fillRect(x, hcss - 20 - h, bwv, h);
+    ctx.fillStyle = "#cfcfcf"; ctx.font = "12px Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(label, x + bwv / 2, hcss - 4); ctx.fillText(String(val), x + bwv / 2, hcss - 24 - h);
+  });
+}
+let changelogLoaded = false;
+async function loadChangelog(){
+  if (changelogLoaded) return;
+  try { $("#changelogBody").textContent = await fetch("/api/changelog").then(r => r.text()); changelogLoaded = true; }
+  catch (e) { $("#changelogBody").textContent = "Couldn't load the changelog."; }
+}
+async function copy(text, btn){
   try { await navigator.clipboard.writeText(text); toast("Copied"); }
   catch(e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); toast("Copied"); }
+  if (btn) { btn.classList.add("copied"); clearTimeout(btn._ct); btn._ct = setTimeout(() => btn.classList.remove("copied"), 1200); }
 }
 
 // ---------- wiring
 function wire(){
   document.addEventListener("click", async e => {
     const c = e.target.closest("[data-copy]"); if (c) return copy(c.dataset.copy);
+    const cl = e.target.closest("[data-claim]"); if (cl) {
+      $("#claimName").textContent = cl.dataset.claim; $("#claimDlg").dataset.name = cl.dataset.claim;
+      $("#claimPw").value = ""; setMsg($("#claimMsg"), "", ""); $("#claimDlg").showModal();
+      return;
+    }
     const a = e.target.closest("[data-act]"); if (!a) return;
     await flush();
     if (a.dataset.act === "start") {
@@ -1702,7 +1878,14 @@ function wire(){
   });
   $$("[data-clear]").forEach(b => b.onclick = async () => {
     const k = b.dataset.clear;
-    if (k === "ok") { await api("/api/clear_found", {}); lastFound = "\u0000"; return; }   // forces a redraw on the next poll
+    if (k === "ok") {
+      if (!foundList.length) return;
+      if (!confirm(`Clear all ${foundList.length} name(s) from the Available list? (The .txt file and Results tab keep them either way.)`)) return;
+      const undoable = foundList.slice();
+      await api("/api/clear_found", {}); lastFound = "\u0000";   // forces a redraw on the next poll
+      toastUndo(`Cleared ${undoable.length} name(s)`, async () => { await api("/api/restore_found", {names: undoable}); lastFound = "\u0000"; });
+      return;
+    }
     clearedAt[k] = seq; renderLog();
   });
   $("#acctSel").onchange = async e => {        // works mid-scan: the very next check uses the new account
@@ -1711,8 +1894,8 @@ function wire(){
     e.target.blur();
     if (r.secrets) renderSecrets(r.secrets);
   };
-  $("#copyFound").onclick = () => lastFound ? copy(lastFound) : toast("Nothing found yet");
-  $("#copyTest").onclick = () => { const n = testNames(); n.length ? copy(n.join("\n")) : toast("No test names yet"); };
+  $("#copyFound").onclick = () => lastFound ? copy(lastFound, $("#copyFound")) : toast("Nothing found yet");
+  $("#copyTest").onclick = () => { const n = testNames(); n.length ? copy(n.join("\n"), $("#copyTest")) : toast("No test names yet"); };
   $("#testSort").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return;
     testSort = b.dataset.v; $$("#testSort button").forEach(x => x.classList.toggle("on", x === b)); renderTest(); };
   $("#tokAlertX").onclick = () => { $("#tokAlert").hidden = true; tokShown.length = 0; };
@@ -1747,7 +1930,8 @@ function wire(){
   const savePreset = async () => { await flush(); const name = $("#presetName").value.trim();
     if (!name) return toast("Type a name for the preset", true);
     if (CFG.presets.includes(name) && !confirm(`Replace the preset '${name}'?`)) return;
-    const r = await act("/api/presets/save", {name}); if (r.ok) { $("#presetName").value = ""; await loadConfig(); $("#presetSel").value = name; } };
+    const account_label = $("#presetRememberAcct").checked ? (CFG.secrets.accounts[CFG.secrets.active] || {}).label : undefined;
+    const r = await act("/api/presets/save", {name, account_label}); if (r.ok) { $("#presetName").value = ""; await loadConfig(); $("#presetSel").value = name; } };
   $("#presetSave").onclick = savePreset;
   $("#presetName").onkeydown = e => { if (e.key === "Enter") savePreset(); };
   $("#presetLoad").onclick = async () => { const n = $("#presetSel").value; if (!n) return;
@@ -1809,6 +1993,26 @@ function wire(){
     const r = await act("/api/accounts/" + a, a === "replace" ? {i, token: $("#acctNewTok").value} : {i});
     if (r.secrets) { document.activeElement?.blur(); renderSecrets(r.secrets); } };
   $("#accts").onclick = acctClick;
+  // drag-to-reorder saved accounts (list view only)
+  let dragIdx = null;
+  $("#accts").addEventListener("dragstart", e => { const row = e.target.closest(".acct[draggable]"); if (!row) return;
+    dragIdx = +row.dataset.idx; e.dataTransfer.effectAllowed = "move"; });
+  $("#accts").addEventListener("dragover", e => { const row = e.target.closest(".acct[draggable]"); if (!row || dragIdx === null) return;
+    e.preventDefault(); $$(".acct.drag-over").forEach(x => x.classList.remove("drag-over")); row.classList.add("drag-over"); });
+  $("#accts").addEventListener("dragleave", e => { const row = e.target.closest(".acct[draggable]"); if (row) row.classList.remove("drag-over"); });
+  $("#accts").addEventListener("drop", async e => {
+    const row = e.target.closest(".acct[draggable]"); $$(".acct.drag-over").forEach(x => x.classList.remove("drag-over"));
+    if (!row || dragIdx === null) return;
+    e.preventDefault();
+    const dropIdx = +row.dataset.idx, n = CFG.secrets.accounts.length;
+    if (dropIdx === dragIdx) return;
+    const order = [...Array(n).keys()];
+    order.splice(order.indexOf(dragIdx), 1);
+    order.splice(order.indexOf(dropIdx), 0, dragIdx);
+    dragIdx = null;
+    const r = await act("/api/accounts/reorder", {order});
+    if (r.secrets) renderSecrets(r.secrets);
+  });
   const info = $("#acctInfo");
   $("#acctInfoBody").onclick = acctClick;
   info.querySelector("[data-close]").onclick = () => info.close();
@@ -1840,7 +2044,30 @@ function wire(){
   $("#resFilter").oninput = renderResults;
   $("#resStars").onclick = e => { const b = e.target.closest("button[data-stars]"); if (!b) return;
     resStarsPick = +b.dataset.stars; $$("#resStars button").forEach(x => x.classList.toggle("on", x === b)); renderResults(); };
-  $("#resCopy").onclick = () => resShown.length ? copy(resShown.join("\n")) : toast(RES.length ? "No names match the filter" : "No results yet");
+  $("#resCopy").onclick = () => resShown.length ? copy(resShown.join("\n"), $("#resCopy")) : toast(RES.length ? "No names match the filter" : "No results yet");
+  $("#resExportCsv").onclick = exportResultsCsv;
+  $("#resExportJson").onclick = exportResultsJson;
+  $("#resDense").onclick = () => { resDense = !resDense; try { localStorage.setItem("pt_res_dense", resDense ? "1" : "0"); } catch(e) {}
+    $("#resDense").setAttribute("aria-pressed", resDense); $("#resDense").classList.toggle("on", resDense); renderResults(); };
+  $("#resDense").classList.toggle("on", resDense); $("#resDense").setAttribute("aria-pressed", resDense);
+  $("#resStarredOnly").onclick = () => { resStarredOnly = !resStarredOnly; try { localStorage.setItem("pt_res_starred", resStarredOnly ? "1" : "0"); } catch(e) {}
+    $("#resStarredOnly").classList.toggle("on", resStarredOnly); renderResults(); };
+  $("#resStarredOnly").classList.toggle("on", resStarredOnly);
+  $("#resGraveLink").onclick = () => show("graveyard");
+  $("#graveRefresh").onclick = loadGraveyard;
+  $("#appGrave").onclick = () => { $("#mainMenu").close(); show("graveyard"); };
+  $("#appStats").onclick = () => { $("#mainMenu").close(); show("stats"); };
+  $("#appChangelog").onclick = () => { $("#mainMenu").close(); show("changelog"); };
+  const claimDlg = $("#claimDlg");
+  claimDlg.querySelector("[data-close]").onclick = () => claimDlg.close();
+  $("#claimGo").onclick = async () => {
+    const name = claimDlg.dataset.name, password = $("#claimPw").value;
+    if (!password) return setMsg($("#claimMsg"), "Type your password first.", "err");
+    setMsg($("#claimMsg"), "Claiming…", "info");
+    const r = await api("/api/accounts/claim", {name, password});
+    setMsg($("#claimMsg"), r.msg || r.error, r.ok ? "ok" : "err");
+    if (r.ok) { $("#claimPw").value = ""; setTimeout(() => claimDlg.close(), 1200); }
+  };
   $("#resSort").value = resSort;
   $("#resSort").onchange = e => { resSort = e.target.value; try { localStorage.setItem("pt_res_sort", resSort); } catch (x) {} renderResults(); };
   // scan-page filter + favourites
@@ -1867,6 +2094,23 @@ function wire(){
     el.addEventListener(ev, () => setUI(el.dataset.ui, el.type === "checkbox" ? el.checked : +el.value));
   });
   $("#uReset").onclick = () => { UI = {...UI_DEFAULTS}; setHue(175); applyUI(); saveUI(); toast("Personalization reset"); };
+  const RW_SLIDERS = {len: "#rwLen", dig: "#rwDig", mark: "#rwMark", flow: "#rwFlow"};
+  const rwRefresh = () => { foundInit && renderFound(foundList); if ($('.page[data-page="results"]').classList.contains("on")) renderResults(); };
+  for (const [k, sel] of Object.entries(RW_SLIDERS)) {
+    const input = $(sel), out = $(sel + "V");
+    input.value = Math.round(RW[k] * 100); out.textContent = input.value + "%";
+    input.oninput = () => {
+      out.textContent = input.value + "%"; RW[k] = +input.value / 100;
+      try { localStorage.setItem("pt_rate_weights", JSON.stringify(RW)); } catch(e) {}
+      rwRefresh();
+    };
+  }
+  $("#rwReset").onclick = () => {
+    RW = {...RW_DEFAULTS};
+    try { localStorage.removeItem("pt_rate_weights"); } catch(e) {}
+    for (const [k, sel] of Object.entries(RW_SLIDERS)) { $(sel).value = 100; $(sel + "V").textContent = "100%"; }
+    rwRefresh(); toast("Rating weights reset");
+  };
 }
 const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(f); });
 let dictPoll = null;

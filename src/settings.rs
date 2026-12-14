@@ -14,6 +14,7 @@ pub struct Paths {
     pub results: PathBuf,
     pub checked: PathBuf,
     pub dicts: PathBuf,
+    pub graveyard: PathBuf,
 }
 
 impl Paths {
@@ -25,6 +26,7 @@ impl Paths {
             results: dir.join("available_usernames.txt"),
             checked: dir.join("dsv_checked.txt"),
             dicts: dir.join("dictionaries"),
+            graveyard: dir.join("graveyard.jsonl"),
             dir,
         }
     }

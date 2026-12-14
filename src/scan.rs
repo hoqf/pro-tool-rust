@@ -806,6 +806,9 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook
     let mut cooldown: HashMap<String, Instant> = HashMap::new();   // token -> when its rate limit ends
     let rfile = p.results_file.clone();
     let checked_path = app.store.paths.checked.clone();
+    let gfile = app.store.paths.graveyard.clone();
+    let mut known_available: HashSet<String> = HashSet::new();   // for the Graveyard: available names, re-checked here
+    read_names(&rfile, &mut known_available);
     let mut done_before = HashSet::new();
     if p.skip_known {
         read_names(&checked_path, &mut done_before);
@@ -930,6 +933,18 @@ fn run(app: &App, p: &Plan, first_token: String, auto_switch: bool, (hooks, hook
                 st.stats.taken += 1;
                 drop(st);
                 sc.add_log(&format!("{name}  taken"), "taken");
+                if known_available.remove(name) {         // was available, re-checked, and lost: to the Graveyard
+                    if let Ok(text) = fs::read_to_string(&rfile) {
+                        let kept: Vec<&str> = text.lines().filter(|l| l.trim() != name).collect();
+                        let mut out = kept.join("\n");
+                        if !kept.is_empty() { out.push('\n'); }
+                        let _ = fs::write(&rfile, out);
+                    }
+                    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(&gfile) {
+                        let _ = writeln!(f, "{}", json!({"name": name, "at": now_secs() as u64}));
+                    }
+                    sc.add_log(&format!("{name}  was available, now taken again - moved to the Graveyard"), "warn");
+                }
             }
             Some(Outcome::Available) => {
                 let saved = fs::OpenOptions::new().create(true).append(true).open(&rfile).and_then(|mut f| writeln!(f, "{name}"));
@@ -1070,6 +1085,18 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
             guard(&sc.st).found.clear();
             ok()
         }
+        "/api/restore_found" => {                  // undo for Clear on the Available list
+            let names: Vec<String> = body.get("names").and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
+            let mut st = guard(&sc.st);
+            for n in names {
+                if !st.found.contains(&n) {
+                    st.found.push(n);
+                }
+            }
+            drop(st);
+            ok()
+        }
         "/api/forget_history" => {
             let _ = fs::remove_file(&app.store.paths.checked);
             Ok(json!({"ok": true, "history": 0}))
@@ -1161,7 +1188,10 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
             if !presets.contains_key(&name) && presets.len() >= MAX_PRESETS {
                 return Err(plan_err("Presets", format!("You can keep up to {MAX_PRESETS} presets. Delete one first.")));
             }
-            let saved: Map<String, Value> = SEARCH_KEYS.iter().map(|k| (k.to_string(), cfg[*k].clone())).collect();
+            let mut saved: Map<String, Value> = SEARCH_KEYS.iter().map(|k| (k.to_string(), cfg[*k].clone())).collect();
+            if let Some(label) = body.get("account_label").and_then(Value::as_str).filter(|l| !l.is_empty()) {
+                saved.insert("account_label".into(), json!(label));   // which saved account to switch to on load
+            }
             presets.insert(name.clone(), Value::Object(saved));      // only what the Search tab shows
             app.store.patch(obj(json!({"presets": presets})));
             Ok(json!({"ok": true, "msg": format!("Saved preset '{name}'")}))
@@ -1173,6 +1203,7 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
                 return Err(plan_err("Presets", "That preset no longer exists."));
             };
             if path.ends_with("load") {
+                let account_label = saved.get("account_label").and_then(Value::as_str).map(String::from);
                 let p: Map<String, Value> = saved.into_iter().filter(|(k, _)| SEARCH_KEYS.contains(&k.as_str())).collect();
                 let mut ch = Store::clean(&p);
                 for k in ["dict_lang", "dict_file"] {
@@ -1181,6 +1212,13 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
                     }
                 }
                 app.store.patch(ch);
+                if let Some(label) = account_label {
+                    let mut sec = app.secrets.lock().unwrap_or_else(|e| e.into_inner());
+                    if let Some(i) = sec.accounts.iter().position(|a| a.label == label) {
+                        sec.token = sec.accounts[i].token.clone();
+                        sec.save(&app.store);
+                    }
+                }
                 return Ok(json!({"ok": true, "msg": format!("Loaded preset '{name}'")}));
             }
             presets.remove(&name);

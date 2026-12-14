@@ -11,6 +11,8 @@ pub const CREDIT: &str = "Based on DSV by suenerve (github.com/suenerve/DSV) - n
 pub const APP_VERSION: &str = "";   // the version name people see ("" = none)
 pub const APP_BUILD: u64 = 15;       // hidden update number; only this decides "update available"
 
+const CHANGELOG: &str = include_str!("../CHANGELOG.md");
+
 const LOCAL_HOSTS: [&str; 3] = ["127.0.0.1", "localhost", "[::1]"];
 const MAX_BODY: usize = 40 * 1024 * 1024;
 
@@ -102,6 +104,8 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::scan::snapshot(app, since))
             }
             "/api/results" => results(req, app, &query),
+            "/api/graveyard" => graveyard(req, app),
+            "/api/changelog" => respond(req, 200, CHANGELOG.as_bytes().to_vec(), "text/plain; charset=utf-8", &[]),
             _ => static_file(req, &path),
         };
     }
@@ -182,6 +186,12 @@ fn results(req: Request, app: &App, query: &str) {
                        &[("Content-Disposition", "attachment; filename=\"available_usernames.txt\"")]);
     }
     respond_json(req, 200, &json!({"names": names, "file": file.to_string_lossy()}))
+}
+
+fn graveyard(req: Request, app: &App) {
+    let entries: Vec<Value> = std::fs::read_to_string(&app.store.paths.graveyard).unwrap_or_default()
+        .lines().filter_map(|l| serde_json::from_str::<Value>(l).ok()).collect();
+    respond_json(req, 200, &json!({"entries": entries}));
 }
 
 fn count_lines(path: &std::path::Path) -> usize {
