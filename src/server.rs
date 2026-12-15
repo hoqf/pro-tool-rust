@@ -22,6 +22,7 @@ pub struct App {
     pub secrets: Mutex<Secrets>,
     pub scan: crate::scan::Scan,
     pub roblox: crate::roblox::Roblox,
+    pub minecraft: crate::minecraft::Minecraft,
 }
 
 pub type Shared = Arc<App>;
@@ -113,6 +114,12 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::roblox::snapshot(app, since))
             }
             "/api/roblox/results" => roblox_results(req, app, &query),
+            "/api/minecraft/config" => respond_json(req, 200, &minecraft_config(app)),
+            "/api/minecraft/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::minecraft::snapshot(app, since))
+            }
+            "/api/minecraft/results" => minecraft_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -216,6 +223,21 @@ fn roblox_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn minecraft_config(app: &App) -> Value {
+    json!({"settings": crate::minecraft::settings(app), "signup_url": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc"})
+}
+
+fn minecraft_results(req: Request, app: &App, query: &str) {
+    let names = crate::minecraft::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"minecraft_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -224,7 +246,8 @@ fn count_lines(path: &std::path::Path) -> usize {
 
 fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
-        .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app)) {
+        .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
+        .or_else(|| crate::minecraft::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

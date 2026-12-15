@@ -1223,6 +1223,185 @@ footer{background:rgba(5,5,5,.6)}
       </div>
     </section>
 
+    <!-- MINECRAFT -->
+    <section class="page" data-page="minecraft">
+      <h1>Minecraft</h1><p class="sub">Finds available Minecraft (Java Edition) usernames. No account needed - this uses Mojang's own public lookup.</p>
+
+      <div class="stats">
+        <div class="stat glass"><b id="mcChecked">0</b><span>Checked</span></div>
+        <div class="stat glass ok"><b id="mcAvail">0</b><span>Available</span></div>
+        <div class="stat glass tk"><b id="mcTaken">0</b><span>Taken</span></div>
+        <div class="stat glass err"><b id="mcErr">0</b><span>Errors</span></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="btns"><button class="btn primary" id="mcStart">Start</button><button class="btn" id="mcStop" disabled>Stop</button>
+            <button class="btn" data-act="mpause" disabled>Pause</button></div>
+          <span class="note" id="mcStatus" style="margin:0">Idle.</span>
+        </div>
+        <div class="bar" id="mcBar"><i></i></div>
+        <div class="prog-text" id="mcProgText"><span>Ready.</span></div>
+        <canvas id="mcSpeed" class="speed" height="52" title="Checks per minute"></canvas>
+      </div>
+
+      <div class="wintools">
+        <input type="text" id="mcWinFilter" placeholder="Filter all windows…">
+        <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
+        <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
+        <button class="btn sm" id="mcWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
+      </div>
+      <div class="wins">
+        <div class="win glass" data-w="mcok">
+          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="mcCntOk">0</span>
+            <div class="btns"><button class="btn sm" id="mcCopy">Copy all</button><button class="btn sm" id="mcExport">Export .txt</button><button class="btn sm" id="mcClearFound">Clear</button></div></div>
+          <div class="list" id="mcFound"></div>
+        </div>
+        <div class="win glass" data-w="mctaken">
+          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="mcCntTaken">0</span>
+            <div class="btns"><button class="btn sm" data-clear="mtaken">Clear</button></div></div>
+          <div class="log" id="mcTakenLog"></div>
+        </div>
+        <div class="win glass" data-w="mctest" id="mcTestWin" hidden>
+          <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="mcCntTest">0</span>
+            <div class="btns"><button class="btn sm" data-clear="mtest">Clear</button></div></div>
+          <div class="list" id="mcTestList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINECRAFT SEARCH -->
+    <section class="page" data-page="msearch">
+      <h1>Search</h1><p class="sub">What to look for. Changes save automatically.</p>
+      <div class="cat-grid">
+        <button type="button" class="cat-card" data-cat="mclen"><span class="cat-title">Length</span><span class="cat-sum" id="mc-sum-mclen"></span></button>
+        <button type="button" class="cat-card" data-cat="mcchars"><span class="cat-title">Characters</span><span class="cat-sum" id="mc-sum-mcchars"></span></button>
+        <button type="button" class="cat-card" data-cat="must"><span class="cat-title">Must contain</span><span class="cat-sum" id="mc-sum-must"></span></button>
+        <button type="button" class="cat-card" data-cat="words"><span class="cat-title">Real words</span><span class="cat-sum" id="mc-sum-words"></span></button>
+        <button type="button" class="cat-card" data-cat="builder"><span class="cat-title">Word builder</span><span class="cat-sum" id="mc-sum-builder"></span></button>
+        <button type="button" class="cat-card" data-cat="describe"><span class="cat-title">Describe the names</span><span class="cat-sum" id="mc-sum-describe"></span></button>
+        <button type="button" class="cat-card" data-cat="mcspeed"><span class="cat-title">Speed</span><span class="cat-sum" id="mc-sum-mcspeed"></span></button>
+        <button type="button" class="cat-card" data-cat="mcstop"><span class="cat-title">Stopping</span><span class="cat-sum" id="mc-sum-mcstop"></span></button>
+        <button type="button" class="cat-card" data-cat="mclist"><span class="cat-title">Check your own list</span><span class="cat-sum" id="mc-sum-mclist"></span></button>
+      </div>
+
+      <dialog class="modal glass cat-modal" id="cat-mclen"><div class="modal-h"><h2>Length</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="row">
+          <label class="field"><span>From</span><input type="number" min="3" max="16" id="mcMin"></label>
+          <label class="field"><span>To (Minecraft's limit is 16)</span><input type="number" min="3" max="16" id="mcMax"></label>
+        </div>
+        <div class="field" style="margin-top:14px"><span>Order</span>
+          <div class="chips" id="mcMode"><button data-v="random" class="on">Random</button><button data-v="shortest">Shortest first</button></div></div>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-mcchars"><div class="modal-h"><h2>Characters</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="tog-grid">
+          <label class="tog"><input type="checkbox" id="mcLetters"> Letters a-z</label>
+          <label class="tog"><input type="checkbox" id="mcDigits"> Digits 0-9</label>
+          <label class="tog"><input type="checkbox" id="mcUnderscore"> Underscore _</label>
+        </div>
+        <p class="note">At least one type must be on. Minecraft usernames can't contain a period.</p>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-mcspeed"><div class="modal-h"><h2>Speed</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="row">
+          <label class="field"><span>Delay from (ms)</span><input type="number" step="1" min="0" id="mcDmin"></label>
+          <label class="field"><span>to (ms)</span><input type="number" step="1" min="0" id="mcDmax"></label>
+        </div>
+        <p class="note">No minimum delay is enforced - set 0 for both to go as fast as possible. It still backs off if Mojang itself answers "too many requests".</p>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-mcstop"><div class="modal-h"><h2>Stopping</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="row" style="align-items:flex-end">
+          <label class="field" style="flex:1 1 90px"><span>Stop after (0 = never)</span><input type="number" min="0" id="mcStopAfter"></label>
+          <label class="tog" style="flex:1 1 150px;padding-bottom:8px"><input type="checkbox" id="mcSkipKnown"> Skip names already checked</label>
+        </div>
+        <div class="field" style="margin-top:12px;margin-bottom:0"><span>Only make names rated (out of 10)</span></div>
+        <div class="row">
+          <label class="field"><span>From</span><input type="number" min="0" max="10" id="mcMinRating"></label>
+          <label class="field"><span>To</span><input type="number" min="0" max="10" id="mcMaxRating"></label>
+        </div>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-mclist"><div class="modal-h"><h2>Check your own list</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <textarea id="mcNameList" rows="5" placeholder="One name per line (or separated by commas / spaces)"></textarea>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
+          <span class="note" id="mcNameCount" style="margin:0">0 names</span>
+          <button class="btn primary sm" id="mcCheckListed">Check these names</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- MINECRAFT WEBHOOK (its own, separate from Discord's and Roblox's) -->
+    <section class="page" data-page="mwebhook">
+      <h1>Webhook</h1><p class="sub">Get a Discord message when a Minecraft name is found. Separate from the other apps' webhooks.</p>
+      <div class="panel glass">
+        <label class="field"><span>Webhook URLs - one per line, every message goes to all of them (up to 10)</span><textarea id="mcHookUrl" rows="3" spellcheck="false" placeholder="https://discord.com/api/webhooks/…&#10;https://discord.com/api/webhooks/…" autocomplete="off"></textarea></label>
+        <label class="tog" style="margin-top:10px"><input type="checkbox" id="mcHookOn"> Message me for every available name</label>
+        <label class="tog"><input type="checkbox" id="mcHookDone"> Send a summary when a scan ends</label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="mcHookSave">Save</button><button class="btn sm" id="mcHookTest">Send test</button></div>
+        <div class="msg" id="mcHookMsg"></div>
+      </div>
+      <div class="panel glass">
+        <h2 style="margin:0 0 4px">Phone notifications</h2>
+        <p class="note" style="margin:0 0 12px">Free, no account needed on either end. Install the <b>ntfy</b> app
+          (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a>) on your phone, subscribe to a topic name
+          of your choosing, then type that same topic name here.</p>
+        <label class="tog"><input type="checkbox" id="mcNtfyOn"> Notify my phone for every available name</label>
+        <label class="field" style="margin-top:10px"><span>Topic name</span>
+          <input id="mcNtfyTopic" maxlength="64" spellcheck="false" placeholder="pro-tool-abc123" autocomplete="off"></label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm" id="mcNtfyTest">Send test</button></div>
+        <div class="msg" id="mcNtfyMsg"></div>
+      </div>
+    </section>
+
+    <!-- MINECRAFT RESULTS -->
+    <section class="page" data-page="mresults">
+      <h1>Results</h1><p class="sub">Every available Minecraft name ever found.</p>
+      <div class="panel glass">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="row" style="align-items:center;gap:10px;flex:1 1 auto">
+            <input type="text" id="mcResFilter" placeholder="Filter…" style="max-width:200px">
+            <label class="res-sort"><span>Sort</span>
+              <select id="mcResSort" aria-label="Sort results">
+                <option value="new">Newest first</option><option value="old">Oldest first</option>
+                <option value="best">Best rated</option><option value="worst">Lowest rated</option>
+                <option value="az">A to Z</option><option value="za">Z to A</option>
+                <option value="short">Shortest first</option><option value="long">Longest first</option>
+              </select></label>
+          </div>
+          <div class="btns">
+            <span id="mcResCount" class="note" style="margin:0 6px 0 0;align-self:center"></span>
+            <button class="btn sm" id="mcResCopy" title="Copies the names shown, in this order">Copy all</button>
+            <button class="btn sm" id="mcResExportCsv">Export CSV</button>
+            <button class="btn sm" id="mcResExportJson">Export JSON</button>
+            <a class="btn sm" href="/api/minecraft/results?download=1">Download .txt</a>
+          </div>
+        </div>
+        <div class="list" id="mcResults" style="height:520px"></div>
+      </div>
+    </section>
+
+    <!-- MINECRAFT ACTIVITY -->
+    <section class="page" data-page="mactivity">
+      <h1>Activity</h1><p class="sub">Everything the Minecraft checker is doing, as it happens.</p>
+      <div class="win glass page-win" data-w="mcsys">
+        <div class="win-h"><i></i><h2>Activity</h2><span class="cnt" id="mcCntSys">0</span>
+          <div class="btns"><button class="btn sm" data-clear="msys">Clear</button></div></div>
+        <div class="log" id="mcSysLog"></div>
+      </div>
+    </section>
+
+    <!-- MINECRAFT ERRORS -->
+    <section class="page" data-page="merrors">
+      <h1>Errors</h1><p class="sub">Names that couldn't be checked. Retry them from here once a scan has finished.</p>
+      <div class="win glass page-win" data-w="mcerr">
+        <div class="win-h"><i></i><h2>Errors</h2><span class="cnt" id="mcCntErr">0</span>
+          <div class="btns"><button class="btn sm" id="mcRetryBtn" hidden>Retry</button><button class="btn sm" data-clear="merr">Clear</button></div></div>
+        <div class="log" id="mcErrLog"></div>
+      </div>
+    </section>
+
     <!-- PERSONALIZATION (opened from the footer) -->
     <section class="page" data-page="personal">
       <h1>Personalization</h1><p class="sub">Make it yours. Changes apply instantly and are saved.</p>
@@ -1297,6 +1476,7 @@ footer{background:rgba(5,5,5,.6)}
   <div class="apps-grid">
     <button class="apps-tile" data-app="discord" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Discord</span></button>
     <button class="apps-tile" data-app="roblox" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="10" height="10" rx="1.5" transform="rotate(-15 9.5 9.5)"/></svg><span>Roblox</span></button>
+    <button class="apps-tile" data-app="minecraft" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l8-5 8 5v6l-8 5-8-5z"/><path d="M4 9l8 5 8-5M12 14v5"/></svg><span>Minecraft</span></button>
   </div>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
@@ -1321,16 +1501,19 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const APPS = {
   discord: { home: "home", tabs: [["home","Scan"],["search","Search"],["account","Accounts"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"]] },
   roblox:  { home: "roblox", tabs: [["roblox","Scan"],["rsearch","Search"],["rwebhook","Webhook"],["rresults","Results"],["ractivity","Activity"],["rerrors","Errors"]] },
+  minecraft: { home: "minecraft", tabs: [["minecraft","Scan"],["msearch","Search"],["mwebhook","Webhook"],["mresults","Results"],["mactivity","Activity"],["merrors","Errors"]] },
 };
-const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour) - shared by both apps' matching tabs
-  home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', roblox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour) - shared by all apps' matching tabs
+  home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', roblox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', minecraft: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', msearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   account: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
   webhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   rwebhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  mwebhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   results: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>', rresults: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
-  activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ractivity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', rerrors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
+  mresults: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ractivity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', mactivity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', rerrors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', merrors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
 };
 let currentApp = "discord";
 try { currentApp = localStorage.getItem("pt_app") || "discord"; } catch(e) {}
@@ -1339,7 +1522,7 @@ function switchApp(app){
   if (!APPS[app]) return;
   currentApp = app;
   try { localStorage.setItem("pt_app", app); } catch(e) {}
-  document.body.classList.toggle("app-roblox", app === "roblox");
+  document.body.classList.toggle("app-roblox", app !== "discord");
   buildNav();
   navigating = true; show(APPS[app].home); navigating = false;
 }
@@ -1427,6 +1610,7 @@ function buildNav(){
   const nav = $("#nav");
   const badge = k => k === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>'
     : k === "rerrors" ? '<span class="nav-badge" id="navRbxErrCnt" hidden></span>'
+    : k === "merrors" ? '<span class="nav-badge" id="navMcErrCnt" hidden></span>'
     : k === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : "";
   nav.innerHTML = APPS[currentApp].tabs.map(t => `<button data-tab="${t[0]}" aria-label="${t[1]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg><span class="tip">${t[1]}</span>${badge(t[0])}<i class="dia"></i></button>`).join("");
   nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
@@ -1457,7 +1641,7 @@ function show(tab){
   if (owner && owner !== currentApp) {
     currentApp = owner;
     try { localStorage.setItem("pt_app", owner); } catch(e) {}
-    document.body.classList.toggle("app-roblox", owner === "roblox");
+    document.body.classList.toggle("app-roblox", owner !== "discord");
     buildNav();
   }
   if (!$(`.page[data-page="${tab}"]`)) tab = APPS[currentApp].home;
@@ -1478,6 +1662,11 @@ function show(tab){
   if (tab === "rresults") rbxLoadResults();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   if (tab === "ractivity" || tab === "rerrors") { const l = $(tab === "rerrors" ? "#rbxErrLog" : "#rbxSysLog"); l.scrollTop = l.scrollHeight; }
+  if (tab === "minecraft") loadMinecraft();
+  if (tab === "msearch") loadMinecraft();
+  if (tab === "mwebhook") loadMinecraft();
+  if (tab === "mresults") mcLoadResults();
+  if (tab === "mactivity" || tab === "merrors") { const l = $(tab === "merrors" ? "#mcErrLog" : "#mcSysLog"); l.scrollTop = l.scrollHeight; }
   stagger(tab);                                                   // v2: cards rise in one after another
 }
 addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || APPS[currentApp].home); navigating = false; });
@@ -1497,7 +1686,7 @@ function fillSettings(){
 function updateCards(){
   if (typeof S !== "object" || !S) return;
   const set = (id, text, active) => {
-    for (const el of [document.getElementById("sum-" + id), document.getElementById("rbx-sum-" + id)]) {
+    for (const el of [document.getElementById("sum-" + id), document.getElementById("rbx-sum-" + id), document.getElementById("mc-sum-" + id)]) {
       if (!el) continue;
       el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
     }
@@ -2254,6 +2443,224 @@ function wireRoblox(){
     if (k === "rtaken" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
   });
 }
+let mcSeq = 0, MC_LOG = [], mcLastFound = "", mcFoundList = [];
+async function loadMinecraft(){
+  const c = await api("/api/minecraft/config");
+  const s = c.settings;
+  $("#mcMin").value = s.min; $("#mcMax").value = s.max;
+  $("#mcDmin").value = Math.round(parseFloat(s.dmin) * 1000);
+  $("#mcDmax").value = Math.round(parseFloat(s.dmax) * 1000);
+  $("#mcStopAfter").value = s.stop_after;
+  $("#mcMinRating").value = s.min_rating; $("#mcMaxRating").value = s.max_rating;
+  $("#mcLetters").checked = s.letters; $("#mcDigits").checked = s.digits; $("#mcUnderscore").checked = s.underscore;
+  $("#mcSkipKnown").checked = s.skip_known;
+  $$("#mcMode button").forEach(b => b.classList.toggle("on", b.dataset.v === s.mode));
+  $("#mcHookOn").checked = s.hook_on; $("#mcHookDone").checked = s.hook_done;
+  $("#mcNtfyOn").checked = s.ntfy_on; if (document.activeElement !== $("#mcNtfyTopic")) $("#mcNtfyTopic").value = s.ntfy_topic;
+  if (document.activeElement !== $("#mcHookUrl")) $("#mcHookUrl").value = (CFG && CFG.secrets && CFG.secrets.mc_hook) || "";
+  mcUpdateCards();
+}
+function mcSettings(){
+  return {
+    min: $("#mcMin").value, max: $("#mcMax").value,
+    dmin: (parseFloat($("#mcDmin").value) || 0) / 1000, dmax: (parseFloat($("#mcDmax").value) || 0) / 1000,
+    stop_after: $("#mcStopAfter").value, min_rating: $("#mcMinRating").value, max_rating: $("#mcMaxRating").value,
+    letters: $("#mcLetters").checked, digits: $("#mcDigits").checked, underscore: $("#mcUnderscore").checked,
+    skip_known: $("#mcSkipKnown").checked, mode: $("#mcMode .on")?.dataset.v || "random",
+    hook_on: $("#mcHookOn").checked, hook_done: $("#mcHookDone").checked,
+    ntfy_on: $("#mcNtfyOn").checked, ntfy_topic: $("#mcNtfyTopic").value,
+  };
+}
+function mcSave(){ api("/api/minecraft/settings", mcSettings()).catch(() => {}); mcUpdateCards(); }
+function mcUpdateCards(){
+  const set = (id, text, active) => {
+    const el = document.getElementById("mc-sum-" + id); if (!el) return;
+    el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
+  };
+  const r = mcSettings();
+  set("mclen", `${r.min}–${r.max} · ${r.mode === "random" ? "random order" : "shortest first"}`, true);
+  const chars = [r.letters && "a-z", r.digits && "0-9", r.underscore && "_"].filter(Boolean);
+  set("mcchars", chars.length ? chars.join(", ") : "none chosen", chars.length > 0);
+  const secs = `${(+r.dmin).toFixed(3)}–${(+r.dmax).toFixed(3)} s`;
+  set("mcspeed", secs, true);
+  const lo = +r.min_rating || 0, hi = r.max_rating === "" ? 10 : +r.max_rating;
+  const stop = [];
+  if (!(lo === 0 && hi === 10)) stop.push(`rated ${lo}–${hi}`);
+  if (+r.stop_after > 0) stop.push(`stop at ${fmtN(+r.stop_after)}`);
+  if (r.skip_known) stop.push("skip checked");
+  set("mcstop", stop.length ? stop.join(" · ") : "no limits", stop.some(x => !x.startsWith("skip")));
+  const nl = document.getElementById("mcNameList");
+  const n = nl ? nl.value.split(/[\s,;]+/).filter(Boolean).length : 0;
+  set("mclist", n ? `${fmtN(n)} name(s) pasted` : "check exactly these names", n > 0);
+}
+
+// one log stream, three windows filtered by kind - same pattern as the Discord/Roblox scanners
+let mcWinFilter = "";
+const MC_WINS = {
+  err:   {el: "#mcErrLog",   cnt: "#mcCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
+  taken: {el: "#mcTakenLog", cnt: "#mcCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
+          text: e => e.text.replace(/ +taken$/, "")},
+  sys:   {el: "#mcSysLog",   cnt: "#mcCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
+          text: e => e.text},
+};
+const mcClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+function mcRenderLog(){
+  for (const [k, w] of Object.entries(MC_WINS)) {
+    const el = $(w.el); if (!el) continue;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    const all = MC_LOG.filter(e => e.id > mcClearedAt[k] && w.match(e));
+    const rows = mcWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(mcWinFilter)) : all;
+    const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
+    $(w.cnt).textContent = fmtN(all.length);
+    if (k === "err") { const nb = $("#navMcErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  }
+  mcRenderTest();
+}
+let mcTestKey = "";
+function mcRenderTest(){
+  const el = $("#mcTestList"); if (!el) return;
+  const all = MC_LOG.filter(e => e.kind === "test" && e.id > mcClearedAt.test).map(e => e.text);
+  const hideTest = !(S && S.test_mode) && !all.length;
+  if ($("#mcTestWin").hidden !== hideTest) { $("#mcTestWin").hidden = hideTest; fitLists(); }
+  const last = MC_LOG.length ? MC_LOG[MC_LOG.length - 1].id : 0;
+  const key = [last, all.length, mcClearedAt.test, mcWinFilter].join("|");
+  if (key === mcTestKey) return;
+  mcTestKey = key;
+  const shown = (mcWinFilter ? all.filter(n => n.toLowerCase().includes(mcWinFilter)) : all).slice().reverse();
+  $("#mcCntTest").textContent = fmtN(all.length);
+  el.innerHTML = shown.length ? shown.slice(0, 500).map(foundRow).join("")
+    : `<div class="empty">${mcWinFilter ? "No matches." : "Press Start test: every generated name shows up here with its rating."}</div>`;
+}
+let MC_RES = [], mcResShown = [];
+async function mcLoadResults(){
+  const r = await api("/api/minecraft/results"); MC_RES = r.names; mcRenderResults();
+}
+let mcResSort = "new";
+try { mcResSort = localStorage.getItem("pt_mc_res_sort") || "new"; } catch(e) {}
+function mcRenderResults(){
+  const q = $("#mcResFilter").value.trim().toLowerCase();
+  let rows = MC_RES.filter(n => !q || n.includes(q));
+  if (mcResSort !== "old") rows.reverse();
+  if (RES_SORTS[mcResSort]) rows.sort(RES_SORTS[mcResSort]);
+  mcResShown = rows;
+  $("#mcResCount").textContent = `${fmtN(rows.length)} name(s)`;
+  $("#mcResults").innerHTML = rows.length ? rows.slice(0, 3000).map(foundRow).join("") : '<div class="empty">No results yet.</div>';
+}
+async function mcPoll(){
+  let st;
+  try { st = await api("/api/minecraft/state?since=" + mcSeq); } catch(e) { return setTimeout(mcPoll, 2500); }
+  if (st.seq < mcSeq) { MC_LOG = []; mcSeq = 0; return mcPoll(); }
+  if (st.log.length) { MC_LOG.push(...st.log); MC_LOG = MC_LOG.slice(-1500); mcSeq = st.seq; mcRenderLog(); }
+  $("#mcChecked").textContent = fmtN(st.stats.checked);
+  $("#mcAvail").textContent = fmtN(st.stats.available);
+  $("#mcTaken").textContent = fmtN(st.stats.taken);
+  $("#mcErr").textContent = fmtN(st.stats.errors);
+  $("#mcStatus").textContent = st.status + (st.elapsed ? " · " + fmtDur(st.elapsed) : "");
+  $("#mcStart").disabled = st.running;
+  $("#mcStop").disabled = !st.running;
+  $$('[data-act="mpause"]').forEach(b => { b.disabled = !st.running; b.textContent = st.paused ? "Resume" : "Pause"; });
+  $("#mcRetryBtn").hidden = st.running || !st.errors_pending;
+  $("#mcCheckListed").disabled = st.running;
+  const bar = $("#mcBar"), frac = st.total ? Math.min(1, st.stats.checked / st.total) : 0;
+  bar.classList.toggle("indef", st.running && !st.stats.checked);
+  bar.firstElementChild.style.width = (st.running || st.stats.checked ? frac * 100 : 0) + "%";
+  const parts = [];
+  if (st.total) parts.push(`${fmtN(st.stats.checked)} / ${fmtN(st.total)} (${(frac*100).toFixed(frac<0.01?2:1)}%)`);
+  if (st.elapsed) parts.push("Elapsed " + fmtDur(st.elapsed));
+  $("#mcProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
+  mcSpeedTrack(st.stats.checked, st.running);
+  const fk = st.found.join("\n");
+  if (fk !== mcLastFound) {
+    mcLastFound = fk; mcFoundList = st.found;
+    $("#mcCntOk").textContent = fmtN(st.found.length);
+    $("#mcFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
+      : `<div class="empty">Available names show up here.</div>`;
+  }
+  setTimeout(mcPoll, st.running ? 500 : 2000);
+}
+// ---- live checks-per-minute chart for the Minecraft scan, same shape as the Discord/Roblox ones
+let mcSpd = [], mcSpdHist = [];
+function mcSpeedTrack(checked, running){
+  if (!running) { if (mcSpd.length || mcSpdHist.length) { mcSpd = []; mcSpdHist = []; mcDrawSpeed(); } return; }
+  const now = performance.now() / 1000;
+  mcSpdHist.push({t: now, c: checked});
+  while (mcSpdHist.length > 2 && now - mcSpdHist[0].t > 30) mcSpdHist.shift();
+  const windowT = now - 5;
+  let base = mcSpdHist[0];
+  for (let i = mcSpdHist.length - 1; i >= 0; i--) if (mcSpdHist[i].t <= windowT) { base = mcSpdHist[i]; break; }
+  const dt = now - base.t;
+  mcSpd.push(dt > 0.5 ? Math.max(0, (checked - base.c) / dt * 60) : 0);
+  if (mcSpd.length > 240) mcSpd.shift();
+  mcDrawSpeed();
+}
+function mcDrawSpeed(){
+  const cv = $("#mcSpeed"); if (!cv) return;
+  const w = cv.clientWidth || 600, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = 52 * dpr; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, 52);
+  if (mcSpd.length < 2) return;
+  const max = Math.max(10, ...mcSpd);
+  const R = 6, n = mcSpd.length, pts = [];
+  for (let i = 0; i < n; i += 8) {
+    const a = mcSpd.slice(Math.max(0, i - R), i + R + 1);
+    pts.push([i / (n - 1) * w, 50 - a.reduce((s, v) => s + v, 0) / a.length / max * 46]);
+  }
+  if ((n - 1) % 8) { const a = mcSpd.slice(-R - 1); pts.push([w, 50 - a.reduce((s, v) => s + v, 0) / a.length / max * 46]); }
+  const wave = () => { ctx.beginPath(); ctx.moveTo(...pts[0]);
+    for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+    ctx.lineTo(...pts[pts.length - 1]); };
+  wave();
+  ctx.lineTo(w, 52); ctx.lineTo(0, 52); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 0, 0, 52);
+  g.addColorStop(0, "rgba(220,220,220,.22)"); g.addColorStop(1, "rgba(220,220,220,0)");
+  ctx.fillStyle = g; ctx.fill();
+  wave();
+  ctx.strokeStyle = "#cfcfcf"; ctx.lineWidth = 1.6; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke();
+}
+function wireMinecraft(){
+  const mcCountNames = () => { const n = $("#mcNameList").value.split(/[\s,;]+/).filter(Boolean).length; $("#mcNameCount").textContent = `${fmtN(n)} name(s)`; mcUpdateCards(); };
+  $("#mcNameList").oninput = mcCountNames;
+  $("#mcCheckListed").onclick = async () => { const r = await act("/api/minecraft/start", {names: $("#mcNameList").value}); if (r.ok) { $("#cat-mclist").close(); toast(`Checking ${fmtN(r.total)} names`); } };
+  $("#mcMode").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $$("#mcMode button").forEach(x => x.classList.toggle("on", x === b)); mcSave(); };
+  ["mcMin","mcMax","mcDmin","mcDmax","mcStopAfter","mcMinRating","mcMaxRating"].forEach(id => $("#"+id).onchange = mcSave);
+  ["mcLetters","mcDigits","mcUnderscore","mcSkipKnown","mcHookOn","mcHookDone","mcNtfyOn"].forEach(id => $("#"+id).onchange = mcSave);
+  $("#mcNtfyTopic").onchange = mcSave;
+  $("#mcHookSave").onclick = async () => { const r = await act("/api/minecraft/webhook", {url: $("#mcHookUrl").value}, "Webhook saved");
+    if (r.ok) { $("#mcHookUrl").blur(); loadConfig(); } };
+  $("#mcHookTest").onclick = async () => { await act("/api/minecraft/webhook", {url: $("#mcHookUrl").value});
+    setMsg($("#mcHookMsg"), "Sending…", "info"); const r = await api("/api/minecraft/webhook/test", {}); setMsg($("#mcHookMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
+  $("#mcNtfyTest").onclick = async () => { await mcSave(); setMsg($("#mcNtfyMsg"), "Sending…", "info");
+    const r = await api("/api/minecraft/ntfy/test", {}); setMsg($("#mcNtfyMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
+  $("#mcStart").onclick = () => act("/api/minecraft/start", {settings: mcSettings()});
+  $("#mcStop").onclick = () => act("/api/minecraft/stop", {});
+  $$('[data-act="mpause"]').forEach(b => b.onclick = () => act("/api/minecraft/pause", {}));
+  $("#mcWinFilter").oninput = e => { mcWinFilter = e.target.value.trim().toLowerCase(); mcRenderLog(); };
+  $("#mcWinReset").onclick = () => resetWinLayout('.page[data-page="minecraft"] .wins');
+  $("#mcClearFound").onclick = () => act("/api/minecraft/clear_found", {}).then(() => { mcLastFound = "\u0000"; });
+  $("#mcCopy").onclick = () => copy(mcFoundList.join("\n"), $("#mcCopy"));
+  $("#mcExport").onclick = () => mcFoundList.length ? downloadBlob(mcFoundList.join("\n") + "\n", "minecraft_usernames.txt", "text/plain") : toast("No names yet");
+  $("#mcRetryBtn").onclick = async () => { const r = await act("/api/minecraft/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
+  $("#mcResFilter").oninput = mcRenderResults;
+  $("#mcResSort").value = mcResSort;
+  $("#mcResSort").onchange = e => { mcResSort = e.target.value; try { localStorage.setItem("pt_mc_res_sort", mcResSort); } catch(x) {} mcRenderResults(); };
+  $("#mcResCopy").onclick = () => mcResShown.length ? copy(mcResShown.join("\n"), $("#mcResCopy")) : toast("No results yet");
+  $("#mcResExportCsv").onclick = () => {
+    if (!mcResShown.length) return toast("No results yet");
+    const rows = [["name", "rating"], ...mcResShown.map(n => [n, rate(n).score])];
+    downloadBlob(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "minecraft_results.csv", "text/csv");
+  };
+  $("#mcResExportJson").onclick = () => {
+    if (!mcResShown.length) return toast("No results yet");
+    downloadBlob(JSON.stringify(mcResShown.map(n => ({name: n, rating: rate(n).score})), null, 2), "minecraft_results.json", "application/json");
+  };
+  $$("[data-clear]").forEach(b => {
+    const k = b.dataset.clear;
+    if (k === "mtaken" || k === "msys" || k === "merr" || k === "mtest") b.onclick = () => { mcClearedAt[k.slice(1)] = mcSeq; mcRenderLog(); };
+  });
+}
 async function copy(text, btn){
   try { await navigator.clipboard.writeText(text); toast("Copied"); }
   catch(e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); toast("Copied"); }
@@ -2346,7 +2753,7 @@ function wire(){
   $$(".cat-modal").forEach(d => {
     d.querySelector("[data-close]").onclick = () => d.close();
     d.addEventListener("click", e => { if (e.target === d) d.close(); });   // click the backdrop to close
-    d.addEventListener("close", () => { updateCards(); if (typeof rbxUpdateCards === "function") rbxUpdateCards(); });
+    d.addEventListener("close", () => { updateCards(); if (typeof rbxUpdateCards === "function") rbxUpdateCards(); if (typeof mcUpdateCards === "function") mcUpdateCards(); });
   });
   // webhook
   $("#hookSave").onclick = async () => { const r = await act("/api/webhook", {url: $("#hookUrl").value}, "Webhook saved");
@@ -2983,8 +3390,8 @@ function fx(){
 
 async function init(){   // started by the lock screen once the password is accepted
   // minimal look: no black-hole intro, no starfield / solar system background
-  document.body.classList.toggle("app-roblox", currentApp === "roblox");
-  buildNav(); wire(); wireRoblox(); bindSettings(); fx();
+  document.body.classList.toggle("app-roblox", currentApp !== "discord");
+  buildNav(); wire(); wireRoblox(); wireMinecraft(); bindSettings(); fx();
   let tab = location.hash.slice(1); try { tab = tab || localStorage.getItem("dsv_tab"); } catch(e) {}
   await loadConfig();
   navigating = true; show(tab || APPS[currentApp].home); navigating = false;
@@ -2992,6 +3399,7 @@ async function init(){   // started by the lock screen once the password is acce
   addEventListener("hashchange", () => show(location.hash.slice(1)));
   poll();
   rbxPoll();
+  mcPoll();
 }
 </script>
 <script>
@@ -3137,6 +3545,7 @@ function resetWinLayout(gridSel){
 }
 winLayout('.page[data-page="home"] .wins', "pt_win_layout_v1");
 winLayout('.page[data-page="roblox"] .wins', "pt_rbx_win_layout_v1");
+winLayout('.page[data-page="minecraft"] .wins', "pt_mc_win_layout_v1");
 document.getElementById("winReset")?.addEventListener("click", () => resetWinLayout('.page[data-page="home"] .wins'));
 </script>
 <script>

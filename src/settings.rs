@@ -17,6 +17,8 @@ pub struct Paths {
     pub graveyard: PathBuf,
     pub rbx_results: PathBuf,
     pub rbx_checked: PathBuf,
+    pub mc_results: PathBuf,
+    pub mc_checked: PathBuf,
 }
 
 impl Paths {
@@ -31,6 +33,8 @@ impl Paths {
             graveyard: dir.join("graveyard.jsonl"),
             rbx_results: dir.join("roblox_usernames.txt"),
             rbx_checked: dir.join("roblox_checked.txt"),
+            mc_results: dir.join("minecraft_usernames.txt"),
+            mc_checked: dir.join("minecraft_checked.txt"),
             dir,
         }
     }
