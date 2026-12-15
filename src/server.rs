@@ -21,6 +21,7 @@ pub struct App {
     pub store: Store,
     pub secrets: Mutex<Secrets>,
     pub scan: crate::scan::Scan,
+    pub roblox: crate::roblox::Roblox,
 }
 
 pub type Shared = Arc<App>;
@@ -106,6 +107,12 @@ fn handle(mut req: Request, app: &Shared) {
             "/api/results" => results(req, app, &query),
             "/api/graveyard" => graveyard(req, app),
             "/api/changelog" => respond(req, 200, CHANGELOG.as_bytes().to_vec(), "text/plain; charset=utf-8", &[]),
+            "/api/roblox/config" => respond_json(req, 200, &roblox_config(app)),
+            "/api/roblox/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::roblox::snapshot(app, since))
+            }
+            "/api/roblox/results" => roblox_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -194,6 +201,21 @@ fn graveyard(req: Request, app: &App) {
     respond_json(req, 200, &json!({"entries": entries}));
 }
 
+fn roblox_config(app: &App) -> Value {
+    json!({"settings": crate::roblox::settings(app), "signup_url": "https://www.roblox.com/signup"})
+}
+
+fn roblox_results(req: Request, app: &App, query: &str) {
+    let names = crate::roblox::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"roblox_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -202,7 +224,7 @@ fn count_lines(path: &std::path::Path) -> usize {
 
 fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
-        .or_else(|| crate::ntfy::handle(path, body, app)) {
+        .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

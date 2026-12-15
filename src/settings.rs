@@ -15,6 +15,8 @@ pub struct Paths {
     pub checked: PathBuf,
     pub dicts: PathBuf,
     pub graveyard: PathBuf,
+    pub rbx_results: PathBuf,
+    pub rbx_checked: PathBuf,
 }
 
 impl Paths {
@@ -27,6 +29,8 @@ impl Paths {
             checked: dir.join("dsv_checked.txt"),
             dicts: dir.join("dictionaries"),
             graveyard: dir.join("graveyard.jsonl"),
+            rbx_results: dir.join("roblox_usernames.txt"),
+            rbx_checked: dir.join("roblox_checked.txt"),
             dir,
         }
     }

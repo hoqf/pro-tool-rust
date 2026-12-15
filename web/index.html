@@ -208,7 +208,6 @@ html.loading .win .log, html.loading .win .list, html.loading .page[data-page="r
 .lang small{color:var(--muted);font-size:11.5px}
 .msg{font-size:13px;margin-top:10px} .msg.ok{color:var(--ok)} .msg.err{color:var(--err)} .msg.info{color:var(--cyan)} .msg.muted{color:var(--muted)}
 input[type=range]{width:100%;accent-color:var(--blue)}
-.hue{height:10px;border-radius:999px;background:linear-gradient(90deg,hsl(0 100% 60%),hsl(60 100% 55%),hsl(120 90% 50%),hsl(180 90% 50%),hsl(240 100% 65%),hsl(300 100% 60%),hsl(360 100% 60%));margin-bottom:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--glass);border:1px solid var(--border);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);
   padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px)}
@@ -326,10 +325,6 @@ footer{position:relative;z-index:1;margin-top:72px;background:rgba(7,8,12,.86);b
 /* mouse parallax (--px/--py are set on :root every frame). Nearer things move more:
    hero words 26px > stat cards 10px > logo 12px... > panels/windows 6px > solar system > stars */
 :root{--px:0;--py:0;--gs:1}
-.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.swatches button{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.12);padding:0;transition:transform .15s}
-.swatches button:hover{transform:scale(1.12)}
-.swatches button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
 .val{color:var(--cyan);font-weight:700}
 [data-page="personal"] .field>span{display:flex;justify-content:space-between}
 .hero .word{translate:calc(var(--px) * 26px) calc(var(--py) * 14px)}
@@ -540,6 +535,7 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 .palette li.sel{background:#1c1c1c!important}
 .test-badge{color:#cfcfcf;border-color:#444;background:#141414;font-family:var(--display)}
 /* ---------- top bar: one Menu button opens #mainMenu instead of an always-visible nav list ---- */
+body.app-roblox #testBadge,body.app-roblox #status,body.app-roblox #runBtn,body.app-roblox #miniBar{display:none!important}
 #menuToggle{width:36px;height:36px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
   display:grid;place-items:center;padding:0;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
 #menuToggle:hover{background:#161616;border-color:#3a3a3a}
@@ -1010,14 +1006,6 @@ footer{background:rgba(5,5,5,.6)}
         <input id="hookNameIn" maxlength="80" autocomplete="off" style="width:100%">
         <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="hookNameSave">Save</button></div>
       </dialog>
-
-      <dialog class="modal glass" id="claimDlg"><div class="modal-h"><h2>Claim <span id="claimName"></span></h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <p class="note" style="margin:4px 0 10px">Renames the account currently in use to this name. Discord requires your
-          account password to confirm a username change - it's sent straight to Discord's own API, never saved.</p>
-        <label class="field"><span>Account password</span><input type="password" id="claimPw" autocomplete="off"></label>
-        <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="claimGo">Claim it</button></div>
-        <div class="msg" id="claimMsg"></div>
-      </dialog>
     </section>
 
     <!-- RESULTS -->
@@ -1054,38 +1042,115 @@ footer{background:rgba(5,5,5,.6)}
       </div>
     </section>
 
-    <!-- GRAVEYARD -->
-    <section class="page" data-page="graveyard">
-      <h1>Graveyard</h1><p class="sub">Names that were available, then got taken again before you claimed them. Only shows up when "Skip names already checked" is off, since a skipped name is never re-checked.</p>
+    <!-- ROBLOX -->
+    <section class="page" data-page="roblox">
+      <h1>Roblox</h1><p class="sub">Finds available Roblox usernames. No account needed - this uses Roblox's own public sign-up check.</p>
+
+      <div class="stats">
+        <div class="stat glass"><b id="rbxChecked">0</b><span>Checked</span></div>
+        <div class="stat glass ok"><b id="rbxAvail">0</b><span>Available</span></div>
+        <div class="stat glass tk"><b id="rbxTaken">0</b><span>Taken</span></div>
+        <div class="stat glass err"><b id="rbxErr">0</b><span>Errors</span></div>
+      </div>
+
+      <div class="panel glass">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="btns"><button class="btn primary" id="rbxStart">Start</button><button class="btn" id="rbxStop" disabled>Stop</button></div>
+          <span class="note" id="rbxStatus" style="margin:0">Idle.</span>
+        </div>
+      </div>
+
+      <div class="wins">
+        <div class="win glass" data-w="rbxok">
+          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="rbxCntOk">0</span>
+            <div class="btns"><button class="btn sm" id="rbxCopy">Copy all</button><button class="btn sm" id="rbxExport">Export .txt</button><button class="btn sm" id="rbxClearFound">Clear</button></div></div>
+          <div class="list" id="rbxFound"></div>
+        </div>
+        <div class="win glass" data-w="rbxtaken">
+          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="rbxCntTaken">0</span>
+            <div class="btns"><button class="btn sm" data-clear="rtaken">Clear</button></div></div>
+          <div class="log" id="rbxTakenLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROBLOX SEARCH -->
+    <section class="page" data-page="rsearch">
+      <h1>Search</h1><p class="sub">What to look for. Changes save automatically.</p>
+      <div class="panel glass">
+        <h2>Length &amp; characters</h2>
+        <div class="row">
+          <label class="field"><span>Length from</span><input type="number" min="3" max="20" id="rbxMin"></label>
+          <label class="field"><span>to</span><input type="number" min="3" max="20" id="rbxMax"></label>
+          <div class="field"><span>Order</span>
+            <div class="chips" id="rbxMode"><button data-v="random" class="on">Random</button><button data-v="shortest">Shortest first</button></div></div>
+        </div>
+        <div class="tog-grid" style="margin-top:12px">
+          <label class="tog"><input type="checkbox" id="rbxLetters"> Letters a-z</label>
+          <label class="tog"><input type="checkbox" id="rbxDigits"> Digits 0-9</label>
+          <label class="tog"><input type="checkbox" id="rbxUnderscore"> Underscore _</label>
+        </div>
+      </div>
+      <div class="panel glass">
+        <h2>Speed &amp; stopping</h2>
+        <div class="row">
+          <label class="field"><span>Delay from (ms)</span><input type="number" step="1" min="0" id="rbxDmin"></label>
+          <label class="field"><span>to (ms)</span><input type="number" step="1" min="0" id="rbxDmax"></label>
+          <label class="field"><span>Stop after (0 = never)</span><input type="number" min="0" id="rbxStopAfter"></label>
+        </div>
+        <div class="row" style="margin-top:12px;align-items:flex-end">
+          <label class="field" style="flex:1 1 90px"><span>Min rating</span><input type="number" min="0" max="10" id="rbxMinRating"></label>
+          <label class="field" style="flex:1 1 90px"><span>Max rating</span><input type="number" min="0" max="10" id="rbxMaxRating"></label>
+          <label class="tog" style="flex:1 1 150px;padding-bottom:8px"><input type="checkbox" id="rbxSkipKnown"> Skip names already checked</label>
+        </div>
+        <p class="note">No minimum delay is enforced - set 0 for both to go as fast as possible. It still backs off if Roblox itself answers "too many requests".</p>
+      </div>
+    </section>
+
+    <!-- ROBLOX RESULTS -->
+    <section class="page" data-page="rresults">
+      <h1>Results</h1><p class="sub">Every available Roblox name ever found.</p>
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span id="graveCount" class="note" style="margin:0"></span>
-          <button class="btn sm" id="graveRefresh">Refresh</button>
+          <div class="row" style="align-items:center;gap:10px;flex:1 1 auto">
+            <input type="text" id="rbxResFilter" placeholder="Filter…" style="max-width:200px">
+            <label class="res-sort"><span>Sort</span>
+              <select id="rbxResSort" aria-label="Sort results">
+                <option value="new">Newest first</option><option value="old">Oldest first</option>
+                <option value="best">Best rated</option><option value="worst">Lowest rated</option>
+                <option value="az">A to Z</option><option value="za">Z to A</option>
+                <option value="short">Shortest first</option><option value="long">Longest first</option>
+              </select></label>
+          </div>
+          <div class="btns">
+            <span id="rbxResCount" class="note" style="margin:0 6px 0 0;align-self:center"></span>
+            <button class="btn sm" id="rbxResCopy" title="Copies the names shown, in this order">Copy all</button>
+            <button class="btn sm" id="rbxResExportCsv">Export CSV</button>
+            <button class="btn sm" id="rbxResExportJson">Export JSON</button>
+            <a class="btn sm" href="/api/roblox/results?download=1">Download .txt</a>
+          </div>
         </div>
-        <div class="list" id="graveyard" style="height:520px"></div>
+        <div class="list" id="rbxResults" style="height:520px"></div>
       </div>
     </section>
 
-    <!-- STATS -->
-    <section class="page" data-page="stats">
-      <h1>Stats</h1><p class="sub">How this session (and all of history) is going.</p>
-      <div class="stats">
-        <div class="stat glass ok"><b id="statHistAvail">0</b><span>Available, ever</span></div>
-        <div class="stat glass"><b id="statHistChecked">0</b><span>Checked, ever</span></div>
-        <div class="stat glass tk"><b id="statSessTaken">0</b><span>Taken this session</span></div>
-        <div class="stat glass err"><b id="statSessErr">0</b><span>Errors this session</span></div>
-      </div>
-      <div class="panel glass">
-        <h2>This session</h2>
-        <canvas id="statsChart" class="speed" style="height:140px"></canvas>
+    <!-- ROBLOX ACTIVITY -->
+    <section class="page" data-page="ractivity">
+      <h1>Activity</h1><p class="sub">Everything the Roblox checker is doing, as it happens.</p>
+      <div class="win glass page-win" data-w="rbxsys">
+        <div class="win-h"><i></i><h2>Activity</h2><span class="cnt" id="rbxCntSys">0</span>
+          <div class="btns"><button class="btn sm" data-clear="rsys">Clear</button></div></div>
+        <div class="log" id="rbxSysLog"></div>
       </div>
     </section>
 
-    <!-- CHANGELOG -->
-    <section class="page" data-page="changelog">
-      <h1>Changelog</h1><p class="sub">What's changed, release by release.</p>
-      <div class="panel glass">
-        <pre id="changelogBody" style="white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;margin:0;max-height:70vh;overflow:auto"></pre>
+    <!-- ROBLOX ERRORS -->
+    <section class="page" data-page="rerrors">
+      <h1>Errors</h1><p class="sub">Names that couldn't be checked. Retry them from here once a scan has finished.</p>
+      <div class="win glass page-win" data-w="rbxerr">
+        <div class="win-h"><i></i><h2>Errors</h2><span class="cnt" id="rbxCntErr">0</span>
+          <div class="btns"><button class="btn sm" id="rbxRetryBtn" hidden>Retry</button><button class="btn sm" data-clear="rerr">Clear</button></div></div>
+        <div class="log" id="rbxErrLog"></div>
       </div>
     </section>
 
@@ -1093,13 +1158,6 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="personal">
       <h1>Personalization</h1><p class="sub">Make it yours. Changes apply instantly and are saved.</p>
       <div class="grid">
-        <div class="panel glass" id="pColour">
-          <h2>Accent colour</h2>
-          <div class="swatches" id="swatches"></div>
-          <div class="hue"></div>
-          <input type="range" min="0" max="359" step="1" id="uHue" aria-label="Accent hue">
-          <div class="row" style="margin-top:14px;align-items:center"><button class="btn primary sm" tabindex="-1">Preview</button><span class="note" style="margin:0">Buttons, glow, logo and stars follow this colour.</span></div>
-        </div>
         <div class="panel glass">
           <h2>Test mode</h2>
           <label class="tog"><input type="checkbox" data-k="test_mode"> Generate usernames without a token</label>
@@ -1130,17 +1188,46 @@ footer{background:rgba(5,5,5,.6)}
       <div class="row" style="justify-content:flex-end;align-items:center" hidden>
         <button class="btn sm" id="uReset">Reset to defaults</button>
       </div>
+
+      <div class="grid" style="margin-top:16px">
+        <div class="panel glass">
+          <h2>Graveyard</h2>
+          <p class="note" style="margin-top:0">Names that were available, then got taken again before you grabbed them. Only shows up when "Skip names already checked" is off, since a skipped name is never re-checked.</p>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span id="graveCount" class="note" style="margin:0"></span>
+            <button class="btn sm" id="graveRefresh">Refresh</button>
+          </div>
+          <div class="list" id="graveyard" style="height:280px"></div>
+        </div>
+        <div class="panel glass">
+          <h2>Stats</h2>
+          <p class="note" style="margin-top:0">How this session (and all of history) is going.</p>
+          <div class="stats">
+            <div class="stat glass ok"><b id="statHistAvail">0</b><span>Available, ever</span></div>
+            <div class="stat glass"><b id="statHistChecked">0</b><span>Checked, ever</span></div>
+            <div class="stat glass tk"><b id="statSessTaken">0</b><span>Taken this session</span></div>
+            <div class="stat glass err"><b id="statSessErr">0</b><span>Errors this session</span></div>
+          </div>
+          <canvas id="statsChart" class="speed" style="height:120px;margin-top:10px"></canvas>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="panel glass">
+          <h2>Changelog</h2>
+          <p class="note" style="margin-top:0">What's changed, release by release.</p>
+          <pre id="changelogBody" style="white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;margin:0;max-height:50vh;overflow:auto"></pre>
+        </div>
+      </div>
     </section>
 
   </main>
 
 </div>
 <dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
-  <div class="modal-h"><h2 id="mainMenuTitle">More apps</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
+  <div class="modal-h"><h2 id="mainMenuTitle">Switch app</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
   <div class="apps-grid">
-    <button class="apps-tile" id="appGrave" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M4 21h16M9 21v-6M15 21v-6"/></svg><span>Graveyard</span></button>
-    <button class="apps-tile" id="appStats" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Stats</span></button>
-    <button class="apps-tile" id="appChangelog" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2z"/></svg><span>Changelog</span></button>
+    <button class="apps-tile" data-app="discord" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Discord</span></button>
+    <button class="apps-tile" data-app="roblox" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="10" height="10" rx="1.5" transform="rotate(-15 9.5 9.5)"/></svg><span>Roblox</span></button>
   </div>
 </dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
@@ -1161,16 +1248,31 @@ footer{background:rgba(5,5,5,.6)}
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const TABS = [["home","Scan"],["search","Search"],["account","Accounts"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"]];
-const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour)
-  home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+// ---- apps: the waffle button switches which app's icon bar and pages are active
+const APPS = {
+  discord: { home: "home", tabs: [["home","Scan"],["search","Search"],["account","Accounts"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"]] },
+  roblox:  { home: "roblox", tabs: [["roblox","Scan"],["rsearch","Search"],["webhook","Webhook"],["rresults","Results"],["ractivity","Activity"],["rerrors","Errors"]] },
+};
+const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour) - shared by both apps' matching tabs
+  home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', roblox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   account: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
   webhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
-  results: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
-  activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
+  results: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>', rresults: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ractivity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', rerrors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
 };
+let currentApp = "discord";
+try { currentApp = localStorage.getItem("pt_app") || "discord"; } catch(e) {}
+if (!APPS[currentApp]) currentApp = "discord";
+function switchApp(app){
+  if (!APPS[app]) return;
+  currentApp = app;
+  try { localStorage.setItem("pt_app", app); } catch(e) {}
+  document.body.classList.toggle("app-roblox", app === "roblox");
+  buildNav();
+  navigating = true; show(APPS[app].home); navigating = false;
+}
 let CFG = null, S = {}, seq = 0, logLines = [], running = false;
 let FAVS = new Set();                 // starred names (lower-case), pinned at the top of Results
 let winFilter = "";                   // Scan-page search box text
@@ -1253,7 +1355,10 @@ function setMsg(el, text, kind){ el.textContent = text||""; el.className = "msg 
 // ---------- navigation
 function buildNav(){
   const nav = $("#nav");
-  nav.innerHTML = TABS.map(t => `<button data-tab="${t[0]}" aria-label="${t[1]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg><span class="tip">${t[1]}</span>${t[0] === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>' : t[0] === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : ""}<i class="dia"></i></button>`).join("");
+  const badge = k => k === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>'
+    : k === "rerrors" ? '<span class="nav-badge" id="navRbxErrCnt" hidden></span>'
+    : k === "account" ? '<span class="nav-badge warn" id="navTokCnt" title="Tokens not working" hidden></span>' : "";
+  nav.innerHTML = APPS[currentApp].tabs.map(t => `<button data-tab="${t[0]}" aria-label="${t[1]}"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[t[0]]}</svg><span class="tip">${t[1]}</span>${badge(t[0])}<i class="dia"></i></button>`).join("");
   nav.onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
 }
 // Scan / Results / Activity / Errors: the list windows take exactly the space left, so the page doesn't scroll
@@ -1277,7 +1382,15 @@ addEventListener("resize", fitLists);
 let navigating = false;   // true while show() is reacting to Back/Forward, so it doesn't push a new entry
 function show(tab){
   document.querySelectorAll(".cat-modal[open]").forEach(d => d.close());
-  if (!$(`.page[data-page="${tab}"]`)) tab = "home";
+  // which app's bar this tab belongs to - prefer staying in the current app for a tab (like Webhook) shared by both
+  const owner = APPS[currentApp].tabs.some(t => t[0] === tab) ? currentApp : Object.keys(APPS).find(a => APPS[a].tabs.some(t => t[0] === tab));
+  if (owner && owner !== currentApp) {
+    currentApp = owner;
+    try { localStorage.setItem("pt_app", owner); } catch(e) {}
+    document.body.classList.toggle("app-roblox", owner === "roblox");
+    buildNav();
+  }
+  if (!$(`.page[data-page="${tab}"]`)) tab = APPS[currentApp].home;
   $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === tab));
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   try { localStorage.setItem("dsv_tab", tab); } catch(e) {}
@@ -1288,13 +1401,15 @@ function show(tab){
   }
   if (tab === "results") loadResults();
   if (tab === "search") estimate();
-  if (tab === "graveyard") loadGraveyard();
-  if (tab === "stats") loadStats();
-  if (tab === "changelog") loadChangelog();
+  if (tab === "personal") { loadGraveyard(); loadStats(); loadChangelog(); }
+  if (tab === "roblox") loadRoblox();
+  if (tab === "rsearch") loadRoblox();
+  if (tab === "rresults") rbxLoadResults();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
+  if (tab === "ractivity" || tab === "rerrors") { const l = $(tab === "rerrors" ? "#rbxErrLog" : "#rbxSysLog"); l.scrollTop = l.scrollHeight; }
   stagger(tab);                                                   // v2: cards rise in one after another
 }
-addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || "home"); navigating = false; });
+addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || APPS[currentApp].home); navigating = false; });
 
 // ---------- settings binding
 function fillSettings(){
@@ -1371,31 +1486,25 @@ function bindSettings(){
     setSetting(c.dataset.chips, b.dataset.v, true); fillSettings();
   }));
 }
-function applyTheme(){                 // one look now: black space, accent hue from the saved theme
-  const t = S.theme || {}; const root = document.documentElement;
-  root.dataset.mode = "black";
-  root.style.setProperty("--hue", BLUE_HUE);   // fixed black + dark blue scheme
-  if ($("#uHue")) applyUI();
+function applyTheme(){                 // one look now: black space, fixed accent hue
+  document.documentElement.dataset.mode = "black";
+  document.documentElement.style.setProperty("--hue", BLUE_HUE);   // fixed black + dark blue scheme
 }
 
 // ---------- personalization (look & motion)
 const BLUE_HUE = 218;
-const SWATCH_HUES = [175, 265, 210, 320, 0, 30, 140, 50];
 function loadUI(){ UI = {...UI_DEFAULTS, ...(CFG && CFG.settings.ui || {})};
   try { localStorage.setItem("dsv_intro", UI.intro ? "1" : "0"); localStorage.setItem("dsv_spin", UI.spin); } catch(e) {}
   applyUI(); }
 function applyUI(){
   document.documentElement.style.setProperty("--gs", UI.glass);
   document.documentElement.classList.toggle("no-glass", +UI.glass === 0);   // perf: no blur to compute
-  const hue = Math.round((S.theme || {}).hue ?? 175);
   $$('[data-ui]').forEach(el => {
     const k = el.dataset.ui;
     if (el.type === "checkbox") el.checked = !!UI[k];
     else if (document.activeElement !== el) el.value = UI[k];
   });
   $$(".val").forEach(el => { const k = el.dataset.for; el.textContent = typeof UI[k] === "number" ? (k === "bg" ? Math.round(UI[k]*100)+"%" : UI[k].toFixed(2)) : ""; });
-  if ($("#uHue") && document.activeElement !== $("#uHue")) $("#uHue").value = hue;
-  $$("#swatches button").forEach(b => b.classList.toggle("on", +b.dataset.hue === hue));
 }
 function setUI(k, v){ UI[k] = v; applyUI(); saveUI(); }
 let uiT = null;
@@ -1633,7 +1742,7 @@ function foundRow(n){
   const r = rate(n), fav = FAVS.has(n.toLowerCase());
   return `<div data-name="${esc(n)}"><button class="star ${fav?'on':''}" data-fav="${esc(n)}" title="Favourite">${fav?'★':'☆'}</button>`
     + `<span>${esc(n)}</span><span class="rate" title="${esc(r.why.join(', '))}">${stars(r.score)}</span>`
-    + `<button data-copy="${esc(n)}">copy</button><button data-claim="${esc(n)}" title="Rename your Discord account to this name">claim</button></div>`;
+    + `<button data-copy="${esc(n)}">copy</button></div>`;
 }
 function renderFound(found){
   const rows = winFilter ? found.filter(n => n.toLowerCase().includes(winFilter)) : found;
@@ -1853,6 +1962,118 @@ async function loadChangelog(){
   try { $("#changelogBody").textContent = await fetch("/api/changelog").then(r => r.text()); changelogLoaded = true; }
   catch (e) { $("#changelogBody").textContent = "Couldn't load the changelog."; }
 }
+// ---------- Roblox checker (independent of the Discord scanner - no account/token involved)
+let rbxSeq = 0, RBX_LOG = [], rbxLastFound = "", rbxFoundList = [];
+async function loadRoblox(){
+  const c = await api("/api/roblox/config");
+  const s = c.settings;
+  $("#rbxMin").value = s.min; $("#rbxMax").value = s.max;
+  $("#rbxDmin").value = Math.round(parseFloat(s.dmin) * 1000);
+  $("#rbxDmax").value = Math.round(parseFloat(s.dmax) * 1000);
+  $("#rbxStopAfter").value = s.stop_after;
+  $("#rbxMinRating").value = s.min_rating; $("#rbxMaxRating").value = s.max_rating;
+  $("#rbxLetters").checked = s.letters; $("#rbxDigits").checked = s.digits; $("#rbxUnderscore").checked = s.underscore;
+  $("#rbxSkipKnown").checked = s.skip_known;
+  $$("#rbxMode button").forEach(b => b.classList.toggle("on", b.dataset.v === s.mode));
+}
+function rbxSettings(){
+  return {
+    min: $("#rbxMin").value, max: $("#rbxMax").value,
+    dmin: (parseFloat($("#rbxDmin").value) || 0) / 1000, dmax: (parseFloat($("#rbxDmax").value) || 0) / 1000,
+    stop_after: $("#rbxStopAfter").value, min_rating: $("#rbxMinRating").value, max_rating: $("#rbxMaxRating").value,
+    letters: $("#rbxLetters").checked, digits: $("#rbxDigits").checked, underscore: $("#rbxUnderscore").checked,
+    skip_known: $("#rbxSkipKnown").checked, mode: $("#rbxMode .on")?.dataset.v || "random",
+  };
+}
+function rbxSave(){ api("/api/roblox/settings", rbxSettings()).catch(() => {}); }
+
+// one log stream, three windows filtered by kind - same pattern as the Discord scanner's WINS/renderLog
+const RBX_WINS = {
+  err:   {el: "#rbxErrLog",   cnt: "#rbxCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
+  taken: {el: "#rbxTakenLog", cnt: "#rbxCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
+          text: e => e.text.replace(/ +taken$/, "")},
+  sys:   {el: "#rbxSysLog",   cnt: "#rbxCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
+          text: e => e.text},
+};
+const rbxClearedAt = {err: 0, taken: 0, sys: 0};
+function rbxRenderLog(){
+  for (const [k, w] of Object.entries(RBX_WINS)) {
+    const el = $(w.el); if (!el) continue;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    const rows = RBX_LOG.filter(e => e.id > rbxClearedAt[k] && w.match(e));
+    const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
+    $(w.cnt).textContent = fmtN(rows.length);
+    if (k === "err") { const nb = $("#navRbxErrCnt"); if (nb) { nb.textContent = fmtN(rows.length); nb.hidden = !rows.length; } }
+    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  }
+}
+let RBX_RES = [], rbxResShown = [];
+async function rbxLoadResults(){
+  const r = await api("/api/roblox/results"); RBX_RES = r.names; rbxRenderResults();
+}
+let rbxResSort = "new";
+try { rbxResSort = localStorage.getItem("pt_rbx_res_sort") || "new"; } catch(e) {}
+function rbxRenderResults(){
+  const q = $("#rbxResFilter").value.trim().toLowerCase();
+  let rows = RBX_RES.filter(n => !q || n.includes(q));
+  if (rbxResSort !== "old") rows.reverse();
+  if (RES_SORTS[rbxResSort]) rows.sort(RES_SORTS[rbxResSort]);
+  rbxResShown = rows;
+  $("#rbxResCount").textContent = `${fmtN(rows.length)} name(s)`;
+  $("#rbxResults").innerHTML = rows.length ? rows.slice(0, 3000).map(foundRow).join("") : '<div class="empty">No results yet.</div>';
+}
+async function rbxPoll(){
+  let st;
+  try { st = await api("/api/roblox/state?since=" + rbxSeq); } catch(e) { return setTimeout(rbxPoll, 2500); }
+  if (st.seq < rbxSeq) { RBX_LOG = []; rbxSeq = 0; return rbxPoll(); }
+  if (st.log.length) { RBX_LOG.push(...st.log); RBX_LOG = RBX_LOG.slice(-1500); rbxSeq = st.seq; rbxRenderLog(); }
+  $("#rbxChecked").textContent = fmtN(st.stats.checked);
+  $("#rbxAvail").textContent = fmtN(st.stats.available);
+  $("#rbxTaken").textContent = fmtN(st.stats.taken);
+  $("#rbxErr").textContent = fmtN(st.stats.errors);
+  $("#rbxStatus").textContent = st.status + (st.elapsed ? " · " + fmtDur(st.elapsed) : "");
+  $("#rbxStart").disabled = st.running;
+  $("#rbxStop").disabled = !st.running;
+  $("#rbxRetryBtn").hidden = st.running || !st.errors_pending;
+  const fk = st.found.join("\n");
+  if (fk !== rbxLastFound) {
+    rbxLastFound = fk; rbxFoundList = st.found;
+    $("#rbxCntOk").textContent = fmtN(st.found.length);
+    $("#rbxFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
+      : `<div class="empty">Available names show up here.</div>`;
+  }
+  setTimeout(rbxPoll, st.running ? 500 : 2000);
+}
+function wireRoblox(){
+  $("#rbxMode").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $$("#rbxMode button").forEach(x => x.classList.toggle("on", x === b)); rbxSave(); };
+  ["rbxMin","rbxMax","rbxDmin","rbxDmax","rbxStopAfter","rbxMinRating","rbxMaxRating"].forEach(id => $("#"+id).onchange = rbxSave);
+  ["rbxLetters","rbxDigits","rbxUnderscore","rbxSkipKnown"].forEach(id => $("#"+id).onchange = rbxSave);
+  $("#rbxStart").onclick = () => act("/api/roblox/start", {settings: rbxSettings()});
+  $("#rbxStop").onclick = () => act("/api/roblox/stop", {});
+  $("#rbxClearFound").onclick = () => act("/api/roblox/clear_found", {}).then(() => { rbxLastFound = "\u0000"; });
+  $("#rbxCopy").onclick = () => copy(rbxFoundList.join("\n"), $("#rbxCopy"));
+  $("#rbxExport").onclick = () => rbxFoundList.length ? downloadBlob(rbxFoundList.join("\n") + "\n", "roblox_usernames.txt", "text/plain") : toast("No names yet");
+  $("#rbxRetryBtn").onclick = async () => { const r = await act("/api/roblox/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
+  $("#rbxResFilter").oninput = rbxRenderResults;
+  $("#rbxResSort").value = rbxResSort;
+  $("#rbxResSort").onchange = e => { rbxResSort = e.target.value; try { localStorage.setItem("pt_rbx_res_sort", rbxResSort); } catch(x) {} rbxRenderResults(); };
+  $("#rbxResCopy").onclick = () => rbxResShown.length ? copy(rbxResShown.join("\n"), $("#rbxResCopy")) : toast("No results yet");
+  $("#rbxResExportCsv").onclick = () => {
+    if (!rbxResShown.length) return toast("No results yet");
+    const rows = [["name", "rating"], ...rbxResShown.map(n => [n, rate(n).score])];
+    downloadBlob(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "roblox_results.csv", "text/csv");
+  };
+  $("#rbxResExportJson").onclick = () => {
+    if (!rbxResShown.length) return toast("No results yet");
+    downloadBlob(JSON.stringify(rbxResShown.map(n => ({name: n, rating: rate(n).score})), null, 2), "roblox_results.json", "application/json");
+  };
+  $$("[data-clear]").forEach(b => {
+    const k = b.dataset.clear;
+    if (k === "rtaken" || k === "rsys" || k === "rerr") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
+  });
+}
 async function copy(text, btn){
   try { await navigator.clipboard.writeText(text); toast("Copied"); }
   catch(e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); toast("Copied"); }
@@ -1863,11 +2084,6 @@ async function copy(text, btn){
 function wire(){
   document.addEventListener("click", async e => {
     const c = e.target.closest("[data-copy]"); if (c) return copy(c.dataset.copy);
-    const cl = e.target.closest("[data-claim]"); if (cl) {
-      $("#claimName").textContent = cl.dataset.claim; $("#claimDlg").dataset.name = cl.dataset.claim;
-      $("#claimPw").value = ""; setMsg($("#claimMsg"), "", ""); $("#claimDlg").showModal();
-      return;
-    }
     const a = e.target.closest("[data-act]"); if (!a) return;
     await flush();
     if (a.dataset.act === "start") {
@@ -2055,19 +2271,7 @@ function wire(){
   $("#resStarredOnly").classList.toggle("on", resStarredOnly);
   $("#resGraveLink").onclick = () => show("graveyard");
   $("#graveRefresh").onclick = loadGraveyard;
-  $("#appGrave").onclick = () => { $("#mainMenu").close(); show("graveyard"); };
-  $("#appStats").onclick = () => { $("#mainMenu").close(); show("stats"); };
-  $("#appChangelog").onclick = () => { $("#mainMenu").close(); show("changelog"); };
-  const claimDlg = $("#claimDlg");
-  claimDlg.querySelector("[data-close]").onclick = () => claimDlg.close();
-  $("#claimGo").onclick = async () => {
-    const name = claimDlg.dataset.name, password = $("#claimPw").value;
-    if (!password) return setMsg($("#claimMsg"), "Type your password first.", "err");
-    setMsg($("#claimMsg"), "Claiming…", "info");
-    const r = await api("/api/accounts/claim", {name, password});
-    setMsg($("#claimMsg"), r.msg || r.error, r.ok ? "ok" : "err");
-    if (r.ok) { $("#claimPw").value = ""; setTimeout(() => claimDlg.close(), 1200); }
-  };
+  $$("#mainMenu .apps-tile[data-app]").forEach(b => b.onclick = () => { $("#mainMenu").close(); switchApp(b.dataset.app); });
   $("#resSort").value = resSort;
   $("#resSort").onchange = e => { resSort = e.target.value; try { localStorage.setItem("pt_res_sort", resSort); } catch (x) {} renderResults(); };
   // scan-page filter + favourites
@@ -2085,15 +2289,11 @@ function wire(){
       Notification.requestPermission().then(p => { if (p !== "granted") toast("Notifications are blocked in the browser", true); });
   }));
   // personalization
-  $("#swatches").innerHTML = SWATCH_HUES.map(h => `<button data-hue="${h}" title="Hue ${h}" style="background:linear-gradient(135deg,hsl(${h+85} 85% 66%),hsl(${h} 85% 58%))"></button>`).join("");
-  const setHue = h => { S.theme = {...S.theme, hue: h}; applyTheme(); api("/api/settings", {theme: S.theme}); };
-  $("#swatches").onclick = e => { const b = e.target.closest("button[data-hue]"); if (b) setHue(+b.dataset.hue); };
-  $("#uHue").oninput = e => setHue(+e.target.value);
   $$('[data-ui]').forEach(el => {
     const ev = el.type === "checkbox" ? "change" : "input";
     el.addEventListener(ev, () => setUI(el.dataset.ui, el.type === "checkbox" ? el.checked : +el.value));
   });
-  $("#uReset").onclick = () => { UI = {...UI_DEFAULTS}; setHue(175); applyUI(); saveUI(); toast("Personalization reset"); };
+  $("#uReset").onclick = () => { UI = {...UI_DEFAULTS}; applyUI(); saveUI(); toast("Personalization reset"); };
   const RW_SLIDERS = {len: "#rwLen", dig: "#rwDig", mark: "#rwMark", flow: "#rwFlow"};
   const rwRefresh = () => { foundInit && renderFound(foundList); if ($('.page[data-page="results"]').classList.contains("on")) renderResults(); };
   for (const [k, sel] of Object.entries(RW_SLIDERS)) {
@@ -2603,13 +2803,15 @@ function fx(){
 
 async function init(){   // started by the lock screen once the password is accepted
   // minimal look: no black-hole intro, no starfield / solar system background
-  buildNav(); wire(); bindSettings(); fx();
+  document.body.classList.toggle("app-roblox", currentApp === "roblox");
+  buildNav(); wire(); wireRoblox(); bindSettings(); fx();
   let tab = location.hash.slice(1); try { tab = tab || localStorage.getItem("dsv_tab"); } catch(e) {}
   await loadConfig();
-  navigating = true; show(tab || "home"); navigating = false;
+  navigating = true; show(tab || APPS[currentApp].home); navigating = false;
   renderLog();
   addEventListener("hashchange", () => show(location.hash.slice(1)));
   poll();
+  rbxPoll();
 }
 </script>
 <script>

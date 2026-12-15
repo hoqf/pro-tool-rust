@@ -261,39 +261,6 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &App) -> Result<Value,
             s.save(store);
             Ok(ok("Order saved", &s))
         }
-        "/api/accounts/claim" => {
-            let name = body.get("name").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            let password = body.get("password").and_then(Value::as_str).unwrap_or("").to_string();
-            if name.is_empty() {
-                return Err(plan_err("Claim", "No name given."));
-            }
-            if password.is_empty() {
-                return Err(plan_err("Claim", "Type your account password to confirm the rename - Discord requires it for a username change."));
-            }
-            let token = lock().token.clone();
-            if token.is_empty() {
-                return Err(plan_err("Claim", "No active token. Use the account first (Account tab)."));
-            }
-            let payload = json!({"username": name, "password": password}).to_string();
-            let r = agent().patch(ME_URL).header("Authorization", &token).content_type("application/json")
-                .config().timeout_global(Some(Duration::from_secs(15))).http_status_as_error(false)
-                .build().send(payload.as_str());
-            match r {
-                Ok(mut resp) => {
-                    let status = resp.status().as_u16();
-                    let text = resp.body_mut().with_config().limit(1 << 20).read_to_string().unwrap_or_default();
-                    if status == 200 {
-                        Ok(json!({"ok": true, "msg": format!("Claimed - your username is now {name}.")}))
-                    } else {
-                        let msg = serde_json::from_str::<Value>(&text).ok()
-                            .and_then(|v| v.get("message").and_then(Value::as_str).map(String::from))
-                            .unwrap_or_else(|| format!("HTTP {status}"));
-                        Ok(json!({"ok": false, "msg": format!("Couldn't claim it: {msg}")}))
-                    }
-                }
-                Err(e) => Ok(json!({"ok": false, "msg": format!("Connection error: {e}")})),
-            }
-        }
         "/api/accounts/test_all" => {
             let tokens: Vec<(String, String)> = lock().accounts.iter().map(|a| (a.label.clone(), a.token.clone())).collect();
             let results: Vec<Value> = tokens.iter().map(|(label, tok)| {
