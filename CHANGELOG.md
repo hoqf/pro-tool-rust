@@ -1,5 +1,8 @@
 # Changelog
 
+## build 18 - 2026-12-15
+- Fixed a bug where the Roblox checker reported taken usernames as available
+
 ## build 17 - 2026-12-15
 - Added Roblox username checker as its own app (waffle icon app switcher), moved Graveyard/Stats into Personalization, removed the Claim feature
 
