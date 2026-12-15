@@ -1,5 +1,8 @@
 # Changelog
 
+## build 19 - 2026-12-15
+- Roblox: Scan/Search parity with Discord, and its own separate webhook settings
+
 ## build 18 - 2026-12-15
 - Fixed a bug where the Roblox checker reported taken usernames as available
 
