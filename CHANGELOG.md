@@ -1,5 +1,8 @@
 # Changelog
 
+## build 17 - 2026-12-15
+- Added Roblox username checker as its own app (waffle icon app switcher), moved Graveyard/Stats into Personalization, removed the Claim feature
+
 ## build 16 - 2026-12-14
 - Added a batch of UX polish and features: Results search/export/Graveyard, a one-click Claim button, Stats and Changelog pages, drag-reorder accounts, confirm+undo on clearing finds, per-event sounds, tunable rating weights, and the re-enabled accent picker.
 
