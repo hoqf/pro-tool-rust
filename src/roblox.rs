@@ -296,26 +296,41 @@ enum Outcome {
     Error(String),
 }
 
-fn check(agent: &ureq::Agent, name: &str) -> Outcome {
+// Roblox guards this endpoint with its usual CSRF dance: a request with no (or a stale) token
+// comes back 403 with a fresh one in the `x-csrf-token` response header, and only a retry that
+// sends that header back gets the real answer - a 403 with no token still reports `"code":0` in
+// the body, which must NOT be read as "available", or every name looks free once the token goes stale.
+fn check(agent: &ureq::Agent, name: &str, csrf: &mut String) -> Outcome {
     let body = json!({"username": name, "birthday": "2000-01-01T00:00:00.000Z", "context": "Signup"}).to_string();
-    match agent.post(VALIDATE_URL).content_type("application/json").send(body.as_str()) {
-        Ok(mut r) => {
-            let status = r.status().as_u16();
-            if status == 429 {
-                return Outcome::Error("rate limited".into());
-            }
-            let text = r.body_mut().with_config().limit(1 << 20).read_to_string().unwrap_or_default();
-            match serde_json::from_str::<Value>(&text) {
-                Ok(data) => match data.get("code").and_then(Value::as_i64) {
-                    Some(0) => Outcome::Available,
-                    Some(_) => Outcome::Taken,   // taken, or blocked by Roblox's own naming rules/filter
-                    None => Outcome::Error(data.get("message").map(as_text).unwrap_or_else(|| format!("bad response (HTTP {status})"))),
-                },
-                Err(_) => Outcome::Error(format!("bad response (HTTP {status})")),
+    for attempt in 0..2 {
+        let mut req = agent.post(VALIDATE_URL).content_type("application/json");
+        if !csrf.is_empty() { req = req.header("x-csrf-token", csrf.as_str()); }
+        let mut r = match req.send(body.as_str()) {
+            Ok(r) => r,
+            Err(e) => return Outcome::Error(format!("network error: {e}")),
+        };
+        let status = r.status().as_u16();
+        if status == 429 {
+            return Outcome::Error("rate limited".into());
+        }
+        if status == 403 {
+            if let Some(t) = r.headers().get("x-csrf-token").and_then(|v| v.to_str().ok()) {
+                *csrf = t.to_string();
+                if attempt == 0 { continue; }   // retry once, now with a fresh token
             }
         }
-        Err(e) => Outcome::Error(format!("network error: {e}")),
+        let text = r.body_mut().with_config().limit(1 << 20).read_to_string().unwrap_or_default();
+        return match serde_json::from_str::<Value>(&text) {
+            Ok(data) if status == 200 => match data.get("code").and_then(Value::as_i64) {
+                Some(0) => Outcome::Available,
+                Some(_) => Outcome::Taken,   // taken, or blocked by Roblox's own naming rules/filter
+                None => Outcome::Error(data.get("message").map(as_text).unwrap_or_else(|| format!("bad response (HTTP {status})"))),
+            },
+            Ok(data) => Outcome::Error(data.get("message").map(as_text).unwrap_or_else(|| format!("bad response (HTTP {status})"))),
+            Err(_) => Outcome::Error(format!("bad response (HTTP {status})")),
+        };
     }
+    Outcome::Error("couldn't validate (blocked by Roblox)".into())
 }
 
 fn run_test(app: &App, p: &Plan) {
@@ -345,6 +360,7 @@ fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCf
     let agent: ureq::Agent = ureq::Agent::config_builder().tls_config(crate::accounts::tls()).http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(15))).build().into();
     let mut pacer = Pacer::new(p.dmin, p.dmax);
+    let mut csrf = String::new();
     let rfile = p.results_file.clone();
     let checked_path = app.store.paths.rbx_checked.clone();
     let mut done_before = HashSet::new();
@@ -365,7 +381,7 @@ fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCf
         let outcome = loop {
             rb.wait(pacer.gap());
             if rb.stop.load(SeqCst) { break None; }
-            match check(&agent, name) {
+            match check(&agent, name, &mut csrf) {
                 Outcome::Error(e) if e == "rate limited" => {
                     let wait = pacer.limited(2.0);
                     rb.add_log(&format!("Rate limited. Waiting {wait:.1}s..."), "warn");
