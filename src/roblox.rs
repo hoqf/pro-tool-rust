@@ -33,6 +33,7 @@ fn defaults() -> Map<String, Value> {
     match json!({
         "min": "4", "max": "8", "dmin": "0", "dmax": "0.05", "letters": true, "digits": false, "underscore": false,
         "mode": "random", "skip_known": true, "stop_after": "0", "min_rating": "0", "max_rating": "10",
+        "hook_on": false, "hook_done": false, "ntfy_on": false, "ntfy_topic": "",
     }) {
         Value::Object(m) => m,
         _ => unreachable!(),
@@ -123,6 +124,7 @@ struct State {
 pub struct Roblox {
     st: Mutex<State>,
     stop: AtomicBool,
+    pause: AtomicBool,
     running: AtomicBool,
     starting: Mutex<()>,
 }
@@ -133,6 +135,7 @@ impl Default for Roblox {
             st: Mutex::new(State { log: vec![], seq: 0, found: vec![], error_names: vec![], stats: Stats::default(),
                                    status: "Idle".into(), status_kind: "idle".into(), total: 0.0, start_time: 0.0 }),
             stop: AtomicBool::new(false),
+            pause: AtomicBool::new(false),
             running: AtomicBool::new(false),
             starting: Mutex::new(()),
         }
@@ -169,15 +172,23 @@ impl Roblox {
             std::thread::sleep(left.min(Duration::from_millis(100)));
         }
     }
+
+    fn wait_while_paused(&self) {
+        while self.pause.load(SeqCst) && !self.stop.load(SeqCst) {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
 }
 
 pub fn snapshot(app: &App, since: u64) -> Value {
     let rb = &app.roblox;
     let st = guard(&rb.st);
     let running = rb.running();
+    let paused = rb.pause.load(SeqCst);
     let elapsed = if st.start_time > 0.0 { crate::scan::now_secs() - st.start_time } else { 0.0 };
+    let status = if paused && running { "Paused".to_string() } else { st.status.clone() };
     let log: Vec<&Value> = st.log.iter().filter(|e| e["id"].as_u64().unwrap_or(0) > since).collect();
-    json!({"running": running, "status": st.status, "status_kind": st.status_kind, "stats": st.stats.json(),
+    json!({"running": running, "paused": paused, "status": status, "status_kind": st.status_kind, "stats": st.stats.json(),
            "total": st.total, "elapsed": elapsed, "found": &st.found[st.found.len().saturating_sub(500)..],
            "errors_pending": st.error_names.len(),
            "log": &log[log.len().saturating_sub(600)..], "seq": st.seq})
@@ -213,6 +224,10 @@ fn rating_range(cfg: &Map<String, Value>) -> Option<(u32, u32)> {
     if (lo, hi) == (0, 10) { None } else { Some((lo as u32, hi as u32)) }
 }
 
+/// Must contain / Real words / Word builder / Describe are shared with the Discord scanner - one set of
+/// "what kind of names" preferences (main store's `must`/`place`/`dict_lang`/`wmin`/`wmax`/`build_*` keys)
+/// used by both, same dialogs on both Search pages. Only the operational settings (length, charset, speed,
+/// stopping) are Roblox's own, since those limits genuinely differ between Discord and Roblox.
 fn build_plan(app: &App, cfg: &Map<String, Value>) -> Result<Plan, PlanError> {
     let bad = || plan_err("Invalid input", "Lengths and 'stop after' must be numbers.");
     let lo: i64 = s(cfg, "min").trim().parse().map_err(|_| bad())?;
@@ -233,13 +248,50 @@ fn build_plan(app: &App, cfg: &Map<String, Value>) -> Result<Plan, PlanError> {
     if chars.is_empty() {
         return Err(plan_err("No characters", "Turn on at least one character type."));
     }
-    let mut p = Plan { lo: lo as usize, hi: hi as usize, tot_lo: lo as usize, tot_hi: hi as usize, chars,
-                       place: "any".into(), sequential: s(cfg, "mode") == "shortest", skip_known: b(cfg, "skip_known"),
+    let shared = app.store.merged();            // Must contain / Real words / Word builder (shared with Discord)
+    let mut must = String::new();
+    let raw = s(&shared, "must").trim();
+    if !raw.is_empty() {
+        must = crate::names::fold_text(raw).ok_or_else(|| plan_err("Must contain", "That text can only use letters a-z (accents are removed), digits and _."))?;
+        if must.contains('.') {
+            return Err(plan_err("Must contain", "Roblox usernames can't contain a period (.)."));
+        }
+        if must.len() > hi as usize {
+            return Err(plan_err("Must contain", format!("'{must}' has {} characters, which is longer than your max length ({hi}).", must.len())));
+        }
+    }
+    let place = s(&shared, "place").to_string();
+    let (lo, hi) = (lo as usize, hi as usize);
+    let (mut wmin, mut wmax) = (1, 1);
+    let mut words = None;
+    let (dict_on, build_on) = (!s(&shared, "dict_lang").is_empty(), b(&shared, "build_on"));
+    if dict_on || build_on {
+        let e = || plan_err("Words per name", "Words per name must be whole numbers.");
+        wmin = s(&shared, "wmin").trim().parse::<usize>().map_err(|_| e())?;
+        wmax = s(&shared, "wmax").trim().parse::<usize>().map_err(|_| e())?;
+        if !(1 <= wmin && wmin <= wmax) {
+            return Err(plan_err("Words per name", "Words per name must satisfy 1 <= from <= to."));
+        }
+        if dict_on {
+            let pool = crate::scan::dict_words(app, &shared).map_err(|e| plan_err("Dictionary", e))?;
+            let skip_must = if build_on { "" } else { must.as_str() };
+            words = Some(pool.iter().filter(|w| w.len() <= hi && w.as_str() != skip_must && w.bytes().all(|c| chars.contains(&c))
+                                              && !w.contains('_')).cloned().collect::<Vec<_>>());
+        }
+        if build_on {
+            let (built, _nbase) = crate::scan::built_words(&shared, lo, hi, &must, &[], words.as_deref())?;
+            words = Some(built);
+            (wmin, wmax) = (1, 1);
+            must.clear();
+        }
+    }
+    let mut p = Plan { lo, hi, tot_lo: lo, tot_hi: hi, chars, place, words, wmin, wmax, must,
+                       sequential: s(cfg, "mode") == "shortest" && !build_on, skip_known: b(cfg, "skip_known"),
                        dmin, dmax, delay: (dmin + dmax) / 2.0, stop_after: stop_after as u64,
                        results_file: app.store.paths.rbx_results.clone(), ..Default::default() };
     p.rating = rating_range(cfg);
     if count_names(&p) == 0.0 {
-        return Err(plan_err("Nothing to search", "These settings can't produce any names. Check the lengths and character types."));
+        return Err(plan_err("Nothing to search", "These settings can't produce any names. Check the lengths, character types, words per name and 'must contain' text."));
     }
     Ok(p)
 }
@@ -276,6 +328,7 @@ impl Pacer {
 fn reset(app: &App, status: &str, total: f64) {
     let mut st = guard(&app.roblox.st);
     app.roblox.stop.store(false, SeqCst);
+    app.roblox.pause.store(false, SeqCst);
     st.error_names.clear();
     st.stats = Stats::default();
     st.total = total;
@@ -380,6 +433,7 @@ fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCf
         if out_of_range(name, p.rating) { low_rated += 1; return true; }
         let outcome = loop {
             rb.wait(pacer.gap());
+            rb.wait_while_paused();
             if rb.stop.load(SeqCst) { break None; }
             match check(&agent, name, &mut csrf) {
                 Outcome::Error(e) if e == "rate limited" => {
@@ -483,19 +537,19 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
         std::thread::spawn(move || run_test(&a, &p));
         return Ok(json!({"ok": true, "total": total, "test": true}));
     }
-    let hooks = if b(&main_cfg, "hook_on") {
-        let urls = crate::webhook::hooks(app);
+    let hooks = if b(&cfg, "hook_on") {
+        let urls = crate::webhook::rbx_hooks(app);
         if urls.is_empty() {
-            return Err(plan_err("Webhook", "Webhook notifications are on but no Discord webhook URL is set (Webhook tab)."));
+            return Err(plan_err("Webhook", "Webhook notifications are on but no webhook URL is set (Webhook tab)."));
         }
         crate::webhook::check_hooks(&urls)?;
         urls
     } else {
         vec![]
     };
-    let hook_cfg = crate::webhook::hook_cfg(&main_cfg);
-    let ntfy_topic = if b(&main_cfg, "ntfy_on") {
-        let topic = as_text(&main_cfg["ntfy_topic"]).trim().to_string();
+    let hook_cfg = crate::webhook::hook_cfg(&cfg);
+    let ntfy_topic = if b(&cfg, "ntfy_on") {
+        let topic = as_text(&cfg["ntfy_topic"]).trim().to_string();
         if !crate::ntfy::valid_topic(&topic) {
             return Err(plan_err("Phone notifications", "Phone notifications are on but no ntfy topic is set (Webhook tab)."));
         }
@@ -507,7 +561,8 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
     app.roblox.add_log(&format!("Scan started: lengths {}-{}, charset '{}', delay {}-{}s", p.tot_lo, p.tot_hi, String::from_utf8_lossy(&p.chars), p.dmin, p.dmax), "info");
     app.roblox.running.store(true, SeqCst);
     let a = app.clone();
-    std::thread::spawn(move || run(&a, &p, hooks, hook_cfg, b(&main_cfg, "hook_done"), ntfy_topic));
+    let hook_done = b(&cfg, "hook_done");
+    std::thread::spawn(move || run(&a, &p, hooks, hook_cfg, hook_done, ntfy_topic));
     Ok(json!({"ok": true, "total": total}))
 }
 
@@ -523,28 +578,77 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
             if let Some(Value::Object(st)) = body.get("settings") {
                 patch(app, clean(st));
             }
-            let list = if body.get("retry").map(truthy).unwrap_or(false) {
-                let names: Vec<String> = guard(&rb.st).error_names.clone();
-                if names.is_empty() {
-                    return Err(plan_err("Retry errors", "There are no names with errors to retry."));
+            let list = match body.get("names") {
+                Some(v) if !v.is_null() => {
+                    let (names, _) = crate::names::parse_name_list(&as_text(v));
+                    if names.is_empty() {
+                        return Err(plan_err("Check names", "No valid names in the list (3-20 characters: a-z, 0-9 and _)."));
+                    }
+                    Some(names)
                 }
-                Some(names)
-            } else {
-                None
+                _ if body.get("retry").map(truthy).unwrap_or(false) => {
+                    let names: Vec<String> = guard(&rb.st).error_names.clone();
+                    if names.is_empty() {
+                        return Err(plan_err("Retry errors", "There are no names with errors to retry."));
+                    }
+                    Some(names)
+                }
+                _ => None,
             };
             start(app, list)
         })(),
         "/api/roblox/stop" => {
             rb.stop.store(true, SeqCst);
+            rb.pause.store(false, SeqCst);
             if rb.running() {
                 let mut st = guard(&rb.st);
                 (st.status, st.status_kind) = ("Stopping".into(), "warn".into());
             }
             ok()
         }
+        "/api/roblox/pause" => {
+            if rb.running() {
+                let now = !rb.pause.load(SeqCst);
+                rb.pause.store(now, SeqCst);
+                if now { rb.add_log("Paused", "warn") } else { rb.add_log("Resumed", "info") }
+            }
+            ok()
+        }
         "/api/roblox/clear_log" => { guard(&rb.st).log.clear(); ok() }
         "/api/roblox/clear_found" => { guard(&rb.st).found.clear(); ok() }
         "/api/roblox/forget_history" => { let _ = fs::remove_file(&app.store.paths.rbx_checked); ok() }
+        "/api/roblox/webhook" => (|| {
+            let mut urls: Vec<String> = vec![];
+            for u in as_text(body.get("url").unwrap_or(&Value::Null)).split_whitespace() {
+                if !urls.iter().any(|x| x == u) && urls.len() < 10 {
+                    urls.push(u.into());
+                }
+            }
+            crate::webhook::check_hooks(&urls)?;
+            let mut s = app.secrets.lock().unwrap_or_else(|e| e.into_inner());
+            s.rbx_hook = urls.join("\n");
+            s.save(&app.store);
+            ok()
+        })(),
+        "/api/roblox/ntfy/test" => (|| {
+            let topic = as_text(&merged(app)["ntfy_topic"]).trim().to_string();
+            if topic.is_empty() {
+                return Err(plan_err("Phone notifications", "Type a topic name first."));
+            }
+            if !crate::ntfy::valid_topic(&topic) {
+                return Err(plan_err("Phone notifications", "Topic names can only have letters, numbers, - and _."));
+            }
+            Ok(crate::ntfy::test_send(&topic))
+        })(),
+        "/api/roblox/webhook/test" => (|| {
+            let urls = crate::webhook::rbx_hooks(app);
+            if urls.is_empty() {
+                return Err(plan_err("Webhook", "Enter a webhook URL first."));
+            }
+            crate::webhook::check_hooks(&urls)?;
+            let cfg = merged(app);
+            Ok(crate::webhook::send_to(&urls, &crate::webhook::payload(&crate::webhook::hook_cfg(&cfg), &crate::webhook::hook_ctx("example", 0, 0)), "Test message"))
+        })(),
         _ => return None,
     })
 }

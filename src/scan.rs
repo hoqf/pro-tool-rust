@@ -50,7 +50,7 @@ const SEARCH_KEYS: [&str; 23] = ["min", "max", "mode", "letters", "digits", "und
     "dict_lang", "dict_file", "wmin", "wmax", "dmin", "dmax", "stop_after", "skip_known",
     "build_on", "build_plain", "build_bases", "build_pre", "build_suf", "build_aff"];
 
-fn lang_name(code: &str) -> &str {
+pub(crate) fn lang_name(code: &str) -> &str {
     LANGUAGES.iter().find(|(_, c)| *c == code).map(|(n, _)| *n).unwrap_or(code)
 }
 
@@ -267,7 +267,7 @@ pub fn snapshot(app: &App, since: u64) -> Value {
 
 // ------------------------------------------------------------------ word lists
 
-fn dict_path(store: &Store, code: &str) -> PathBuf {
+pub(crate) fn dict_path(store: &Store, code: &str) -> PathBuf {
     store.paths.dicts.join(format!("{code}.dic"))
 }
 
@@ -277,7 +277,7 @@ pub fn results_file(store: &Store, cfg: &Map<String, Value>) -> PathBuf {
     if parent_ok { PathBuf::from(p) } else { store.paths.results.clone() }
 }
 
-fn dict_words(app: &App, cfg: &Map<String, Value>) -> Result<Arc<Vec<String>>, String> {
+pub(crate) fn dict_words(app: &App, cfg: &Map<String, Value>) -> Result<Arc<Vec<String>>, String> {
     let spec = s(cfg, "dict_lang");
     let path = if spec == "file" { PathBuf::from(s(cfg, "dict_file")) } else { dict_path(&app.store, spec) };
     let skip = b(cfg, "dict_skip_caps") && !KEEP_CAPS.contains(&spec);
@@ -299,7 +299,7 @@ fn dict_words(app: &App, cfg: &Map<String, Value>) -> Result<Arc<Vec<String>>, S
     Ok(words)
 }
 
-fn set_dict_msg(app: &App, text: String, kind: &str) {
+pub(crate) fn set_dict_msg(app: &App, text: String, kind: &str) {
     *guard(&app.scan.dict_msg) = json!({"text": text, "kind": kind});
 }
 
@@ -338,7 +338,7 @@ fn obj(v: Value) -> Map<String, Value> {
 
 /// Words related to the describing words (e.g. "dark, ocean" -> shadow, abyss, tide...).
 /// Only those describing words are sent, to the word service.
-fn described_words(text: &str) -> Result<(Vec<String>, Vec<String>, bool), PlanError> {
+pub(crate) fn described_words(text: &str) -> Result<(Vec<String>, Vec<String>, bool), PlanError> {
     let mut seeds: Vec<String> = vec![];
     for w in text.to_lowercase().split(|c: char| c.is_whitespace() || ",;/".contains(c)) {
         if (2..=20).contains(&w.len()) && w.bytes().all(|b| b.is_ascii_lowercase()) && !seeds.iter().any(|x| x == w) {
@@ -413,7 +413,7 @@ fn read_pacing(cfg: &Map<String, Value>, p: &mut Plan) -> Result<(), PlanError> 
 }
 
 /// "neo, pro ultra" -> ["neo", "pro", "ultra"] (cleaned like the other name text).
-fn affix_list(text: &str, label: &str) -> Result<Vec<String>, PlanError> {
+pub(crate) fn affix_list(text: &str, label: &str) -> Result<Vec<String>, PlanError> {
     let mut out: Vec<String> = vec![];
     for part in text.split(|c: char| c == ',' || c.is_whitespace()).filter(|p| !p.is_empty()) {
         let x = fold_text(part).ok_or_else(|| plan_err(label, format!("'{part}' can only use letters a-z, digits, _ and . (no two periods in a row).")))?;
@@ -425,7 +425,7 @@ fn affix_list(text: &str, label: &str) -> Result<Vec<String>, PlanError> {
 }
 
 /// Word builder: each base word with each prefix in front, each suffix behind, and both together.
-fn built_words(cfg: &Map<String, Value>, lo: usize, hi: usize, must: &str, exclude: &[String], pool: Option<&[String]>)
+pub(crate) fn built_words(cfg: &Map<String, Value>, lo: usize, hi: usize, must: &str, exclude: &[String], pool: Option<&[String]>)
     -> Result<(Vec<String>, usize), PlanError> {
     let pre = affix_list(s(cfg, "build_pre"), "Prefixes")?;
     let suf = affix_list(s(cfg, "build_suf"), "Suffixes")?;

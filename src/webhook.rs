@@ -53,6 +53,11 @@ pub fn hooks(app: &App) -> Vec<String> {
     app.secrets.lock().unwrap_or_else(|e| e.into_inner()).hook.split_whitespace().map(String::from).collect()
 }
 
+/// The Roblox app's own, separate webhook URLs.
+pub fn rbx_hooks(app: &App) -> Vec<String> {
+    app.secrets.lock().unwrap_or_else(|e| e.into_inner()).rbx_hook.split_whitespace().map(String::from).collect()
+}
+
 pub fn check_hooks(urls: &[String]) -> Result<(), PlanError> {
     match urls.iter().find(|u| !is_webhook(u)) {
         Some(bad) => Err(plan_err("Webhook", format!("'{}' doesn't look like a Discord webhook URL. Each one should start with https://discord.com/api/webhooks/",
@@ -103,8 +108,9 @@ pub struct HookCfg {
 pub fn hook_cfg(cfg: &Map<String, Value>) -> HookCfg {
     let s = |k: &str| cfg.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let color = u32::from_str_radix(&s("hook_color").trim_start_matches('#').chars().take(6).collect::<String>(), 16).unwrap_or(0xFF0000);
-    HookCfg { content: s("hook_content"), embed: truthy(&cfg["hook_embed"]), title: s("hook_title"), desc: s("hook_desc"),
-              footer: s("hook_footer"), timestamp: truthy(&cfg["hook_ts"]), color }
+    let b = |k: &str| cfg.get(k).map(truthy).unwrap_or(false);
+    HookCfg { content: s("hook_content"), embed: b("hook_embed"), title: s("hook_title"), desc: s("hook_desc"),
+              footer: s("hook_footer"), timestamp: b("hook_ts"), color }
 }
 
 /// {placeholders} for a found name. `available` / `checked` are the counts before this name.
@@ -178,7 +184,7 @@ pub fn fmt_duration(secs: f64) -> String {
 }
 
 /// Post one message to every webhook in `urls` and say which ones failed.
-fn send_to(urls: &[String], body: &Value, what: &str) -> Value {
+pub(crate) fn send_to(urls: &[String], body: &Value, what: &str) -> Value {
     let failed: Vec<String> = urls.iter().enumerate()
         .filter_map(|(n, u)| post(u, body).err().map(|e| format!("#{}: {e}", n + 1))).collect();
     if failed.is_empty() {

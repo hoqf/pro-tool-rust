@@ -817,49 +817,6 @@ footer{background:rgba(5,5,5,.6)}
         <p class="note">At least one type must be on. Fewer types make shorter, cleaner names.</p>
       </dialog>
 
-      <dialog class="modal glass cat-modal" id="cat-must"><div class="modal-h"><h2>Must contain</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <label class="field"><span title="Only names containing this text are checked">Text in every name</span><input type="text" data-k="must" placeholder="e.g. cat"></label>
-        <div class="field" style="margin-top:12px"><span title="Where the text must appear in the name">Where</span>
-          <div class="chips" data-chips="place"><button data-v="any">Anywhere</button><button data-v="start">Start</button><button data-v="end">End</button></div></div>
-      </dialog>
-
-      <dialog class="modal glass cat-modal" id="cat-words"><div class="modal-h"><h2>Real words</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <label class="field"><span title="Names are built from real words in this language instead of random letters">Dictionary</span><select id="langSel"></select></label>
-        <div class="row" style="margin-top:12px" id="wordsRow">
-          <label class="field"><span title="Smallest number of dictionary words joined into one name">Words per name, from</span><input type="number" min="1" max="8" data-k="wmin"></label>
-          <label class="field"><span title="Largest number of dictionary words joined into one name">to</span><input type="number" min="1" max="8" data-k="wmax"></label>
-        </div>
-        <div class="msg" id="dictMsg"></div>
-      </dialog>
-
-      <dialog class="modal glass cat-modal" id="cat-builder"><div class="modal-h"><h2>Word builder</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <label class="tog"><input type="checkbox" data-k="build_on"> Build names from words + prefixes and suffixes</label>
-        <label class="field" style="margin-top:12px"><span>Base words (leave empty to use your word list)</span>
-          <input type="text" data-k="build_bases" maxlength="500" placeholder="e.g. shadow, nova, flux"></label>
-        <div class="row" style="margin-top:10px">
-          <label class="field"><span>Prefixes (go in front)</span>
-            <input type="text" data-k="build_pre" maxlength="500" placeholder="e.g. neo, pro, ultra"></label>
-          <label class="field"><span>Suffixes (go after)</span>
-            <input type="text" data-k="build_suf" maxlength="500" placeholder="e.g. er, ly, ify"></label>
-        </div>
-        <label class="field" style="margin-top:10px"><span>Either side (used as prefix and suffix)</span>
-          <input type="text" data-k="build_aff" maxlength="500" placeholder="e.g. x, z, o"></label>
-        <label class="tog" style="margin-top:10px"><input type="checkbox" data-k="build_plain"> Also check the plain base words</label>
-        <p class="note">e.g. nova &rarr; neonova, novaly, neonovaly - picked at random, a new order every scan.
-          No base words = your Real words / Describe list.</p>
-      </dialog>
-
-      <dialog class="modal glass cat-modal" id="cat-describe"><div class="modal-h"><h2>Describe the names</h2><button class="x" data-close aria-label="Close">&times;</button></div>
-        <div class="row" style="align-items:center;flex-wrap:nowrap">
-          <input type="text" id="descText" data-k="describe" maxlength="300" placeholder="e.g. dark, ocean, fast"
-            aria-label="Words that describe the kind of names you want" style="flex:1 1 auto;min-width:0">
-          <button class="btn primary sm" id="descGo">Find words</button><button class="btn sm" id="descOff">Turn off</button></div>
-        <p class="msg" id="descMsg"></p>
-        <div class="examples" id="descWords"></div>
-        <p class="note">Builds names from related words (<i>ocean</i> &rarr; <i>tide, abyss, marine</i>).
-          Your words are looked up with Datamuse, a free word service.</p>
-      </dialog>
-
       <dialog class="modal glass cat-modal" id="cat-speed"><div class="modal-h"><h2>Speed</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <div class="row">
           <label class="field"><span>Delay from (ms)</span><input type="number" step="1" min="1" data-k="dmin" data-scale="1000"></label>
@@ -892,6 +849,51 @@ footer{background:rgba(5,5,5,.6)}
       </dialog>
 
     </section>
+
+    <!-- Shared between Discord and Roblox: these dialogs sit outside both apps' .page sections so they still
+         render (as a top-layer <dialog>) no matter which app's page is current. -->
+    <dialog class="modal glass cat-modal" id="cat-must"><div class="modal-h"><h2>Must contain</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+      <label class="field"><span title="Only names containing this text are checked">Text in every name</span><input type="text" data-k="must" placeholder="e.g. cat"></label>
+      <div class="field" style="margin-top:12px"><span title="Where the text must appear in the name">Where</span>
+        <div class="chips" data-chips="place"><button data-v="any">Anywhere</button><button data-v="start">Start</button><button data-v="end">End</button></div></div>
+    </dialog>
+
+    <dialog class="modal glass cat-modal" id="cat-words"><div class="modal-h"><h2>Real words</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+      <label class="field"><span title="Names are built from real words in this language instead of random letters">Dictionary</span><select id="langSel"></select></label>
+      <div class="row" style="margin-top:12px" id="wordsRow">
+        <label class="field"><span title="Smallest number of dictionary words joined into one name">Words per name, from</span><input type="number" min="1" max="8" data-k="wmin"></label>
+        <label class="field"><span title="Largest number of dictionary words joined into one name">to</span><input type="number" min="1" max="8" data-k="wmax"></label>
+      </div>
+      <div class="msg" id="dictMsg"></div>
+    </dialog>
+
+    <dialog class="modal glass cat-modal" id="cat-builder"><div class="modal-h"><h2>Word builder</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+      <label class="tog"><input type="checkbox" data-k="build_on"> Build names from words + prefixes and suffixes</label>
+      <label class="field" style="margin-top:12px"><span>Base words (leave empty to use your word list)</span>
+        <input type="text" data-k="build_bases" maxlength="500" placeholder="e.g. shadow, nova, flux"></label>
+      <div class="row" style="margin-top:10px">
+        <label class="field"><span>Prefixes (go in front)</span>
+          <input type="text" data-k="build_pre" maxlength="500" placeholder="e.g. neo, pro, ultra"></label>
+        <label class="field"><span>Suffixes (go after)</span>
+          <input type="text" data-k="build_suf" maxlength="500" placeholder="e.g. er, ly, ify"></label>
+      </div>
+      <label class="field" style="margin-top:10px"><span>Either side (used as prefix and suffix)</span>
+        <input type="text" data-k="build_aff" maxlength="500" placeholder="e.g. x, z, o"></label>
+      <label class="tog" style="margin-top:10px"><input type="checkbox" data-k="build_plain"> Also check the plain base words</label>
+      <p class="note">e.g. nova &rarr; neonova, novaly, neonovaly - picked at random, a new order every scan.
+        No base words = your Real words / Describe list.</p>
+    </dialog>
+
+    <dialog class="modal glass cat-modal" id="cat-describe"><div class="modal-h"><h2>Describe the names</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+      <div class="row" style="align-items:center;flex-wrap:nowrap">
+        <input type="text" id="descText" data-k="describe" maxlength="300" placeholder="e.g. dark, ocean, fast"
+          aria-label="Words that describe the kind of names you want" style="flex:1 1 auto;min-width:0">
+        <button class="btn primary sm" id="descGo">Find words</button><button class="btn sm" id="descOff">Turn off</button></div>
+      <p class="msg" id="descMsg"></p>
+      <div class="examples" id="descWords"></div>
+      <p class="note">Builds names from related words (<i>ocean</i> &rarr; <i>tide, abyss, marine</i>).
+        Your words are looked up with Datamuse, a free word service.</p>
+    </dialog>
 
     <!-- ACCOUNTS -->
     <section class="page" data-page="account">
@@ -1055,11 +1057,21 @@ footer{background:rgba(5,5,5,.6)}
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
-          <div class="btns"><button class="btn primary" id="rbxStart">Start</button><button class="btn" id="rbxStop" disabled>Stop</button></div>
+          <div class="btns"><button class="btn primary" id="rbxStart">Start</button><button class="btn" id="rbxStop" disabled>Stop</button>
+            <button class="btn" data-act="rpause" disabled>Pause</button></div>
           <span class="note" id="rbxStatus" style="margin:0">Idle.</span>
         </div>
+        <div class="bar" id="rbxBar"><i></i></div>
+        <div class="prog-text" id="rbxProgText"><span>Ready.</span></div>
+        <canvas id="rbxSpeed" class="speed" height="52" title="Checks per minute"></canvas>
       </div>
 
+      <div class="wintools">
+        <input type="text" id="rbxWinFilter" placeholder="Filter all windows…">
+        <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
+        <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
+        <button class="btn sm" id="rbxWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
+      </div>
       <div class="wins">
         <div class="win glass" data-w="rbxok">
           <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="rbxCntOk">0</span>
@@ -1071,39 +1083,96 @@ footer{background:rgba(5,5,5,.6)}
             <div class="btns"><button class="btn sm" data-clear="rtaken">Clear</button></div></div>
           <div class="log" id="rbxTakenLog"></div>
         </div>
+        <div class="win glass" data-w="rbxtest" id="rbxTestWin" hidden>
+          <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="rbxCntTest">0</span>
+            <div class="btns"><button class="btn sm" data-clear="rtest">Clear</button></div></div>
+          <div class="list" id="rbxTestList"></div>
+        </div>
       </div>
     </section>
 
     <!-- ROBLOX SEARCH -->
     <section class="page" data-page="rsearch">
       <h1>Search</h1><p class="sub">What to look for. Changes save automatically.</p>
-      <div class="panel glass">
-        <h2>Length &amp; characters</h2>
+      <div class="cat-grid">
+        <button type="button" class="cat-card" data-cat="rlen"><span class="cat-title">Length</span><span class="cat-sum" id="rbx-sum-rlen"></span></button>
+        <button type="button" class="cat-card" data-cat="rchars"><span class="cat-title">Characters</span><span class="cat-sum" id="rbx-sum-rchars"></span></button>
+        <button type="button" class="cat-card" data-cat="must"><span class="cat-title">Must contain</span><span class="cat-sum" id="rbx-sum-must"></span></button>
+        <button type="button" class="cat-card" data-cat="words"><span class="cat-title">Real words</span><span class="cat-sum" id="rbx-sum-words"></span></button>
+        <button type="button" class="cat-card" data-cat="builder"><span class="cat-title">Word builder</span><span class="cat-sum" id="rbx-sum-builder"></span></button>
+        <button type="button" class="cat-card" data-cat="describe"><span class="cat-title">Describe the names</span><span class="cat-sum" id="rbx-sum-describe"></span></button>
+        <button type="button" class="cat-card" data-cat="rspeed"><span class="cat-title">Speed</span><span class="cat-sum" id="rbx-sum-rspeed"></span></button>
+        <button type="button" class="cat-card" data-cat="rstop"><span class="cat-title">Stopping</span><span class="cat-sum" id="rbx-sum-rstop"></span></button>
+        <button type="button" class="cat-card" data-cat="rlist"><span class="cat-title">Check your own list</span><span class="cat-sum" id="rbx-sum-rlist"></span></button>
+      </div>
+
+      <dialog class="modal glass cat-modal" id="cat-rlen"><div class="modal-h"><h2>Length</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <div class="row">
-          <label class="field"><span>Length from</span><input type="number" min="3" max="20" id="rbxMin"></label>
-          <label class="field"><span>to</span><input type="number" min="3" max="20" id="rbxMax"></label>
-          <div class="field"><span>Order</span>
-            <div class="chips" id="rbxMode"><button data-v="random" class="on">Random</button><button data-v="shortest">Shortest first</button></div></div>
+          <label class="field"><span>From</span><input type="number" min="3" max="20" id="rbxMin"></label>
+          <label class="field"><span>To (Roblox's limit is 20)</span><input type="number" min="3" max="20" id="rbxMax"></label>
         </div>
-        <div class="tog-grid" style="margin-top:12px">
+        <div class="field" style="margin-top:14px"><span>Order</span>
+          <div class="chips" id="rbxMode"><button data-v="random" class="on">Random</button><button data-v="shortest">Shortest first</button></div></div>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-rchars"><div class="modal-h"><h2>Characters</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="tog-grid">
           <label class="tog"><input type="checkbox" id="rbxLetters"> Letters a-z</label>
           <label class="tog"><input type="checkbox" id="rbxDigits"> Digits 0-9</label>
           <label class="tog"><input type="checkbox" id="rbxUnderscore"> Underscore _</label>
         </div>
-      </div>
-      <div class="panel glass">
-        <h2>Speed &amp; stopping</h2>
+        <p class="note">At least one type must be on. Roblox usernames can't contain a period.</p>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-rspeed"><div class="modal-h"><h2>Speed</h2><button class="x" data-close aria-label="Close">&times;</button></div>
         <div class="row">
           <label class="field"><span>Delay from (ms)</span><input type="number" step="1" min="0" id="rbxDmin"></label>
           <label class="field"><span>to (ms)</span><input type="number" step="1" min="0" id="rbxDmax"></label>
-          <label class="field"><span>Stop after (0 = never)</span><input type="number" min="0" id="rbxStopAfter"></label>
-        </div>
-        <div class="row" style="margin-top:12px;align-items:flex-end">
-          <label class="field" style="flex:1 1 90px"><span>Min rating</span><input type="number" min="0" max="10" id="rbxMinRating"></label>
-          <label class="field" style="flex:1 1 90px"><span>Max rating</span><input type="number" min="0" max="10" id="rbxMaxRating"></label>
-          <label class="tog" style="flex:1 1 150px;padding-bottom:8px"><input type="checkbox" id="rbxSkipKnown"> Skip names already checked</label>
         </div>
         <p class="note">No minimum delay is enforced - set 0 for both to go as fast as possible. It still backs off if Roblox itself answers "too many requests".</p>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-rstop"><div class="modal-h"><h2>Stopping</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <div class="row" style="align-items:flex-end">
+          <label class="field" style="flex:1 1 90px"><span>Stop after (0 = never)</span><input type="number" min="0" id="rbxStopAfter"></label>
+          <label class="tog" style="flex:1 1 150px;padding-bottom:8px"><input type="checkbox" id="rbxSkipKnown"> Skip names already checked</label>
+        </div>
+        <div class="field" style="margin-top:12px;margin-bottom:0"><span>Only make names rated (out of 10)</span></div>
+        <div class="row">
+          <label class="field"><span>From</span><input type="number" min="0" max="10" id="rbxMinRating"></label>
+          <label class="field"><span>To</span><input type="number" min="0" max="10" id="rbxMaxRating"></label>
+        </div>
+      </dialog>
+
+      <dialog class="modal glass cat-modal" id="cat-rlist"><div class="modal-h"><h2>Check your own list</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+        <textarea id="rbxNameList" rows="5" placeholder="One name per line (or separated by commas / spaces)"></textarea>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
+          <span class="note" id="rbxNameCount" style="margin:0">0 names</span>
+          <button class="btn primary sm" id="rbxCheckListed">Check these names</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ROBLOX WEBHOOK (its own, separate from Discord's - a different Discord webhook URL can be set here) -->
+    <section class="page" data-page="rwebhook">
+      <h1>Webhook</h1><p class="sub">Get a Discord message when a Roblox name is found. Separate from the Discord app's own webhook above.</p>
+      <div class="panel glass">
+        <label class="field"><span>Webhook URLs - one per line, every message goes to all of them (up to 10)</span><textarea id="rbxHookUrl" rows="3" spellcheck="false" placeholder="https://discord.com/api/webhooks/…&#10;https://discord.com/api/webhooks/…" autocomplete="off"></textarea></label>
+        <label class="tog" style="margin-top:10px"><input type="checkbox" id="rbxHookOn"> Message me for every available name</label>
+        <label class="tog"><input type="checkbox" id="rbxHookDone"> Send a summary when a scan ends</label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm primary" id="rbxHookSave">Save</button><button class="btn sm" id="rbxHookTest">Send test</button></div>
+        <div class="msg" id="rbxHookMsg"></div>
+      </div>
+      <div class="panel glass">
+        <h2 style="margin:0 0 4px">Phone notifications</h2>
+        <p class="note" style="margin:0 0 12px">Free, no account needed on either end. Install the <b>ntfy</b> app
+          (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a>) on your phone, subscribe to a topic name
+          of your choosing, then type that same topic name here.</p>
+        <label class="tog"><input type="checkbox" id="rbxNtfyOn"> Notify my phone for every available name</label>
+        <label class="field" style="margin-top:10px"><span>Topic name</span>
+          <input id="rbxNtfyTopic" maxlength="64" spellcheck="false" placeholder="pro-tool-abc123" autocomplete="off"></label>
+        <div class="btns" style="margin-top:12px"><button class="btn sm" id="rbxNtfyTest">Send test</button></div>
+        <div class="msg" id="rbxNtfyMsg"></div>
       </div>
     </section>
 
@@ -1251,13 +1320,14 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 // ---- apps: the waffle button switches which app's icon bar and pages are active
 const APPS = {
   discord: { home: "home", tabs: [["home","Scan"],["search","Search"],["account","Accounts"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"]] },
-  roblox:  { home: "roblox", tabs: [["roblox","Scan"],["rsearch","Search"],["webhook","Webhook"],["rresults","Results"],["ractivity","Activity"],["rerrors","Errors"]] },
+  roblox:  { home: "roblox", tabs: [["roblox","Scan"],["rsearch","Search"],["rwebhook","Webhook"],["rresults","Results"],["ractivity","Activity"],["rerrors","Errors"]] },
 };
 const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour) - shared by both apps' matching tabs
   home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', roblox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   account: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
   webhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  rwebhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   results: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>', rresults: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
   activity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ractivity: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   errors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', rerrors: '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>',
@@ -1404,6 +1474,7 @@ function show(tab){
   if (tab === "personal") { loadGraveyard(); loadStats(); loadChangelog(); }
   if (tab === "roblox") loadRoblox();
   if (tab === "rsearch") loadRoblox();
+  if (tab === "rwebhook") loadRoblox();
   if (tab === "rresults") rbxLoadResults();
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   if (tab === "ractivity" || tab === "rerrors") { const l = $(tab === "rerrors" ? "#rbxErrLog" : "#rbxSysLog"); l.scrollTop = l.scrollHeight; }
@@ -1426,8 +1497,10 @@ function fillSettings(){
 function updateCards(){
   if (typeof S !== "object" || !S) return;
   const set = (id, text, active) => {
-    const el = document.getElementById("sum-" + id); if (!el) return;
-    el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
+    for (const el of [document.getElementById("sum-" + id), document.getElementById("rbx-sum-" + id)]) {
+      if (!el) continue;
+      el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
+    }
   };
   set("length", `${S.min}\u2013${S.max} \u00b7 ${S.mode === "random" ? "random order" : "shortest first"}`, true);
   const chars = [S.letters && "a-z", S.digits && "0-9", S.underscore && "_", S.period && "."].filter(Boolean);
@@ -1975,6 +2048,10 @@ async function loadRoblox(){
   $("#rbxLetters").checked = s.letters; $("#rbxDigits").checked = s.digits; $("#rbxUnderscore").checked = s.underscore;
   $("#rbxSkipKnown").checked = s.skip_known;
   $$("#rbxMode button").forEach(b => b.classList.toggle("on", b.dataset.v === s.mode));
+  $("#rbxHookOn").checked = s.hook_on; $("#rbxHookDone").checked = s.hook_done;
+  $("#rbxNtfyOn").checked = s.ntfy_on; if (document.activeElement !== $("#rbxNtfyTopic")) $("#rbxNtfyTopic").value = s.ntfy_topic;
+  if (document.activeElement !== $("#rbxHookUrl")) $("#rbxHookUrl").value = (CFG && CFG.secrets && CFG.secrets.rbx_hook) || "";
+  rbxUpdateCards();
 }
 function rbxSettings(){
   return {
@@ -1983,11 +2060,35 @@ function rbxSettings(){
     stop_after: $("#rbxStopAfter").value, min_rating: $("#rbxMinRating").value, max_rating: $("#rbxMaxRating").value,
     letters: $("#rbxLetters").checked, digits: $("#rbxDigits").checked, underscore: $("#rbxUnderscore").checked,
     skip_known: $("#rbxSkipKnown").checked, mode: $("#rbxMode .on")?.dataset.v || "random",
+    hook_on: $("#rbxHookOn").checked, hook_done: $("#rbxHookDone").checked,
+    ntfy_on: $("#rbxNtfyOn").checked, ntfy_topic: $("#rbxNtfyTopic").value,
   };
 }
-function rbxSave(){ api("/api/roblox/settings", rbxSettings()).catch(() => {}); }
+function rbxSave(){ api("/api/roblox/settings", rbxSettings()).catch(() => {}); rbxUpdateCards(); }
+function rbxUpdateCards(){
+  const set = (id, text, active) => {
+    const el = document.getElementById("rbx-sum-" + id); if (!el) return;
+    el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
+  };
+  const r = rbxSettings();
+  set("rlen", `${r.min}–${r.max} · ${r.mode === "random" ? "random order" : "shortest first"}`, true);
+  const chars = [r.letters && "a-z", r.digits && "0-9", r.underscore && "_"].filter(Boolean);
+  set("rchars", chars.length ? chars.join(", ") : "none chosen", chars.length > 0);
+  const secs = `${(+r.dmin).toFixed(3)}–${(+r.dmax).toFixed(3)} s`;
+  set("rspeed", secs, true);
+  const lo = +r.min_rating || 0, hi = r.max_rating === "" ? 10 : +r.max_rating;
+  const stop = [];
+  if (!(lo === 0 && hi === 10)) stop.push(`rated ${lo}–${hi}`);
+  if (+r.stop_after > 0) stop.push(`stop at ${fmtN(+r.stop_after)}`);
+  if (r.skip_known) stop.push("skip checked");
+  set("rstop", stop.length ? stop.join(" · ") : "no limits", stop.some(x => !x.startsWith("skip")));
+  const nl = document.getElementById("rbxNameList");
+  const n = nl ? nl.value.split(/[\s,;]+/).filter(Boolean).length : 0;
+  set("rlist", n ? `${fmtN(n)} name(s) pasted` : "check exactly these names", n > 0);
+}
 
 // one log stream, three windows filtered by kind - same pattern as the Discord scanner's WINS/renderLog
+let rbxWinFilter = "";
 const RBX_WINS = {
   err:   {el: "#rbxErrLog",   cnt: "#rbxCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
   taken: {el: "#rbxTakenLog", cnt: "#rbxCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
@@ -1995,18 +2096,35 @@ const RBX_WINS = {
   sys:   {el: "#rbxSysLog",   cnt: "#rbxCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const rbxClearedAt = {err: 0, taken: 0, sys: 0};
+const rbxClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
 function rbxRenderLog(){
   for (const [k, w] of Object.entries(RBX_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-    const rows = RBX_LOG.filter(e => e.id > rbxClearedAt[k] && w.match(e));
+    const all = RBX_LOG.filter(e => e.id > rbxClearedAt[k] && w.match(e));
+    const rows = rbxWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rbxWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
-    $(w.cnt).textContent = fmtN(rows.length);
-    if (k === "err") { const nb = $("#navRbxErrCnt"); if (nb) { nb.textContent = fmtN(rows.length); nb.hidden = !rows.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${w.empty}</div>`;
+    $(w.cnt).textContent = fmtN(all.length);
+    if (k === "err") { const nb = $("#navRbxErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
     if (atBottom) el.scrollTop = el.scrollHeight;
   }
+  rbxRenderTest();
+}
+let rbxTestKey = "";
+function rbxRenderTest(){
+  const el = $("#rbxTestList"); if (!el) return;
+  const all = RBX_LOG.filter(e => e.kind === "test" && e.id > rbxClearedAt.test).map(e => e.text);
+  const hideTest = !(S && S.test_mode) && !all.length;
+  if ($("#rbxTestWin").hidden !== hideTest) { $("#rbxTestWin").hidden = hideTest; fitLists(); }
+  const last = RBX_LOG.length ? RBX_LOG[RBX_LOG.length - 1].id : 0;
+  const key = [last, all.length, rbxClearedAt.test, rbxWinFilter].join("|");
+  if (key === rbxTestKey) return;
+  rbxTestKey = key;
+  const shown = (rbxWinFilter ? all.filter(n => n.toLowerCase().includes(rbxWinFilter)) : all).slice().reverse();
+  $("#rbxCntTest").textContent = fmtN(all.length);
+  el.innerHTML = shown.length ? shown.slice(0, 500).map(foundRow).join("")
+    : `<div class="empty">${rbxWinFilter ? "No matches." : "Press Start test: every generated name shows up here with its rating."}</div>`;
 }
 let RBX_RES = [], rbxResShown = [];
 async function rbxLoadResults(){
@@ -2035,7 +2153,17 @@ async function rbxPoll(){
   $("#rbxStatus").textContent = st.status + (st.elapsed ? " · " + fmtDur(st.elapsed) : "");
   $("#rbxStart").disabled = st.running;
   $("#rbxStop").disabled = !st.running;
+  $$('[data-act="rpause"]').forEach(b => { b.disabled = !st.running; b.textContent = st.paused ? "Resume" : "Pause"; });
   $("#rbxRetryBtn").hidden = st.running || !st.errors_pending;
+  $("#rbxCheckListed").disabled = st.running;
+  const bar = $("#rbxBar"), frac = st.total ? Math.min(1, st.stats.checked / st.total) : 0;
+  bar.classList.toggle("indef", st.running && !st.stats.checked);
+  bar.firstElementChild.style.width = (st.running || st.stats.checked ? frac * 100 : 0) + "%";
+  const parts = [];
+  if (st.total) parts.push(`${fmtN(st.stats.checked)} / ${fmtN(st.total)} (${(frac*100).toFixed(frac<0.01?2:1)}%)`);
+  if (st.elapsed) parts.push("Elapsed " + fmtDur(st.elapsed));
+  $("#rbxProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
+  rbxSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
   if (fk !== rbxLastFound) {
     rbxLastFound = fk; rbxFoundList = st.found;
@@ -2045,13 +2173,65 @@ async function rbxPoll(){
   }
   setTimeout(rbxPoll, st.running ? 500 : 2000);
 }
+// ---- live checks-per-minute chart for the Roblox scan, same shape as the Discord one (speedTrack/drawSpeed)
+let rbxSpd = [], rbxSpdHist = [];
+function rbxSpeedTrack(checked, running){
+  if (!running) { if (rbxSpd.length || rbxSpdHist.length) { rbxSpd = []; rbxSpdHist = []; rbxDrawSpeed(); } return; }
+  const now = performance.now() / 1000;
+  rbxSpdHist.push({t: now, c: checked});
+  while (rbxSpdHist.length > 2 && now - rbxSpdHist[0].t > 30) rbxSpdHist.shift();
+  const windowT = now - 5;
+  let base = rbxSpdHist[0];
+  for (let i = rbxSpdHist.length - 1; i >= 0; i--) if (rbxSpdHist[i].t <= windowT) { base = rbxSpdHist[i]; break; }
+  const dt = now - base.t;
+  rbxSpd.push(dt > 0.5 ? Math.max(0, (checked - base.c) / dt * 60) : 0);
+  if (rbxSpd.length > 240) rbxSpd.shift();
+  rbxDrawSpeed();
+}
+function rbxDrawSpeed(){
+  const cv = $("#rbxSpeed"); if (!cv) return;
+  const w = cv.clientWidth || 600, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = 52 * dpr; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, 52);
+  if (rbxSpd.length < 2) return;
+  const max = Math.max(10, ...rbxSpd);
+  const R = 6, n = rbxSpd.length, pts = [];
+  for (let i = 0; i < n; i += 8) {
+    const a = rbxSpd.slice(Math.max(0, i - R), i + R + 1);
+    pts.push([i / (n - 1) * w, 50 - a.reduce((s, v) => s + v, 0) / a.length / max * 46]);
+  }
+  if ((n - 1) % 8) { const a = rbxSpd.slice(-R - 1); pts.push([w, 50 - a.reduce((s, v) => s + v, 0) / a.length / max * 46]); }
+  const wave = () => { ctx.beginPath(); ctx.moveTo(...pts[0]);
+    for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+    ctx.lineTo(...pts[pts.length - 1]); };
+  wave();
+  ctx.lineTo(w, 52); ctx.lineTo(0, 52); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 0, 0, 52);
+  g.addColorStop(0, "rgba(220,220,220,.22)"); g.addColorStop(1, "rgba(220,220,220,0)");
+  ctx.fillStyle = g; ctx.fill();
+  wave();
+  ctx.strokeStyle = "#cfcfcf"; ctx.lineWidth = 1.6; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke();
+}
 function wireRoblox(){
+  const rbxCountNames = () => { const n = $("#rbxNameList").value.split(/[\s,;]+/).filter(Boolean).length; $("#rbxNameCount").textContent = `${fmtN(n)} name(s)`; rbxUpdateCards(); };
+  $("#rbxNameList").oninput = rbxCountNames;
+  $("#rbxCheckListed").onclick = async () => { const r = await act("/api/roblox/start", {names: $("#rbxNameList").value}); if (r.ok) { $("#cat-rlist").close(); toast(`Checking ${fmtN(r.total)} names`); } };
   $("#rbxMode").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $$("#rbxMode button").forEach(x => x.classList.toggle("on", x === b)); rbxSave(); };
   ["rbxMin","rbxMax","rbxDmin","rbxDmax","rbxStopAfter","rbxMinRating","rbxMaxRating"].forEach(id => $("#"+id).onchange = rbxSave);
-  ["rbxLetters","rbxDigits","rbxUnderscore","rbxSkipKnown"].forEach(id => $("#"+id).onchange = rbxSave);
+  ["rbxLetters","rbxDigits","rbxUnderscore","rbxSkipKnown","rbxHookOn","rbxHookDone","rbxNtfyOn"].forEach(id => $("#"+id).onchange = rbxSave);
+  $("#rbxNtfyTopic").onchange = rbxSave;
+  $("#rbxHookSave").onclick = async () => { const r = await act("/api/roblox/webhook", {url: $("#rbxHookUrl").value}, "Webhook saved");
+    if (r.ok) { $("#rbxHookUrl").blur(); loadConfig(); } };
+  $("#rbxHookTest").onclick = async () => { await act("/api/roblox/webhook", {url: $("#rbxHookUrl").value});
+    setMsg($("#rbxHookMsg"), "Sending…", "info"); const r = await api("/api/roblox/webhook/test", {}); setMsg($("#rbxHookMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
+  $("#rbxNtfyTest").onclick = async () => { await rbxSave(); setMsg($("#rbxNtfyMsg"), "Sending…", "info");
+    const r = await api("/api/roblox/ntfy/test", {}); setMsg($("#rbxNtfyMsg"), r.msg || r.error, r.ok ? "ok" : "err"); };
   $("#rbxStart").onclick = () => act("/api/roblox/start", {settings: rbxSettings()});
   $("#rbxStop").onclick = () => act("/api/roblox/stop", {});
+  $$('[data-act="rpause"]').forEach(b => b.onclick = () => act("/api/roblox/pause", {}));
+  $("#rbxWinFilter").oninput = e => { rbxWinFilter = e.target.value.trim().toLowerCase(); rbxRenderLog(); };
+  $("#rbxWinReset").onclick = () => resetWinLayout('.page[data-page="roblox"] .wins');
   $("#rbxClearFound").onclick = () => act("/api/roblox/clear_found", {}).then(() => { rbxLastFound = "\u0000"; });
   $("#rbxCopy").onclick = () => copy(rbxFoundList.join("\n"), $("#rbxCopy"));
   $("#rbxExport").onclick = () => rbxFoundList.length ? downloadBlob(rbxFoundList.join("\n") + "\n", "roblox_usernames.txt", "text/plain") : toast("No names yet");
@@ -2071,7 +2251,7 @@ function wireRoblox(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "rtaken" || k === "rsys" || k === "rerr") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
+    if (k === "rtaken" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
   });
 }
 async function copy(text, btn){
@@ -2166,7 +2346,7 @@ function wire(){
   $$(".cat-modal").forEach(d => {
     d.querySelector("[data-close]").onclick = () => d.close();
     d.addEventListener("click", e => { if (e.target === d) d.close(); });   // click the backdrop to close
-    d.addEventListener("close", updateCards);
+    d.addEventListener("close", () => { updateCards(); if (typeof rbxUpdateCards === "function") rbxUpdateCards(); });
   });
   // webhook
   $("#hookSave").onclick = async () => { const r = await act("/api/webhook", {url: $("#hookUrl").value}, "Webhook saved");
@@ -2875,9 +3055,10 @@ boot();
 <script>
 // ---------- Scan page windows: drag a window's title bar to rearrange them.
 // The layout (order, heights, full-width) is remembered on this PC; "Reset layout" puts it back.
-(function winLayout(){
-  const grid = document.querySelector('.page[data-page="home"] .wins'); if (!grid) return;
-  const KEY = "pt_win_layout_v1", MIN_H = 120, MAX_H = 1000, DEF_H = 300;
+const WIN_LAYOUTS = {};
+function winLayout(gridSel, key){
+  const grid = document.querySelector(gridSel); if (!grid) return;
+  const KEY = key, MIN_H = 120, MAX_H = 1000, DEF_H = 300;
   const wins = () => [...grid.querySelectorAll(":scope > .win")];
   const body = w => w.querySelector(".log, .list");
   const root = document.documentElement;
@@ -2948,9 +3129,15 @@ boot();
 
   // --- remember / reset
   apply(load());
-  const reset = document.getElementById("winReset");
-  if (reset) reset.onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} flip(null, () => apply(null)); if (typeof toast === "function") toast("Window layout reset"); };
-})();
+  WIN_LAYOUTS[gridSel] = () => { try { localStorage.removeItem(KEY); } catch (e) {} flip(null, () => apply(null)); };
+}
+function resetWinLayout(gridSel){
+  const fn = WIN_LAYOUTS[gridSel]; if (!fn) return;
+  fn(); if (typeof toast === "function") toast("Window layout reset");
+}
+winLayout('.page[data-page="home"] .wins', "pt_win_layout_v1");
+winLayout('.page[data-page="roblox"] .wins', "pt_rbx_win_layout_v1");
+document.getElementById("winReset")?.addEventListener("click", () => resetWinLayout('.page[data-page="home"] .wins'));
 </script>
 <script>
 // The Pro Tool logo (models/logo.glb), polished silver, turning slowly in the middle of the app.

@@ -30,6 +30,14 @@ fn send(topic: &str, title: &str, body: &str, priority: &str, tags: &str) -> Res
     }
 }
 
+/// Sends a test notification and reports how it went, for both the Discord and Roblox webhook pages.
+pub fn test_send(topic: &str) -> Value {
+    match send(topic, "Pro Tool", "Test notification - this is what a found name will look like.", "default", "white_check_mark") {
+        Ok(()) => json!({"ok": true, "msg": "Sent. Check your phone."}),
+        Err(e) => json!({"ok": false, "msg": format!("Couldn't send it: {e}")}),
+    }
+}
+
 /// The /api/ntfy* requests. None = not one of these paths.
 pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
     if path != "/api/ntfy/test" {
@@ -44,10 +52,7 @@ pub fn handle(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Res
             return Err(plan_err("Phone notifications", "Topic names can only have letters, numbers, - and _."));
         }
         let _ = body;
-        match send(&topic, "Pro Tool", "Test notification - this is what a found name will look like.", "default", "white_check_mark") {
-            Ok(()) => Ok(json!({"ok": true, "msg": "Sent. Check your phone."})),
-            Err(e) => Ok(json!({"ok": false, "msg": format!("Couldn't send it: {e}")})),
-        }
+        Ok(test_send(&topic))
     })())
 }
 
