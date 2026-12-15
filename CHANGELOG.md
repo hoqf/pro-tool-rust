@@ -1,5 +1,8 @@
 # Changelog
 
+## build 20 - 2026-12-15
+- Added a Minecraft username checker as its own app, with full Scan/Search parity and its own separate webhook
+
 ## build 19 - 2026-12-15
 - Roblox: Scan/Search parity with Discord, and its own separate webhook settings
 
