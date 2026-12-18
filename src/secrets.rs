@@ -50,6 +50,7 @@ pub struct Secrets {
     pub hook: String,
     pub rbx_hook: String,
     pub mc_hook: String,
+    pub tt_hook: String,
     pub accounts: Vec<Account>,
     /// token -> why it stopped working (also covers a pasted token that isn't saved)
     pub bad_why: std::collections::HashMap<String, String>,
@@ -88,6 +89,9 @@ impl Secrets {
         }
         if let Some(Value::String(enc)) = d.get("mc_hook_enc") {
             s.mc_hook = unprotect(enc).unwrap_or_default();
+        }
+        if let Some(Value::String(enc)) = d.get("tt_hook_enc") {
+            s.tt_hook = unprotect(enc).unwrap_or_default();
         }
         // "remember" is on unless turned off; it isn't written to the file until changed, so the default counts too
         let remember = d.get("remember_token").map(truthy).unwrap_or(true);
@@ -134,6 +138,8 @@ impl Secrets {
         let Ok(rbx_hook_enc) = rbx_hook_enc else { return };
         let mc_hook_enc = if self.mc_hook.is_empty() { Ok(String::new()) } else { protect(&self.mc_hook) };
         let Ok(mc_hook_enc) = mc_hook_enc else { return };
+        let tt_hook_enc = if self.tt_hook.is_empty() { Ok(String::new()) } else { protect(&self.tt_hook) };
+        let Ok(tt_hook_enc) = tt_hook_enc else { return };
         if remember {
             if !self.token.is_empty() {
                 let Ok(t) = protect(&self.token) else { return };
@@ -150,6 +156,7 @@ impl Secrets {
         ch.insert("hook_enc".into(), Value::String(hook_enc));
         ch.insert("rbx_hook_enc".into(), Value::String(rbx_hook_enc));
         ch.insert("mc_hook_enc".into(), Value::String(mc_hook_enc));
+        ch.insert("tt_hook_enc".into(), Value::String(tt_hook_enc));
         ch.insert("token_enc".into(), Value::String(token_enc));
         ch.insert("accounts".into(), Value::Array(accounts));
         store.patch(ch);
@@ -223,6 +230,7 @@ impl Secrets {
             "hook": self.hook,
             "rbx_hook": self.rbx_hook,
             "mc_hook": self.mc_hook,
+            "tt_hook": self.tt_hook,
             "active": self.active_index(),
             "token_bad": self.bad_why.get(&self.token).cloned().unwrap_or_default(),
             "accounts": accounts,

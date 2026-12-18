@@ -23,6 +23,7 @@ pub struct App {
     pub scan: crate::scan::Scan,
     pub roblox: crate::roblox::Roblox,
     pub minecraft: crate::minecraft::Minecraft,
+    pub tiktok: crate::tiktok::TikTok,
 }
 
 pub type Shared = Arc<App>;
@@ -120,6 +121,12 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::minecraft::snapshot(app, since))
             }
             "/api/minecraft/results" => minecraft_results(req, app, &query),
+            "/api/tiktok/config" => respond_json(req, 200, &tiktok_config(app)),
+            "/api/tiktok/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::tiktok::snapshot(app, since))
+            }
+            "/api/tiktok/results" => tiktok_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -238,6 +245,21 @@ fn minecraft_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn tiktok_config(app: &App) -> Value {
+    json!({"settings": crate::tiktok::settings(app), "signup_url": "https://www.tiktok.com/signup", "unofficial": true})
+}
+
+fn tiktok_results(req: Request, app: &App, query: &str) {
+    let names = crate::tiktok::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"tiktok_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -247,7 +269,7 @@ fn count_lines(path: &std::path::Path) -> usize {
 fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
         .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
-        .or_else(|| crate::minecraft::handle(path, body, app)) {
+        .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {
