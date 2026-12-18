@@ -1,5 +1,8 @@
 # Changelog
 
+## build 21 - 2026-12-17
+- Added a TikTok username checker (unofficial, checks the public profile page since TikTok has no signup API)
+
 ## build 20 - 2026-12-15
 - Added a Minecraft username checker as its own app, with full Scan/Search parity and its own separate webhook
 
