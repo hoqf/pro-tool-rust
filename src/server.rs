@@ -9,7 +9,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 pub const CREDIT: &str = "Based on DSV by suenerve (github.com/suenerve/DSV) - non-commercial use";
 pub const APP_VERSION: &str = "";   // the version name people see ("" = none)
-pub const APP_BUILD: u64 = 22;       // hidden update number; only this decides "update available"
+pub const APP_BUILD: u64 = 23;       // hidden update number; only this decides "update available"
 
 const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 

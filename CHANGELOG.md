@@ -1,5 +1,8 @@
 # Changelog
 
+## build 23 - 2026-12-22
+- Riot checker: search for words (Must contain / Real words / Word builder / Describe), same as the other apps; also fixes those cards never updating on the TikTok page
+
 ## build 22 - 2026-12-22
 - Added a Riot username+tag checker (official Riot account API, needs a free Riot Developer API key)
 
