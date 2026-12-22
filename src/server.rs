@@ -24,6 +24,7 @@ pub struct App {
     pub roblox: crate::roblox::Roblox,
     pub minecraft: crate::minecraft::Minecraft,
     pub tiktok: crate::tiktok::TikTok,
+    pub riot: crate::riot::Riot,
 }
 
 pub type Shared = Arc<App>;
@@ -127,6 +128,12 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::tiktok::snapshot(app, since))
             }
             "/api/tiktok/results" => tiktok_results(req, app, &query),
+            "/api/riot/config" => respond_json(req, 200, &riot_config(app)),
+            "/api/riot/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::riot::snapshot(app, since))
+            }
+            "/api/riot/results" => riot_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -260,6 +267,23 @@ fn tiktok_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn riot_config(app: &App) -> Value {
+    let key = app.secrets.lock().unwrap_or_else(|e| e.into_inner());
+    json!({"settings": crate::riot::settings(app), "signup_url": "https://www.riotgames.com/en/signup",
+           "key_set": !key.riot_key.is_empty(), "key_tail": crate::secrets::tail(&key.riot_key)})
+}
+
+fn riot_results(req: Request, app: &App, query: &str) {
+    let names = crate::riot::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"riot_ids.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -269,7 +293,8 @@ fn count_lines(path: &std::path::Path) -> usize {
 fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Value, PlanError>> {
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
         .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
-        .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app)) {
+        .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
+        .or_else(|| crate::riot::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

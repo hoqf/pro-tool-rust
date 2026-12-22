@@ -21,6 +21,8 @@ pub struct Paths {
     pub mc_checked: PathBuf,
     pub tt_results: PathBuf,
     pub tt_checked: PathBuf,
+    pub rt_results: PathBuf,
+    pub rt_checked: PathBuf,
 }
 
 impl Paths {
@@ -39,6 +41,8 @@ impl Paths {
             mc_checked: dir.join("minecraft_checked.txt"),
             tt_results: dir.join("tiktok_usernames.txt"),
             tt_checked: dir.join("tiktok_checked.txt"),
+            rt_results: dir.join("riot_ids.txt"),
+            rt_checked: dir.join("riot_checked.txt"),
             dir,
         }
     }
