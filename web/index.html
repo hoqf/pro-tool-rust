@@ -1635,6 +1635,10 @@ footer{background:rgba(5,5,5,.6)}
       <div class="cat-grid">
         <button type="button" class="cat-card" data-cat="rtlen"><span class="cat-title">Length</span><span class="cat-sum" id="rt-sum-rtlen"></span></button>
         <button type="button" class="cat-card" data-cat="rtchars"><span class="cat-title">Characters</span><span class="cat-sum" id="rt-sum-rtchars"></span></button>
+        <button type="button" class="cat-card" data-cat="must"><span class="cat-title">Must contain</span><span class="cat-sum" id="rt-sum-must"></span></button>
+        <button type="button" class="cat-card" data-cat="words"><span class="cat-title">Real words</span><span class="cat-sum" id="rt-sum-words"></span></button>
+        <button type="button" class="cat-card" data-cat="builder"><span class="cat-title">Word builder</span><span class="cat-sum" id="rt-sum-builder"></span></button>
+        <button type="button" class="cat-card" data-cat="describe"><span class="cat-title">Describe the names</span><span class="cat-sum" id="rt-sum-describe"></span></button>
         <button type="button" class="cat-card" data-cat="rttag"><span class="cat-title">Tag &amp; region</span><span class="cat-sum" id="rt-sum-rttag"></span></button>
         <button type="button" class="cat-card" data-cat="rtspeed"><span class="cat-title">Speed</span><span class="cat-sum" id="rt-sum-rtspeed"></span></button>
         <button type="button" class="cat-card" data-cat="rtstop"><span class="cat-title">Stopping</span><span class="cat-sum" id="rt-sum-rtstop"></span></button>
@@ -2077,7 +2081,8 @@ function fillSettings(){
 function updateCards(){
   if (typeof S !== "object" || !S) return;
   const set = (id, text, active) => {
-    for (const el of [document.getElementById("sum-" + id), document.getElementById("rbx-sum-" + id), document.getElementById("mc-sum-" + id)]) {
+    for (const el of [document.getElementById("sum-" + id), document.getElementById("rbx-sum-" + id), document.getElementById("mc-sum-" + id),
+                      document.getElementById("tt-sum-" + id), document.getElementById("rt-sum-" + id)]) {
       if (!el) continue;
       el.textContent = text; el.closest(".cat-card").classList.toggle("active", !!active);
     }

@@ -241,9 +241,11 @@ fn rating_range(cfg: &Map<String, Value>) -> Option<(u32, u32)> {
     if (lo, hi) == (0, 10) { None } else { Some((lo as u32, hi as u32)) }
 }
 
-/// Game name only (3-16 alphanumeric, Riot's own limit). No "must contain" / dictionary / word builder
-/// here - those produce underscores and periods, which aren't valid in a Riot game name.
-fn build_plan(cfg: &Map<String, Value>) -> Result<Plan, PlanError> {
+/// Game name (3-16 alphanumeric, Riot's own limit). Must contain / Real words / Word builder are
+/// shared with Discord - the same "what kind of names" settings used by every app - but since those
+/// can produce underscores and periods (not valid in a Riot game name), both the typed "must contain"
+/// text and anything Real words / Word builder generate are filtered down to letters/digits only.
+fn build_plan(app: &App, cfg: &Map<String, Value>) -> Result<Plan, PlanError> {
     let bad = || plan_err("Invalid input", "Lengths and 'stop after' must be numbers.");
     let lo: i64 = s(cfg, "min").trim().parse().map_err(|_| bad())?;
     let hi: i64 = s(cfg, "max").trim().parse().map_err(|_| bad())?;
@@ -263,11 +265,54 @@ fn build_plan(cfg: &Map<String, Value>) -> Result<Plan, PlanError> {
     if chars.is_empty() {
         return Err(plan_err("No characters", "Turn on at least one character type."));
     }
+    let shared = app.store.merged();            // Must contain / Real words / Word builder (shared with Discord)
+    let mut must = String::new();
+    let raw = s(&shared, "must").trim();
+    if !raw.is_empty() {
+        must = crate::names::fold_text(raw).ok_or_else(|| plan_err("Must contain", "That text can only use letters a-z (accents are removed), digits, _ and . (no two periods in a row)."))?;
+        if !must.bytes().all(|c| chars.contains(&c)) {
+            return Err(plan_err("Must contain", "Riot game names are letters and digits only - '_' and '.' can't be used here."));
+        }
+        if must.len() > hi as usize {
+            return Err(plan_err("Must contain", format!("'{must}' has {} characters, which is longer than your max length ({hi}).", must.len())));
+        }
+    }
+    let place = s(&shared, "place").to_string();
     let (lo, hi) = (lo as usize, hi as usize);
-    Ok(Plan { lo, hi, tot_lo: lo, tot_hi: hi, chars, place: "any".into(),
-              sequential: s(cfg, "mode") == "shortest", skip_known: b(cfg, "skip_known"),
-              dmin, dmax, delay: (dmin + dmax) / 2.0, stop_after: stop_after as u64,
-              rating: rating_range(cfg), ..Default::default() })
+    let (mut wmin, mut wmax) = (1, 1);
+    let mut words = None;
+    let (dict_on, build_on) = (!s(&shared, "dict_lang").is_empty(), b(&shared, "build_on"));
+    if dict_on || build_on {
+        let e = || plan_err("Words per name", "Words per name must be whole numbers.");
+        wmin = s(&shared, "wmin").trim().parse::<usize>().map_err(|_| e())?;
+        wmax = s(&shared, "wmax").trim().parse::<usize>().map_err(|_| e())?;
+        if !(1 <= wmin && wmin <= wmax) {
+            return Err(plan_err("Words per name", "Words per name must satisfy 1 <= from <= to."));
+        }
+        if dict_on {
+            let pool = crate::scan::dict_words(app, &shared).map_err(|e| plan_err("Dictionary", e))?;
+            let skip_must = if build_on { "" } else { must.as_str() };
+            words = Some(pool.iter().filter(|w| w.len() <= hi && w.as_str() != skip_must && w.bytes().all(|c| chars.contains(&c))).cloned().collect::<Vec<_>>());
+        }
+        if build_on {
+            let (built, _nbase) = crate::scan::built_words(&shared, lo, hi, &must, &[], words.as_deref())?;
+            words = Some(built.into_iter().filter(|w| w.bytes().all(|c| chars.contains(&c))).collect());
+            (wmin, wmax) = (1, 1);
+            must.clear();
+        }
+        if words.as_ref().is_some_and(Vec::is_empty) {
+            return Err(plan_err("Nothing to search", "None of those words are letters/digits only, which is all a Riot game name can use."));
+        }
+    }
+    let mut p = Plan { lo, hi, tot_lo: lo, tot_hi: hi, chars, place, words, wmin, wmax, must,
+                       sequential: s(cfg, "mode") == "shortest" && !build_on, skip_known: b(cfg, "skip_known"),
+                       dmin, dmax, delay: (dmin + dmax) / 2.0, stop_after: stop_after as u64,
+                       ..Default::default() };
+    p.rating = rating_range(cfg);
+    if count_names(&p) == 0.0 {
+        return Err(plan_err("Nothing to search", "These settings can't produce any names. Check the lengths, character types, words per name and 'must contain' text."));
+    }
+    Ok(p)
 }
 
 /// The tag to use for this run: a typed tag (3-5 alphanumeric), or one picked at random if left blank.
@@ -503,7 +548,7 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
     let region = s(&cfg, "region").to_string();
     let mut p = match list {
         Some(l) => list_plan(l),
-        None => build_plan(&cfg)?,
+        None => build_plan(app, &cfg)?,
     };
     p.results_file = app.store.paths.rt_results.clone();
     let total = count_names(&p);
