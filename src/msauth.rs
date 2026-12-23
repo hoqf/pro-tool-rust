@@ -29,13 +29,32 @@ fn urlencode(s: &str) -> String {
     out
 }
 
-/// Pulls `code=...` out of the blank redirect page's URL. None if it isn't there (cancelled, or
-/// Microsoft sent back an error instead).
+fn urldecode(s: &str) -> String {
+    let b = s.bytes().collect::<Vec<_>>();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(byte) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(byte);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Pulls `code=...` out of the blank redirect page's URL, percent-decoded (the raw URL still has
+/// it escaped, and re-escaping an already-escaped code when it's sent back is what makes Microsoft
+/// reject it as invalid). None if it isn't there (cancelled, or Microsoft sent back an error instead).
 pub fn extract_code(url: &str) -> Option<String> {
     if !url.starts_with(REDIRECT_URI) {
         return None;
     }
-    url.split('?').nth(1)?.split('&').find_map(|p| p.strip_prefix("code=").map(String::from))
+    url.split('?').nth(1)?.split('&').find_map(|p| p.strip_prefix("code=").map(urldecode))
 }
 
 fn form(pairs: &[(&str, &str)]) -> String {
@@ -133,6 +152,7 @@ mod tests {
     #[test]
     fn extracts_the_code_from_a_real_redirect() {
         assert_eq!(extract_code("https://login.live.com/oauth20_desktop.srf?code=M.abc123&lc=1033"), Some("M.abc123".into()));
+        assert_eq!(extract_code("https://login.live.com/oauth20_desktop.srf?code=M.C1%2Bfoo%3D%3D&lc=1033"), Some("M.C1+foo==".into()));
         assert_eq!(extract_code("https://login.live.com/oauth20_desktop.srf?error=access_denied"), None);
         assert_eq!(extract_code("https://login.live.com/oauth20_authorize.srf?display=touch"), None);
     }
