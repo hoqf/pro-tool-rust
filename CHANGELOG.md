@@ -1,5 +1,8 @@
 # Changelog
 
+## build 42 - 2026-12-23
+- Hard window border - only the middle column scrolls
+
 ## build 41 - 2026-12-23
 - Scan button and settings gear share a row, fix sidebar page list gap
 
