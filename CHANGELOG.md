@@ -1,5 +1,8 @@
 # Changelog
 
+## build 35 - 2026-12-22
+- Spinning heartagram, outlined tabs, list-style Personalization
+
 ## build 34 - 2026-12-22
 - Bigger window for now
 
