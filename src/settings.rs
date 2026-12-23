@@ -27,6 +27,10 @@ pub struct Paths {
     pub xb_checked: PathBuf,
     pub ps_results: PathBuf,
     pub ps_checked: PathBuf,
+    pub x_results: PathBuf,
+    pub x_checked: PathBuf,
+    pub dv_results: PathBuf,
+    pub dv_checked: PathBuf,
 }
 
 impl Paths {
@@ -51,6 +55,10 @@ impl Paths {
             xb_checked: dir.join("xbox_checked.txt"),
             ps_results: dir.join("psn_online_ids.txt"),
             ps_checked: dir.join("psn_checked.txt"),
+            x_results: dir.join("x_usernames.txt"),
+            x_checked: dir.join("x_checked.txt"),
+            dv_results: dir.join("discord_vanity_codes.txt"),
+            dv_checked: dir.join("discord_vanity_checked.txt"),
             dir,
         }
     }

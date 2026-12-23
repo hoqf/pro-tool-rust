@@ -27,6 +27,8 @@ pub struct App {
     pub riot: crate::riot::Riot,
     pub xbox: crate::xbox::Xbox,
     pub psn: crate::psn::Psn,
+    pub x: crate::x::X,
+    pub dv: crate::discord_vanity::DiscordVanity,
 }
 
 pub type Shared = Arc<App>;
@@ -149,6 +151,18 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::psn::snapshot(app, since))
             }
             "/api/psn/results" => psn_results(req, app, &query),
+            "/api/x/config" => respond_json(req, 200, &x_config(app)),
+            "/api/x/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::x::snapshot(app, since))
+            }
+            "/api/x/results" => x_results(req, app, &query),
+            "/api/dv/config" => respond_json(req, 200, &dv_config(app)),
+            "/api/dv/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::discord_vanity::snapshot(app, since))
+            }
+            "/api/dv/results" => dv_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -329,6 +343,36 @@ fn psn_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn x_config(app: &App) -> Value {
+    json!({"settings": crate::x::settings(app), "signup_url": "https://x.com/i/flow/signup", "unofficial": true})
+}
+
+fn x_results(req: Request, app: &App, query: &str) {
+    let names = crate::x::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"x_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
+fn dv_config(app: &App) -> Value {
+    json!({"settings": crate::discord_vanity::settings(app), "unofficial": true})
+}
+
+fn dv_results(req: Request, app: &App, query: &str) {
+    let names = crate::discord_vanity::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"discord_vanity_codes.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -340,7 +384,8 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
         .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
         .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
         .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app))
-        .or_else(|| crate::psn::handle(path, body, app)) {
+        .or_else(|| crate::psn::handle(path, body, app)).or_else(|| crate::x::handle(path, body, app))
+        .or_else(|| crate::discord_vanity::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {
