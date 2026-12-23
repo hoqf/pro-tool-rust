@@ -58,6 +58,7 @@ const ASSETS: &[Asset] = &[
     Asset { path: "icons/icon-180.png", body: include_bytes!("../web/icons/icon-180.png"), mime: "image/png" },
     Asset { path: "icons/icon-192.png", body: include_bytes!("../web/icons/icon-192.png"), mime: "image/png" },
     Asset { path: "icons/icon-512.png", body: include_bytes!("../web/icons/icon-512.png"), mime: "image/png" },
+    Asset { path: "assets/bg.jpg", body: include_bytes!("../web/assets/bg.jpg"), mime: "image/jpeg" },
 ];
 
 // ------------------------------------------------------------------ serving

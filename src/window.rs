@@ -135,8 +135,8 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
     let window = WindowBuilder::new()
         .with_title("Pro Tool")
         .with_decorations(false)
-        .with_inner_size(LogicalSize::new(1440.0, 920.0))
-        .with_min_inner_size(LogicalSize::new(980.0, 640.0))
+        .with_inner_size(LogicalSize::new(736.0, 414.0))
+        .with_min_inner_size(LogicalSize::new(736.0, 414.0))
         .build(&event_loop)
         .map_err(|e| e.to_string())?;
 

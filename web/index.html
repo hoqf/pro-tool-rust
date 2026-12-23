@@ -373,10 +373,6 @@ html.in-app #titlebar{display:flex;position:fixed;top:0;left:0;right:0;height:34
 html.maxed .tb-btns .i-max{display:none}
 html.maxed .tb-btns .i-res{display:block}
 .rz{position:fixed;z-index:500}
-.rz-n,.rz-s{left:10px;right:10px;height:5px;cursor:ns-resize}
-.rz-n{top:0} .rz-s{bottom:0}
-.rz-e,.rz-w{top:10px;bottom:10px;width:5px;cursor:ew-resize}
-.rz-e{right:0} .rz-w{left:0}
 .rz-ne,.rz-nw,.rz-se,.rz-sw{width:12px;height:12px}
 .rz-ne{top:0;right:0;cursor:nesw-resize} .rz-sw{bottom:0;left:0;cursor:nesw-resize}
 .rz-nw{top:0;left:0;cursor:nwse-resize} .rz-se{bottom:0;right:0;cursor:nwse-resize}
@@ -447,6 +443,7 @@ main{padding-bottom:64px}
   --term-bg:#0a0d0e; --term-panel:#0e1213; --term-field:#0b0f10;
   --term-border:#1f3336; --term-border-hi:#2a4549;
   --cy:#e8e8e8; --cy-dim:#3a3a3a; --dim:#5a6a6c;
+  --app-bg-panel:rgba(14,18,19,.82);   /* sidebar, main and results panel: one shared color, translucent over the window background */
 }
 body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-size:14px}
 #stars,#spot,#logo3d{display:none!important}
@@ -492,7 +489,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 /* ---------- left panel: platform switcher + this platform's tabs, replacing the top nav bar ---------- */
 .shell{display:flex;align-items:stretch;gap:0;margin:0;padding:0;min-height:100vh}
 #sidebar{position:sticky;top:0;flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
-  background:var(--term-panel);border:0;border-right:1px solid var(--term-border);border-radius:0;padding:10px;height:100vh;overflow:auto}
+  background:var(--app-bg-panel);border:0;border-right:1px solid var(--term-border);border-radius:0;padding:10px;height:100vh;overflow:auto}
 #sidebar .sb-title{font:700 12px var(--mono);letter-spacing:.08em;color:var(--dim);padding:4px 6px;text-transform:uppercase}
 #sidebar .sb-apps{display:flex;flex-direction:column;gap:2px}
 #sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
@@ -507,7 +504,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-ctl .status{justify-content:flex-start}
 #sidebar .sb-ctl #runBtn{width:100%}
 #sidebar .sb-ctl .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
-.shell main{flex:1;min-width:0;margin:0;padding:0 16px 48px}
+.shell main{flex:1;min-width:0;margin:0;padding:0 16px 48px;background:var(--app-bg-panel)}
 .shell header.glass-bar{display:none}
 /* the per-platform tab row: a static horizontal bar at the top of the content, same slots in the same order on every platform */
 #nav.tabbar{display:flex;flex-direction:row;gap:2px;
@@ -521,7 +518,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #nav.tabbar .nav-badge{margin-left:4px}
 /* results: a standing panel on the far right, logo at its top, always showing the active platform's live feed */
 #resultsRail{position:sticky;top:0;flex:none;width:380px;margin:0;display:flex;flex-direction:column;
-  background:var(--term-panel);border:0;border-left:1px solid var(--term-border);border-radius:0;height:100vh;overflow:hidden}
+  background:var(--app-bg-panel);border:0;border-left:1px solid var(--term-border);border-radius:0;height:100vh;overflow:hidden}
 #resultsRail .rail-head{flex:none;padding:10px 14px;border-bottom:1px solid var(--term-border);
   font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text);text-align:right}
 #resultsRail .rail-body{display:none;flex-direction:column;min-height:0;flex:1;padding:10px}
@@ -597,7 +594,7 @@ html.no-glass .glass{backdrop-filter:none!important;-webkit-backdrop-filter:none
   --bg0:#000; --bg1:#0c0c0c; --bg2:#080808; --border:#1f1f1f; --chip:#141414; --chip-h:#1c1c1c; --glass:#0a0a0a;
   --text:#e6e6e6; --muted:#8a8a8a; --ok:#86c99a; --err:#d98c8c; --warn:#cdb37a;
 }
-body{background:#000!important;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('assets/bg.jpg') center/cover no-repeat fixed,#000!important;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
 #stars,#spot,#intro,.spark,.logo-wrap .ring,#bootCv{display:none!important}
 #boot.run{background:#000}
 .glass,header.glass-bar,.panel,.win,.stat{background:#0c0c0c!important;border:1px solid #1f1f1f!important;
@@ -5051,7 +5048,7 @@ function fx(){
       try { await window.pywebview.api.resize_to(w.w, w.h, w.edge); } catch (e) {}
       busy = false; push();
     };
-    ["n", "s", "e", "w", "ne", "nw", "se", "sw"].forEach(edge => {
+    ["ne", "nw", "se", "sw"].forEach(edge => {   // corner-only: the window only resizes diagonally
       const z = document.createElement("div"); z.className = "rz rz-" + edge; z.dataset.edge = edge;
       z.onpointerdown = e => {
         if (document.documentElement.classList.contains("maxed") || !window.pywebview) return;
@@ -5067,8 +5064,8 @@ function fx(){
         if (!drag) return;
         const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
         want = {edge: drag.edge,
-                w: Math.max(980, drag.w + (drag.edge.includes("e") ? dx : drag.edge.includes("w") ? -dx : 0)),
-                h: Math.max(640, drag.h + (drag.edge.includes("s") ? dy : drag.edge.includes("n") ? -dy : 0))};
+                w: Math.max(736, drag.w + (drag.edge.includes("e") ? dx : drag.edge.includes("w") ? -dx : 0)),
+                h: Math.max(414, drag.h + (drag.edge.includes("s") ? dy : drag.edge.includes("n") ? -dy : 0))};
         push();
       };
       z.onpointerup = z.onpointercancel = () => { drag = null; };
