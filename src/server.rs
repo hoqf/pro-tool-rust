@@ -26,6 +26,7 @@ pub struct App {
     pub tiktok: crate::tiktok::TikTok,
     pub riot: crate::riot::Riot,
     pub xbox: crate::xbox::Xbox,
+    pub psn: crate::psn::Psn,
 }
 
 pub type Shared = Arc<App>;
@@ -141,6 +142,12 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::xbox::snapshot(app, since))
             }
             "/api/xbox/results" => xbox_results(req, app, &query),
+            "/api/psn/config" => respond_json(req, 200, &psn_config(app)),
+            "/api/psn/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::psn::snapshot(app, since))
+            }
+            "/api/psn/results" => psn_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -306,6 +313,21 @@ fn xbox_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn psn_config(app: &App) -> Value {
+    json!({"settings": crate::psn::settings(app)})
+}
+
+fn psn_results(req: Request, app: &App, query: &str) {
+    let names = crate::psn::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"psn_online_ids.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -316,7 +338,8 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
         .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
         .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
-        .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app)) {
+        .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app))
+        .or_else(|| crate::psn::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

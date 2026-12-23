@@ -25,6 +25,8 @@ pub struct Paths {
     pub rt_checked: PathBuf,
     pub xb_results: PathBuf,
     pub xb_checked: PathBuf,
+    pub ps_results: PathBuf,
+    pub ps_checked: PathBuf,
 }
 
 impl Paths {
@@ -47,6 +49,8 @@ impl Paths {
             rt_checked: dir.join("riot_checked.txt"),
             xb_results: dir.join("xbox_gamertags.txt"),
             xb_checked: dir.join("xbox_checked.txt"),
+            ps_results: dir.join("psn_online_ids.txt"),
+            ps_checked: dir.join("psn_checked.txt"),
             dir,
         }
     }
