@@ -1,5 +1,8 @@
 # Changelog
 
+## build 39 - 2026-12-22
+- Platform tabs turn into their own settings in the sidebar
+
 ## build 38 - 2026-12-22
 - Pin the scan button and settings gear to the sidebar's bottom left
 
