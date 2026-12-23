@@ -1,5 +1,8 @@
 # Changelog
 
+## build 31 - 2026-12-22
+- Tabs always in the same spot, every platform
+
 ## build 30 - 2026-12-22
 - Sidebar and results panel now run the full window height, edge to edge
 
