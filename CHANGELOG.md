@@ -1,5 +1,8 @@
 # Changelog
 
+## build 30 - 2026-12-22
+- Sidebar and results panel now run the full window height, edge to edge
+
 ## build 29 - 2026-12-22
 - Results now stand in a fixed panel on the right, always visible; removed the top bar (controls moved into the sidebar, logo now tops the results panel); switched from cyan to a black/white/gray theme
 
