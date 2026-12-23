@@ -1,5 +1,8 @@
 # Changelog
 
+## build 34 - 2026-12-22
+- Bigger window for now
+
 ## build 33 - 2026-12-22
 - Fully transparent panels, window no longer resizes
 
