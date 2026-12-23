@@ -1,5 +1,8 @@
 # Changelog
 
+## build 43 - 2026-12-23
+- Match platform list to settings style, drop Reset layout, smooth transitions
+
 ## build 42 - 2026-12-23
 - Hard window border - only the middle column scrolls
 
