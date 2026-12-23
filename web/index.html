@@ -446,7 +446,7 @@ main{padding-bottom:64px}
   --mono:"Cascadia Mono","Consolas","Courier New",monospace;
   --term-bg:#0a0d0e; --term-panel:#0e1213; --term-field:#0b0f10;
   --term-border:#1f3336; --term-border-hi:#2a4549;
-  --cy:#5ee6ea; --cy-dim:#2d6568; --dim:#5a6a6c;
+  --cy:#e8e8e8; --cy-dim:#3a3a3a; --dim:#5a6a6c;
 }
 body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-size:14px}
 #stars,#spot,#logo3d{display:none!important}
@@ -510,13 +510,31 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-tabs button.on{color:var(--cy);background:var(--term-field)}
 #sidebar .sb-tabs button .tip{position:static;opacity:1;background:none;border:0;padding:0;margin:0;color:inherit;transform:none;pointer-events:none}
 #sidebar .nav-badge{margin-left:auto}
-.shell main{flex:1;min-width:0;max-width:980px;margin:0 0 0 16px;padding:0 0 48px}
+#sidebar .sb-ctl{display:flex;flex-direction:column;gap:8px}
+#sidebar .sb-ctl .test-badge{align-self:flex-start}
+#sidebar .sb-ctl .status{justify-content:flex-start}
+#sidebar .sb-ctl #runBtn{width:100%}
+#sidebar .sb-ctl .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
+.shell main{flex:1;min-width:0;margin:0 0 0 16px;padding:0 0 48px}
 .shell header.glass-bar{display:none}
+/* results: a standing panel on the far right, logo at its top, always showing the active platform's live feed */
+#resultsRail{position:sticky;top:14px;flex:none;width:380px;margin-left:16px;display:flex;flex-direction:column;
+  background:var(--term-panel);border:1px solid var(--term-border);border-radius:3px;max-height:calc(100vh - 28px);overflow:hidden}
+#resultsRail .rail-head{flex:none;padding:10px 14px;border-bottom:1px solid var(--term-border);
+  font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text);text-align:right}
+#resultsRail .rail-body{display:none;flex-direction:column;min-height:0;flex:1;padding:10px}
+#resultsRail .rail-body.on{display:flex}
+#resultsRail .win{border:0!important;background:none!important;padding:0!important;display:flex;flex-direction:column;min-height:0;flex:1}
+#resultsRail .log{flex:1;min-height:0;height:auto!important}
+.wins{grid-template-columns:1fr}
 @media (max-width:980px){
   .shell{flex-direction:column;padding:10px}
   #sidebar{position:static;width:100%;max-height:none;flex-direction:row;flex-wrap:wrap}
   #sidebar .sb-apps,#sidebar .sb-tabs{flex-direction:row;flex-wrap:wrap}
+  #sidebar .sb-ctl{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
+  #sidebar .sb-ctl #runBtn{width:auto}
   .shell main{margin:12px 0 0}
+  #resultsRail{position:static;width:100%;max-height:420px;margin:12px 0 0}
 }
 </style>
 <style>
@@ -739,16 +757,6 @@ footer{background:rgba(5,5,5,.6)}
   </filter>
 </svg>
 <div class="app">
-  <header class="glass glass-bar" id="topbar">
-    <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
-    <div class="logo" aria-hidden="true">Pro Tool</div>
-    <div class="bar-r">
-      <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
-      <div class="status" id="status" data-k="idle"><i class="dot"></i><span class="txt">Idle</span></div>
-      <button class="btn primary" id="runBtn" data-act="start">Start scan</button>
-      <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    </div>
-  </header>
   <div id="navHist">
     <button id="navBack" type="button" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button id="navFwd" type="button" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -756,6 +764,14 @@ footer{background:rgba(5,5,5,.6)}
 
   <div class="shell">
   <aside id="sidebar">
+    <div class="sb-ctl">
+      <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
+      <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
+      <div class="status" id="status" data-k="idle"><i class="dot"></i><span class="txt">Idle</span></div>
+      <button class="btn primary" id="runBtn" data-act="start">Start scan</button>
+      <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <hr>
     <div>
       <div class="sb-title">Platform</div>
       <div class="sb-apps">
@@ -804,11 +820,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="winReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="results">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="cntResults">0</span>
-            <div class="btns"><button class="btn sm" id="copyFound">Copy available</button><button class="btn sm" data-clear="results">Clear</button></div></div>
-          <div class="log" id="resultsLog"></div>
-        </div>
         <div class="win glass" data-w="test" id="testWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="cntTest">0</span>
             <div class="btns"><div class="chips" id="testSort" title="Order"><button data-v="new" class="on">Newest</button><button data-v="best">Best rated</button></div>
@@ -1139,11 +1150,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="rbxWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="rbxresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rbxCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="rbxCopy">Copy available</button><button class="btn sm" id="rbxExport">Export .txt</button><button class="btn sm" id="rbxClearFound">Clear</button></div></div>
-          <div class="log" id="rbxResultsLog"></div>
-        </div>
         <div class="win glass" data-w="rbxtest" id="rbxTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="rbxCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="rtest">Clear</button></div></div>
@@ -1308,11 +1314,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="mcWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="mcresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="mcCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="mcCopy">Copy available</button><button class="btn sm" id="mcExport">Export .txt</button><button class="btn sm" id="mcClearFound">Clear</button></div></div>
-          <div class="log" id="mcResultsLog"></div>
-        </div>
         <div class="win glass" data-w="mctest" id="mcTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="mcCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="mtest">Clear</button></div></div>
@@ -1477,11 +1478,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="ttWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="ttresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="ttCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="ttCopy">Copy available</button><button class="btn sm" id="ttExport">Export .txt</button><button class="btn sm" id="ttClearFound">Clear</button></div></div>
-          <div class="log" id="ttResultsLog"></div>
-        </div>
         <div class="win glass" data-w="tttest" id="ttTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="ttCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="ttest">Clear</button></div></div>
@@ -1647,11 +1643,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="rtWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="rtresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rtCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="rtCopy">Copy available</button><button class="btn sm" id="rtExport">Export .txt</button><button class="btn sm" id="rtClearFound">Clear</button></div></div>
-          <div class="log" id="rtResultsLog"></div>
-        </div>
         <div class="win glass" data-w="rttest" id="rtTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="rtCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="rtest">Clear</button></div></div>
@@ -1832,11 +1823,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="xbWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="xbresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="xbCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="xbCopy">Copy available</button><button class="btn sm" id="xbExport">Export .txt</button><button class="btn sm" id="xbClearFound">Clear</button></div></div>
-          <div class="log" id="xbResultsLog"></div>
-        </div>
         <div class="win glass" data-w="xbtest" id="xbTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="xbCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="xbtest">Clear</button></div></div>
@@ -2009,11 +1995,6 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="psWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="psresults">
-          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="psCntResults">0</span>
-            <div class="btns"><button class="btn sm" id="psCopy">Copy available</button><button class="btn sm" id="psExport">Export .txt</button><button class="btn sm" id="psClearFound">Clear</button></div></div>
-          <div class="log" id="psResultsLog"></div>
-        </div>
         <div class="win glass" data-w="pstest" id="psTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="psCntTest">0</span>
             <div class="btns"><button class="btn sm" data-clear="pstest">Clear</button></div></div>
@@ -2221,6 +2202,58 @@ footer{background:rgba(5,5,5,.6)}
     </section>
 
   </main>
+  <aside id="resultsRail">
+    <div class="rail-head">Pro Tool</div>
+    <div class="rail-body on" data-app="discord">
+      <div class="win" data-w="results">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="cntResults">0</span>
+          <div class="btns"><button class="btn sm" id="copyFound">Copy available</button><button class="btn sm" data-clear="results">Clear</button></div></div>
+        <div class="log" id="resultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="roblox">
+      <div class="win" data-w="rbxresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rbxCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="rbxCopy">Copy available</button><button class="btn sm" id="rbxExport">Export .txt</button><button class="btn sm" id="rbxClearFound">Clear</button></div></div>
+        <div class="log" id="rbxResultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="minecraft">
+      <div class="win" data-w="mcresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="mcCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="mcCopy">Copy available</button><button class="btn sm" id="mcExport">Export .txt</button><button class="btn sm" id="mcClearFound">Clear</button></div></div>
+        <div class="log" id="mcResultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="tiktok">
+      <div class="win" data-w="ttresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="ttCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="ttCopy">Copy available</button><button class="btn sm" id="ttExport">Export .txt</button><button class="btn sm" id="ttClearFound">Clear</button></div></div>
+        <div class="log" id="ttResultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="riot">
+      <div class="win" data-w="rtresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rtCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="rtCopy">Copy available</button><button class="btn sm" id="rtExport">Export .txt</button><button class="btn sm" id="rtClearFound">Clear</button></div></div>
+        <div class="log" id="rtResultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="xbox">
+      <div class="win" data-w="xbresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="xbCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="xbCopy">Copy available</button><button class="btn sm" id="xbExport">Export .txt</button><button class="btn sm" id="xbClearFound">Clear</button></div></div>
+        <div class="log" id="xbResultsLog"></div>
+      </div>
+    </div>
+    <div class="rail-body" data-app="psn">
+      <div class="win" data-w="psresults">
+        <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="psCntResults">0</span>
+          <div class="btns"><button class="btn sm" id="psCopy">Copy available</button><button class="btn sm" id="psExport">Export .txt</button><button class="btn sm" id="psClearFound">Clear</button></div></div>
+        <div class="log" id="psResultsLog"></div>
+      </div>
+    </div>
+  </aside>
   </div>
 
 </div>
@@ -2414,6 +2447,7 @@ function show(tab){
   }
   if (!$(`.page[data-page="${tab}"]`)) tab = APPS[currentApp].home;
   $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === tab));
+  $$("#resultsRail .rail-body").forEach(d => d.classList.toggle("on", d.dataset.app === currentApp));
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   try { localStorage.setItem("dsv_tab", tab); } catch(e) {}
   window.scrollTo(0, 0);
