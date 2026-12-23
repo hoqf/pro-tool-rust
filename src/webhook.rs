@@ -93,6 +93,11 @@ pub fn dv_hooks(app: &App) -> Vec<String> {
     app.secrets.lock().unwrap_or_else(|e| e.into_inner()).dv_hook.split_whitespace().map(String::from).collect()
 }
 
+/// The Claude app's own, separate webhook URLs.
+pub fn cl_hooks(app: &App) -> Vec<String> {
+    app.secrets.lock().unwrap_or_else(|e| e.into_inner()).cl_hook.split_whitespace().map(String::from).collect()
+}
+
 pub fn check_hooks(urls: &[String]) -> Result<(), PlanError> {
     match urls.iter().find(|u| !is_webhook(u)) {
         Some(bad) => Err(plan_err("Webhook", format!("'{}' doesn't look like a Discord webhook URL. Each one should start with https://discord.com/api/webhooks/",
