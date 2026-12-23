@@ -1,5 +1,8 @@
 # Changelog
 
+## build 33 - 2026-12-22
+- Fully transparent panels, window no longer resizes
+
 ## build 32 - 2026-12-22
 - Dimmed background image, corner-only resize, one shared panel color
 
