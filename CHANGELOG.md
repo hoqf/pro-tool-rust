@@ -1,5 +1,8 @@
 # Changelog
 
+## build 50 - 2026-12-23
+- Add Claude handle checking as a new platform
+
 ## build 49 - 2026-12-23
 - Animate each newly checked name dropping into place
 
