@@ -1,5 +1,8 @@
 # Changelog
 
+## build 32 - 2026-12-22
+- Dimmed background image, corner-only resize, one shared panel color
+
 ## build 31 - 2026-12-22
 - Tabs always in the same spot, every platform
 
