@@ -1,5 +1,8 @@
 # Changelog
 
+## build 40 - 2026-12-23
+- Platform list swaps for its own pages, fix scan button overlap
+
 ## build 39 - 2026-12-22
 - Platform tabs turn into their own settings in the sidebar
 
