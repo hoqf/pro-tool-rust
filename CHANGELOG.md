@@ -1,5 +1,8 @@
 # Changelog
 
+## build 45 - 2026-12-23
+- Plain white list text, align platform and nav list text
+
 ## build 44 - 2026-12-23
 - Align platform list style with the nav list
 
