@@ -1,5 +1,8 @@
 # Changelog
 
+## build 37 - 2026-12-22
+- Base screen with the spinning logo; platforms open one combined settings page
+
 ## build 36 - 2026-12-22
 - Real 3D logo spinning in the title bar, instant pop-in for live results
 
