@@ -1,5 +1,8 @@
 # Changelog
 
+## build 29 - 2026-12-22
+- Results now stand in a fixed panel on the right, always visible; removed the top bar (controls moved into the sidebar, logo now tops the results panel); switched from cyan to a black/white/gray theme
+
 ## build 28 - 2026-12-22
 - CMD-style terminal redesign: left panel platform switcher, merged newest-first results, cyan accent theme, real platform logos, and fixes for a few username-generation edge cases
 
