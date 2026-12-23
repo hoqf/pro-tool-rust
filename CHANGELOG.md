@@ -1,5 +1,8 @@
 # Changelog
 
+## build 27 - 2026-12-22
+- New: PSN online ID checker - no sign-in needed, uses Sony's own account-creation check directly - same word search (Must contain / Real words / Word builder / Describe) as Riot/Xbox
+
 ## build 26 - 2026-12-22
 - Fix: Xbox sign-in could fail with a generic error because the token exchange was missing the scope field
 
