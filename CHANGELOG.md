@@ -1,5 +1,8 @@
 # Changelog
 
+## build 49 - 2026-12-23
+- Animate each newly checked name dropping into place
+
 ## build 48 - 2026-12-23
 - Move Discord Vanity below Discord in the platform list
 
