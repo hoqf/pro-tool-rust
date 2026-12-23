@@ -369,14 +369,6 @@ html.in-app #titlebar{display:flex;position:fixed;top:0;left:0;right:0;height:34
 .tb-btns svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.1}
 .tb-btns button:hover{background:rgba(255,255,255,.08);color:#fff}
 .tb-btns button.x:hover{background:#e81123;color:#fff}
-.tb-btns .i-res{display:none}
-html.maxed .tb-btns .i-max{display:none}
-html.maxed .tb-btns .i-res{display:block}
-.rz{position:fixed;z-index:500}
-.rz-ne,.rz-nw,.rz-se,.rz-sw{width:12px;height:12px}
-.rz-ne{top:0;right:0;cursor:nesw-resize} .rz-sw{bottom:0;left:0;cursor:nesw-resize}
-.rz-nw{top:0;left:0;cursor:nwse-resize} .rz-se{bottom:0;right:0;cursor:nwse-resize}
-html.maxed .rz{display:none}
 html.in-app body{padding-top:34px}
 html.in-app .app{min-height:calc(100vh - 34px)}
 html.in-app header.glass-bar{top:48px}
@@ -443,7 +435,7 @@ main{padding-bottom:64px}
   --term-bg:#0a0d0e; --term-panel:#0e1213; --term-field:#0b0f10;
   --term-border:#1f3336; --term-border-hi:#2a4549;
   --cy:#e8e8e8; --cy-dim:#3a3a3a; --dim:#5a6a6c;
-  --app-bg-panel:rgba(14,18,19,.82);   /* sidebar, main and results panel: one shared color, translucent over the window background */
+  --app-bg-panel:transparent;   /* sidebar, main and results panel: one shared color, fully see-through to the window background */
 }
 body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-size:14px}
 #stars,#spot,#logo3d{display:none!important}
@@ -733,7 +725,6 @@ footer{background:rgba(5,5,5,.6)}
   <div class="tb-btns">
     <button id="tbHide" title="Minimize to background" aria-label="Minimize to background"><svg viewBox="0 0 10 10"><path d="M5 1v6.2M2.2 4.6 5 7.4l2.8-2.8"/></svg></button>
     <button id="tbMin" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></button>
-    <button id="tbMax" title="Maximize" aria-label="Maximize"><svg class="i-max" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx=".6"/></svg><svg class="i-res" viewBox="0 0 10 10"><path d="M3.2 1.5h5.3v5.3M1.5 3.2h5.3v5.3H1.5z"/></svg></button>
     <button id="tbClose" class="x" title="Close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>
   </div>
 </div>
@@ -5035,43 +5026,7 @@ function fx(){
     };
     setTimeout(startCheck, 1500);
   })();
-  $("#tbMax").onclick = () => winCall("toggle_maximize");
   $("#tbClose").onclick = () => winCall("close");
-  $(".tb-drag").ondblclick = () => winCall("toggle_maximize");
-
-  // edge + corner grab zones so the borderless window can still be resized
-  if (document.documentElement.classList.contains("in-app")) {
-    let drag = null, want = null, busy = false;
-    const push = async () => {                      // one resize call in flight at a time, always the latest size
-      if (busy || !want) return;
-      busy = true; const w = want; want = null;
-      try { await window.pywebview.api.resize_to(w.w, w.h, w.edge); } catch (e) {}
-      busy = false; push();
-    };
-    ["ne", "nw", "se", "sw"].forEach(edge => {   // corner-only: the window only resizes diagonally
-      const z = document.createElement("div"); z.className = "rz rz-" + edge; z.dataset.edge = edge;
-      z.onpointerdown = e => {
-        if (document.documentElement.classList.contains("maxed") || !window.pywebview) return;
-        e.preventDefault();
-        if (typeof window.pywebview.api.begin_resize === "function") {   // the app follows the mouse itself (smooth)
-          z.setPointerCapture(e.pointerId);                                // keeps the resize cursor while dragging
-          window.pywebview.api.begin_resize(edge); return;
-        }
-        z.setPointerCapture(e.pointerId);
-        drag = {edge, x: e.screenX, y: e.screenY, w: innerWidth, h: innerHeight};
-      };
-      z.onpointermove = e => {
-        if (!drag) return;
-        const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
-        want = {edge: drag.edge,
-                w: Math.max(736, drag.w + (drag.edge.includes("e") ? dx : drag.edge.includes("w") ? -dx : 0)),
-                h: Math.max(414, drag.h + (drag.edge.includes("s") ? dy : drag.edge.includes("n") ? -dy : 0))};
-        push();
-      };
-      z.onpointerup = z.onpointercancel = () => { drag = null; };
-      document.body.appendChild(z);
-    });
-  }
 }
 
 async function init(){   // started by the lock screen once the password is accepted

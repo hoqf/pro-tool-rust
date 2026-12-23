@@ -6,15 +6,13 @@ use std::sync::{mpsc, Mutex};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
-use tao::window::{ResizeDirection, WindowBuilder, WindowId};
+use tao::window::{WindowBuilder, WindowId};
 use wry::{WebContext, WebViewBuilder};
 
 enum Cmd {
     Minimize,
-    ToggleMaximize,
     Close,
     Drag,
-    Resize(ResizeDirection),
     Hide,
     Show,
     Cursor(f32, f32),
@@ -40,9 +38,7 @@ const BRIDGE: &str = r#"
   const send = m => window.ipc.postMessage(m);
   window.pywebview = { api: {
     minimize: async () => send("minimize"),
-    toggle_maximize: async () => send("toggle_maximize"),
     close: async () => send("close"),
-    begin_resize: async edge => { send("resize:" + edge); return true; },
     hide_to_tray: async () => { if (!TRAY) return false; send("hide"); return true; },
     os_anim: async () => false,
   } };
@@ -53,20 +49,6 @@ const BRIDGE: &str = r#"
   window.addEventListener("DOMContentLoaded", () => window.dispatchEvent(new Event("pywebviewready")));
 })();
 "#;
-
-fn direction(edge: &str) -> Option<ResizeDirection> {
-    Some(match edge {
-        "n" => ResizeDirection::North,
-        "s" => ResizeDirection::South,
-        "e" => ResizeDirection::East,
-        "w" => ResizeDirection::West,
-        "ne" => ResizeDirection::NorthEast,
-        "nw" => ResizeDirection::NorthWest,
-        "se" => ResizeDirection::SouthEast,
-        "sw" => ResizeDirection::SouthWest,
-        _ => return None,
-    })
-}
 
 /// Windows 11: rounded corners and a soft shadow for the borderless window; the app icon in the taskbar.
 #[cfg(windows)]
@@ -136,7 +118,7 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
         .with_title("Pro Tool")
         .with_decorations(false)
         .with_inner_size(LogicalSize::new(736.0, 414.0))
-        .with_min_inner_size(LogicalSize::new(736.0, 414.0))
+        .with_resizable(false)
         .build(&event_loop)
         .map_err(|e| e.to_string())?;
 
@@ -167,11 +149,10 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
             let msg = req.body().as_str();
             let cmd = match msg {
                 "minimize" => Some(Cmd::Minimize),
-                "toggle_maximize" => Some(Cmd::ToggleMaximize),
                 "close" => Some(Cmd::Close),
                 "drag" => Some(Cmd::Drag),
                 "hide" => Some(Cmd::Hide),
-                _ => msg.strip_prefix("resize:").and_then(direction).map(Cmd::Resize),
+                _ => None,
             };
             if let Some(c) = cmd {
                 let _ = proxy.send_event(c);
@@ -183,7 +164,6 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
     #[cfg(windows)]
     watch_cursor(&window, event_loop.create_proxy());
 
-    let mut was_max = false;
     let mut told = false;
     let mut popups: HashMap<WindowId, (tao::window::Window, wry::WebView, mpsc::Sender<Result<String, String>>)> = HashMap::new();
     event_loop.run(move |event, wt, flow| {
@@ -219,7 +199,6 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                 Cmd::Cursor(x, y) => {
                     let _ = webview.evaluate_script(&format!("window.__ptCursor && __ptCursor({x:.4}, {y:.4})"));
                 }
-                Cmd::ToggleMaximize => window.set_maximized(!window.is_maximized()),
                 Cmd::Close => *flow = ControlFlow::Exit,
                 Cmd::Hide => {                   // leaves the taskbar; the tray icon brings it back
                     window.set_visible(false);
@@ -238,22 +217,12 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                 Cmd::Drag => {
                     let _ = window.drag_window();
                 }
-                Cmd::Resize(d) => {
-                    if !window.is_maximized() {
-                        let _ = window.drag_resize_window(d);
-                    }
-                }
             },
             Event::WindowEvent { event: WindowEvent::Focused(_), .. } => {
                 let _ = webview.set_visible(window.is_visible() && !window.is_minimized());   // minimized: pause the page
             }
             Event::WindowEvent { event: WindowEvent::Resized(_), .. } => {
                 let _ = webview.set_visible(window.is_visible() && !window.is_minimized());
-                let max = window.is_maximized();
-                if max != was_max {          // the page swaps the maximize / restore icon
-                    was_max = max;
-                    let _ = webview.evaluate_script(&format!("document.documentElement.classList.toggle('maxed', {max})"));
-                }
             }
             Event::WindowEvent { window_id, event: WindowEvent::CloseRequested, .. } => {
                 if window_id == window.id() {
