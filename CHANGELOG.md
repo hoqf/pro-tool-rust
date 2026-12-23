@@ -1,5 +1,8 @@
 # Changelog
 
+## build 44 - 2026-12-23
+- Align platform list style with the nav list
+
 ## build 43 - 2026-12-23
 - Match platform list to settings style, drop Reset layout, smooth transitions
 
