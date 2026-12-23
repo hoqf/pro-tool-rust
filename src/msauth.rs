@@ -72,9 +72,9 @@ fn post(url: &str, content_type: &str, body: &str) -> Result<(u16, String), Stri
 /// Exchanges either an authorization code or a refresh token for a fresh (access_token, refresh_token).
 fn ms_token(grant: &str, value: &str) -> Result<(String, String), String> {
     let body = if grant == "authorization_code" {
-        form(&[("client_id", CLIENT_ID), ("code", value), ("grant_type", grant), ("redirect_uri", REDIRECT_URI)])
+        form(&[("client_id", CLIENT_ID), ("code", value), ("grant_type", grant), ("redirect_uri", REDIRECT_URI), ("scope", SCOPE)])
     } else {
-        form(&[("client_id", CLIENT_ID), ("refresh_token", value), ("grant_type", grant), ("redirect_uri", REDIRECT_URI)])
+        form(&[("client_id", CLIENT_ID), ("refresh_token", value), ("grant_type", grant), ("redirect_uri", REDIRECT_URI), ("scope", SCOPE)])
     };
     let (status, text) = post("https://login.live.com/oauth20_token.srf", "application/x-www-form-urlencoded", &body)?;
     let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
