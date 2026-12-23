@@ -1,5 +1,8 @@
 # Changelog
 
+## build 25 - 2026-12-22
+- Fix: Xbox sign-in was rejecting a valid code due to a double percent-encoding bug
+
 ## build 24 - 2026-12-22
 - New: Xbox gamertag checker, signing in with Microsoft since Xbox has no public availability check - same word search (Must contain / Real words / Word builder / Describe) as Riot
 
