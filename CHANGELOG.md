@@ -1,5 +1,8 @@
 # Changelog
 
+## build 36 - 2026-12-22
+- Real 3D logo spinning in the title bar, instant pop-in for live results
+
 ## build 35 - 2026-12-22
 - Spinning heartagram, outlined tabs, list-style Personalization
 
