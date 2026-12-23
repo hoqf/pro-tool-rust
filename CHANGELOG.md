@@ -1,5 +1,8 @@
 # Changelog
 
+## build 48 - 2026-12-23
+- Move Discord Vanity below Discord in the platform list
+
 ## build 47 - 2026-12-23
 - Add X and Discord Vanity URL checking
 
