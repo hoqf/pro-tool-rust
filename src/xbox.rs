@@ -434,6 +434,7 @@ fn run_test(app: &App, p: &Plan) {
     let mut reason = "Finished".to_string();
     let mut low = 0u64;
     for_each_name(p, &mut |name: &str| {
+        if name.bytes().all(|b| b.is_ascii_digit()) { return true; }   // Xbox gamertags need at least one letter
         if out_of_range(name, p.rating) { low += 1; return true; }
         if xb.stop.load(SeqCst) { reason = "Stopped".into(); return false; }
         guard(&xb.st).stats.checked += 1;
@@ -469,6 +470,7 @@ fn run(app: &App, p: &Plan, mut auth: String, hooks: Vec<String>, hook_cfg: crat
     for_each_name(p, &mut |name: &str| {
         if xb.stop.load(SeqCst) { reason = "Stopped".into(); return false; }
         if done_before.contains(name) { skipped += 1; return true; }
+        if name.bytes().all(|b| b.is_ascii_digit()) { skipped += 1; return true; }   // Xbox gamertags need at least one letter
         if out_of_range(name, p.rating) { low_rated += 1; return true; }
         let outcome = loop {
             xb.wait(pacer.gap());

@@ -426,7 +426,7 @@ main{padding-bottom:64px}
 /* a find: sparks burst from the count, the window flashes, the new row glows */
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:130}
 .win.flash{box-shadow:0 0 0 1px var(--ok),0 0 40px hsl(142 70% 55% / .35),0 14px 44px rgba(0,0,0,.55)!important;transition:box-shadow .3s}
-#found div.new{animation:newRow 2.4s ease-out}
+#resultsLog div.new{animation:newRow 2.4s ease-out}
 @keyframes newRow{0%{background:hsl(142 70% 55% / .28)}100%{background:transparent}}
 
 /* command palette (Ctrl+K) */
@@ -439,7 +439,85 @@ main{padding-bottom:64px}
 .palette li{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
 .palette li small{color:var(--muted);font-size:12px}
 .palette li.sel{background:linear-gradient(100deg,hsl(calc(var(--hue) + 18) 85% 66% / .22),hsl(calc(var(--hue) + 6) 90% 60% / .14))}
-@media (prefers-reduced-motion:reduce){.page.on .rise,.scanning .logo-wrap .ring,.scanning #runBtn,.scanning .stat.ok b,#found div.new{animation:none}}
+@media (prefers-reduced-motion:reduce){.page.on .rise,.scanning .logo-wrap .ring,.scanning #runBtn,.scanning .stat.ok b,#resultsLog div.new{animation:none}}
+
+/* ================= CMD theme: flat dark terminal, cyan accent, monospace, left-panel nav ================= */
+:root,:root[data-mode]{
+  --mono:"Cascadia Mono","Consolas","Courier New",monospace;
+  --term-bg:#0a0d0e; --term-panel:#0e1213; --term-field:#0b0f10;
+  --term-border:#1f3336; --term-border-hi:#2a4549;
+  --cy:#5ee6ea; --cy-dim:#2d6568; --dim:#5a6a6c;
+}
+body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-size:14px}
+#stars,#spot,#logo3d{display:none!important}
+h1,h2,.logo,nav button,.btn,.chips button,.kbd-hint{font-family:var(--mono)!important}
+h1{font-weight:700;letter-spacing:0;color:var(--cy);text-transform:none}
+h2{font-weight:700;letter-spacing:.04em;color:var(--dim)}
+.sub{color:var(--dim)}
+a{color:var(--cy)}
+/* flatten every glass surface: solid panel, square-ish corners, no blur/gradient sheen */
+.glass,.glass::before,.glass::after{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.panel.glass,.win.glass,.stat.glass,.acct.glass{border-radius:3px!important}
+.panel,.win,.stat,.acct,.modal,.toast,header{background:var(--term-panel)!important;border:1px solid var(--term-border)!important;border-radius:3px!important;box-shadow:none!important}
+header.glass-bar{top:10px;border-radius:3px}
+.tilt{transform:none!important}
+.stat::after{display:none}
+/* buttons: bordered rectangles, no gradient, cyan on hover/primary */
+.btn,.chips button,.kbd-hint{background:var(--term-field)!important;border:1px solid var(--term-border)!important;border-radius:3px!important;color:var(--text)!important;box-shadow:none!important}
+.btn:hover,.chips button:hover{border-color:var(--cy)!important;color:var(--cy)!important;background:var(--term-field)!important}
+.btn.primary{background:var(--term-field)!important;border:1px solid var(--cy)!important;color:var(--cy)!important}
+.btn.primary:hover:not(:disabled){box-shadow:0 0 0 1px var(--cy) inset!important;filter:none!important}
+.btn.danger{border-color:#7a3b3b!important;color:#e2807e!important}
+.chips button.on{background:var(--cy)!important;color:#021012!important;border-color:var(--cy)!important}
+.btn.on{border-color:var(--cy)!important;background:var(--term-field)!important;color:var(--cy)!important}
+nav button.on{color:var(--cy)!important} nav .dia{display:none}
+input[type=text],input[type=number],input[type=password],input[type=url],select,textarea{
+  background:var(--term-field)!important;border:1px solid var(--term-border)!important;border-radius:2px!important;font-family:var(--mono)}
+input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-shadow:none!important}
+.tog input:checked{background:var(--cy-dim)!important}
+.bar i{background:var(--cy)!important;box-shadow:none!important}
+/* available = bright cyan; taken = dim gray - the single CMD vibe palette everywhere */
+.stat.ok b,.log .ok,.list div span{color:var(--cy)!important;text-shadow:none!important}
+.stat.err b,.log .err{color:#e2807e!important}
+.log .taken,.win[data-w$="results"] .log div.taken{color:var(--dim)!important;font-weight:400!important}
+.log .warn{color:#d9c36a!important}
+.win-h>i,.cnt{background:none!important;box-shadow:none!important;color:var(--cy)!important;border-color:var(--term-border)!important}
+.win-h>i{border:1px solid var(--cy);background:transparent!important;width:6px;height:6px}
+/* one-line status readout, replacing the 4-tile stat grid on every scan page */
+.statusline{font-family:var(--mono);font-size:13px;color:var(--text);background:var(--term-field);border:1px solid var(--term-border);
+  border-radius:3px;padding:10px 14px;margin-bottom:16px;white-space:pre-wrap;line-height:1.6}
+.statusline b{color:var(--cy);font-weight:700}
+.statusline .taken{color:var(--dim)}
+.statusline .err{color:#e2807e}
+/* ---------- left panel: platform switcher + this platform's tabs, replacing the top nav bar ---------- */
+.shell{display:flex;align-items:flex-start;gap:0;max-width:1400px;margin:0 auto;padding:14px 16px 0}
+#sidebar{position:sticky;top:14px;flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
+  background:var(--term-panel);border:1px solid var(--term-border);border-radius:3px;padding:10px;max-height:calc(100vh - 28px);overflow:auto}
+#sidebar .sb-title{font:700 12px var(--mono);letter-spacing:.08em;color:var(--dim);padding:4px 6px;text-transform:uppercase}
+#sidebar .sb-apps{display:flex;flex-direction:column;gap:2px}
+#sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
+  padding:7px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%}
+#sidebar .sb-apps button svg{width:17px;height:17px;flex:none;fill:currentColor;color:var(--dim)}
+#sidebar .sb-apps button:hover{border-color:var(--term-border-hi)}
+#sidebar .sb-apps button.on{border-color:var(--cy);color:var(--cy)}
+#sidebar .sb-apps button.on svg{color:var(--cy)}
+#sidebar hr{border:0;border-top:1px solid var(--term-border);margin:2px 0}
+#sidebar .sb-tabs{display:flex;flex-direction:column;gap:1px}
+#sidebar .sb-tabs button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--dim);
+  padding:7px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%;white-space:nowrap}
+#sidebar .sb-tabs button svg{width:15px;height:15px;flex:none;opacity:.8}
+#sidebar .sb-tabs button:hover{color:var(--text)}
+#sidebar .sb-tabs button.on{color:var(--cy);background:var(--term-field)}
+#sidebar .sb-tabs button .tip{position:static;opacity:1;background:none;border:0;padding:0;margin:0;color:inherit;transform:none;pointer-events:none}
+#sidebar .nav-badge{margin-left:auto}
+.shell main{flex:1;min-width:0;max-width:980px;margin:0 0 0 16px;padding:0 0 48px}
+.shell header.glass-bar{display:none}
+@media (max-width:980px){
+  .shell{flex-direction:column;padding:10px}
+  #sidebar{position:static;width:100%;max-height:none;flex-direction:row;flex-wrap:wrap}
+  #sidebar .sb-apps,#sidebar .sb-tabs{flex-direction:row;flex-wrap:wrap}
+  .shell main{margin:12px 0 0}
+}
 </style>
 <style>
 /* ---------- startup animation (an overlay only: it sits above the start screen and opens onto it) */
@@ -529,17 +607,13 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 .scanning #runBtn,.scanning .stat.ok b{animation:none!important}
 .status{background:#0c0c0c!important;border-color:#1f1f1f!important;font-family:var(--display)}
 .win.flash{box-shadow:0 0 0 1px #555!important}
-#found div.new{animation:newRowGrey 2s ease-out}
+#resultsLog div.new{animation:newRowGrey 2s ease-out}
 @keyframes newRowGrey{0%{background:rgba(255,255,255,.09)}100%{background:transparent}}
 .palette,.modal,.toast{background:#0e0e0e!important;border:1px solid #222!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .palette li.sel{background:#1c1c1c!important}
 .test-badge{color:#cfcfcf;border-color:#444;background:#141414;font-family:var(--display)}
 /* ---------- top bar: one Menu button opens #mainMenu instead of an always-visible nav list ---- */
 body.app-roblox #testBadge,body.app-roblox #status,body.app-roblox #runBtn,body.app-roblox #miniBar{display:none!important}
-#menuToggle{width:36px;height:36px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
-  display:grid;place-items:center;padding:0;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
-#menuToggle:hover{background:#161616;border-color:#3a3a3a}
-#menuToggle svg{width:18px;height:18px}
 /* back / forward, bottom-left of the window */
 #navHist{position:fixed;left:14px;bottom:14px;z-index:45;display:flex;gap:6px}
 #navHist button{width:34px;height:34px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
@@ -554,11 +628,6 @@ nav button .tip{position:absolute;top:100%;left:50%;transform:translateX(-50%);m
   border-radius:7px;background:#111;border:1px solid #262626;font-size:12px;white-space:nowrap;color:#fff;
   opacity:0;pointer-events:none;transition:opacity .05s;z-index:50}
 nav button:hover .tip,nav button:focus-visible .tip{opacity:1}
-.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-.apps-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:12px;
-  border:1px dashed var(--border);background:var(--bg1);color:var(--muted);cursor:default;min-height:84px;justify-content:center}
-.apps-tile svg{width:22px;height:22px;opacity:.5}
-.apps-tile span{font-size:12px;font-weight:600;letter-spacing:.02em}
 /* sharp edges on every window, panel, card and pop-up */
 .panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.glass,header.glass-bar,.modal,.palette,.toast,.log,.list,
 .wins .win,.lk-warn-box,dialog{border-radius:0!important}
@@ -672,12 +741,7 @@ footer{background:rgba(5,5,5,.6)}
 <div class="app">
   <header class="glass glass-bar" id="topbar">
     <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
-    <button id="menuToggle" type="button" aria-label="More apps" aria-haspopup="dialog" title="More apps">
-      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
-        <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
-        <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
-    </button>
-    <nav id="nav"></nav>
+    <div class="logo" aria-hidden="true">Pro Tool</div>
     <div class="bar-r">
       <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
       <div class="status" id="status" data-k="idle"><i class="dot"></i><span class="txt">Idle</span></div>
@@ -690,6 +754,23 @@ footer{background:rgba(5,5,5,.6)}
     <button id="navFwd" type="button" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
 
+  <div class="shell">
+  <aside id="sidebar">
+    <div>
+      <div class="sb-title">Platform</div>
+      <div class="sb-apps">
+        <button data-app="discord"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>Discord</span></button>
+        <button data-app="roblox"><svg viewBox="0 0 24 24"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg><span>Roblox</span></button>
+        <button data-app="minecraft"><svg viewBox="0 0 1080 1080"><g transform="matrix(1,0,0,1,1.5342738628391999,-73.16510772705055)"><rect x="162.98" y="225.18" width="240.09" height="229.043"/></g><g transform="matrix(1,0,0,1,486.13751220703125,-59.90253829956032)"><rect x="162.98" y="225.18" width="240.09" height="229.043"/></g><rect x="407.652" y="496.72" width="229.654" height="288.882"/><rect x="636.169" y="565.958" width="116.499" height="393.218"/><rect x="293.611" y="562.607" width="116.499" height="393.218"/></svg><span>Minecraft</span></button>
+        <button data-app="tiktok"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></button>
+        <button data-app="riot"><svg viewBox="0 0 24 24"><path d="M13.458.86 0 7.093l3.353 12.761 2.552-.313-.701-8.024.838-.373 1.447 8.202 4.361-.535-.775-8.857.83-.37 1.591 9.025 4.412-.542-.849-9.708.84-.374 1.74 9.87L24 17.318V3.5Zm.316 19.356.222 1.256L24 23.14v-4.18l-10.22 1.256Z"/></svg><span>Riot</span></button>
+        <button data-app="xbox"><svg viewBox="0 0 88 88"><path d="M39.73 86.91c-6.628-.635-13.338-3.015-19.102-6.776-4.83-3.15-5.92-4.447-5.92-7.032 0-5.193 5.71-14.29 15.48-24.658 5.547-5.89 13.275-12.79 14.11-12.604 1.626.363 14.616 13.034 19.48 19 7.69 9.43 11.224 17.154 9.428 20.597-1.365 2.617-9.837 7.733-16.06 9.698-5.13 1.62-11.867 2.306-17.416 1.775zM8.184 67.703c-4.014-6.158-6.042-12.22-7.02-20.988-.324-2.895-.21-4.55.733-10.494 1.173-7.4 5.39-15.97 10.46-21.24 2.158-2.24 2.35-2.3 4.982-1.41 3.19 1.08 6.6 3.436 11.89 8.22l3.09 2.794-1.69 2.07c-7.828 9.61-16.09 23.24-19.2 31.67-1.69 4.58-2.37 9.18-1.64 11.095.49 1.294.04.812-1.61-1.714zm70.453 1.047c.397-1.936-.105-5.49-1.28-9.076-2.545-7.765-11.054-22.21-18.867-32.032l-2.46-3.092 2.662-2.443c3.474-3.19 5.886-5.1 8.49-6.723 2.053-1.28 4.988-2.413 6.25-2.413.777 0 3.516 2.85 5.726 5.95 3.424 4.8 5.942 10.63 7.218 16.69.825 3.92.894 12.3.133 16.21-.63 3.208-1.95 7.366-3.23 10.187-.97 2.113-3.36 6.218-4.41 7.554-.54.687-.54.686-.24-.796zM40.44 11.505C36.834 9.675 31.272 7.71 28.2 7.18c-1.076-.185-2.913-.29-4.08-.23-2.536.128-2.423-.004 1.643-1.925 3.38-1.597 6.2-2.536 10.03-3.34C40.098.78 48.193.77 52.43 1.663c4.575.965 9.964 2.97 13 4.84l.904.554-2.07-.104C60.148 6.745 54.15 8.408 47.71 11.54c-1.942.946-3.63 1.7-3.754 1.68-.123-.024-1.706-.795-3.52-1.715z"/></svg><span>Xbox</span></button>
+        <button data-app="psn"><svg viewBox="0 0 24 24"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"/></svg><span>PSN</span></button>
+      </div>
+    </div>
+    <hr>
+    <nav id="nav" class="sb-tabs"></nav>
+  </aside>
   <main>
     <!-- SCAN -->
     <section class="page" data-page="home">
@@ -700,12 +781,7 @@ footer{background:rgba(5,5,5,.6)}
       </div>
       <p class="tagline">Find <b>available Discord usernames</b> automatically.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="sChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="sAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="sTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="sErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="sChecked">0</b>  available <b id="sAvail">0</b>  taken <span class="taken" id="sTaken">0</span>  errors <span class="err" id="sErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -728,15 +804,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="winReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="ok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="cntOk">0</span>
-            <div class="btns"><button class="btn sm" id="copyFound">Copy all</button><button class="btn sm" data-clear="ok">Clear</button></div></div>
-          <div class="list" id="found"></div>
-        </div>
-        <div class="win glass" data-w="taken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="cntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="taken">Clear</button></div></div>
-          <div class="log" id="takenLog"></div>
+        <div class="win glass" data-w="results">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="cntResults">0</span>
+            <div class="btns"><button class="btn sm" id="copyFound">Copy available</button><button class="btn sm" data-clear="results">Clear</button></div></div>
+          <div class="log" id="resultsLog"></div>
         </div>
         <div class="win glass" data-w="test" id="testWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="cntTest">0</span>
@@ -1048,12 +1119,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="roblox">
       <h1>Roblox</h1><p class="sub">Finds available Roblox usernames. No account needed - this uses Roblox's own public sign-up check.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="rbxChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="rbxAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="rbxTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="rbxErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="rbxChecked">0</b>  available <b id="rbxAvail">0</b>  taken <span class="taken" id="rbxTaken">0</span>  errors <span class="err" id="rbxErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1073,15 +1139,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="rbxWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="rbxok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="rbxCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="rbxCopy">Copy all</button><button class="btn sm" id="rbxExport">Export .txt</button><button class="btn sm" id="rbxClearFound">Clear</button></div></div>
-          <div class="list" id="rbxFound"></div>
-        </div>
-        <div class="win glass" data-w="rbxtaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="rbxCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="rtaken">Clear</button></div></div>
-          <div class="log" id="rbxTakenLog"></div>
+        <div class="win glass" data-w="rbxresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rbxCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="rbxCopy">Copy available</button><button class="btn sm" id="rbxExport">Export .txt</button><button class="btn sm" id="rbxClearFound">Clear</button></div></div>
+          <div class="log" id="rbxResultsLog"></div>
         </div>
         <div class="win glass" data-w="rbxtest" id="rbxTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="rbxCntTest">0</span>
@@ -1227,12 +1288,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="minecraft">
       <h1>Minecraft</h1><p class="sub">Finds available Minecraft (Java Edition) usernames. No account needed - this uses Mojang's own public lookup.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="mcChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="mcAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="mcTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="mcErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="mcChecked">0</b>  available <b id="mcAvail">0</b>  taken <span class="taken" id="mcTaken">0</span>  errors <span class="err" id="mcErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1252,15 +1308,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="mcWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="mcok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="mcCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="mcCopy">Copy all</button><button class="btn sm" id="mcExport">Export .txt</button><button class="btn sm" id="mcClearFound">Clear</button></div></div>
-          <div class="list" id="mcFound"></div>
-        </div>
-        <div class="win glass" data-w="mctaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="mcCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="mtaken">Clear</button></div></div>
-          <div class="log" id="mcTakenLog"></div>
+        <div class="win glass" data-w="mcresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="mcCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="mcCopy">Copy available</button><button class="btn sm" id="mcExport">Export .txt</button><button class="btn sm" id="mcClearFound">Clear</button></div></div>
+          <div class="log" id="mcResultsLog"></div>
         </div>
         <div class="win glass" data-w="mctest" id="mcTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="mcCntTest">0</span>
@@ -1406,12 +1457,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="tiktok">
       <h1>TikTok</h1><p class="sub">Finds available TikTok usernames by checking the public profile page. Unofficial - TikTok has no public "is this taken" API, so this can be blocked or change without notice.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="ttChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="ttAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="ttTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="ttErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="ttChecked">0</b>  available <b id="ttAvail">0</b>  taken <span class="taken" id="ttTaken">0</span>  errors <span class="err" id="ttErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1431,15 +1477,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="ttWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="ttok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="ttCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="ttCopy">Copy all</button><button class="btn sm" id="ttExport">Export .txt</button><button class="btn sm" id="ttClearFound">Clear</button></div></div>
-          <div class="list" id="ttFound"></div>
-        </div>
-        <div class="win glass" data-w="tttaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="ttCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="ttaken">Clear</button></div></div>
-          <div class="log" id="ttTakenLog"></div>
+        <div class="win glass" data-w="ttresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="ttCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="ttCopy">Copy available</button><button class="btn sm" id="ttExport">Export .txt</button><button class="btn sm" id="ttClearFound">Clear</button></div></div>
+          <div class="log" id="ttResultsLog"></div>
         </div>
         <div class="win glass" data-w="tttest" id="ttTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="ttCntTest">0</span>
@@ -1586,12 +1627,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="riot">
       <h1>Riot</h1><p class="sub">Finds available Riot IDs (name#tag) using Riot's own account lookup API. Needs a free API key from the Riot Developer Portal (Webhook tab).</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="rtChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="rtAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="rtTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="rtErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="rtChecked">0</b>  available <b id="rtAvail">0</b>  taken <span class="taken" id="rtTaken">0</span>  errors <span class="err" id="rtErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1611,15 +1647,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="rtWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="rtok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="rtCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="rtCopy">Copy all</button><button class="btn sm" id="rtExport">Export .txt</button><button class="btn sm" id="rtClearFound">Clear</button></div></div>
-          <div class="list" id="rtFound"></div>
-        </div>
-        <div class="win glass" data-w="rttaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="rtCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="rtaken">Clear</button></div></div>
-          <div class="log" id="rtTakenLog"></div>
+        <div class="win glass" data-w="rtresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="rtCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="rtCopy">Copy available</button><button class="btn sm" id="rtExport">Export .txt</button><button class="btn sm" id="rtClearFound">Clear</button></div></div>
+          <div class="log" id="rtResultsLog"></div>
         </div>
         <div class="win glass" data-w="rttest" id="rtTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="rtCntTest">0</span>
@@ -1781,12 +1812,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="xbox">
       <h1>Xbox</h1><p class="sub">Finds available Xbox gamertags. Xbox has no public "is this taken" check, so this signs in with a Microsoft account (Webhook tab) to use Xbox's own profile lookup.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="xbChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="xbAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="xbTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="xbErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="xbChecked">0</b>  available <b id="xbAvail">0</b>  taken <span class="taken" id="xbTaken">0</span>  errors <span class="err" id="xbErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1806,15 +1832,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="xbWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="xbok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="xbCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="xbCopy">Copy all</button><button class="btn sm" id="xbExport">Export .txt</button><button class="btn sm" id="xbClearFound">Clear</button></div></div>
-          <div class="list" id="xbFound"></div>
-        </div>
-        <div class="win glass" data-w="xbtaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="xbCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="xbtaken">Clear</button></div></div>
-          <div class="log" id="xbTakenLog"></div>
+        <div class="win glass" data-w="xbresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="xbCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="xbCopy">Copy available</button><button class="btn sm" id="xbExport">Export .txt</button><button class="btn sm" id="xbClearFound">Clear</button></div></div>
+          <div class="log" id="xbResultsLog"></div>
         </div>
         <div class="win glass" data-w="xbtest" id="xbTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="xbCntTest">0</span>
@@ -1968,12 +1989,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="psn">
       <h1>PSN</h1><p class="sub">Finds available PlayStation Network online IDs. Sony's own account-creation check answers directly, so no sign-in is needed.</p>
 
-      <div class="stats">
-        <div class="stat glass"><b id="psChecked">0</b><span>Checked</span></div>
-        <div class="stat glass ok"><b id="psAvail">0</b><span>Available</span></div>
-        <div class="stat glass tk"><b id="psTaken">0</b><span>Taken</span></div>
-        <div class="stat glass err"><b id="psErr">0</b><span>Errors</span></div>
-      </div>
+      <div class="statusline">checked <b id="psChecked">0</b>  available <b id="psAvail">0</b>  taken <span class="taken" id="psTaken">0</span>  errors <span class="err" id="psErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -1993,15 +2009,10 @@ footer{background:rgba(5,5,5,.6)}
         <button class="btn sm" id="psWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
-        <div class="win glass" data-w="psok">
-          <div class="win-h"><i></i><h2>Available</h2><span class="cnt" id="psCntOk">0</span>
-            <div class="btns"><button class="btn sm" id="psCopy">Copy all</button><button class="btn sm" id="psExport">Export .txt</button><button class="btn sm" id="psClearFound">Clear</button></div></div>
-          <div class="list" id="psFound"></div>
-        </div>
-        <div class="win glass" data-w="pstaken">
-          <div class="win-h"><i></i><h2>Taken</h2><span class="cnt" id="psCntTaken">0</span>
-            <div class="btns"><button class="btn sm" data-clear="pstaken">Clear</button></div></div>
-          <div class="log" id="psTakenLog"></div>
+        <div class="win glass" data-w="psresults">
+          <div class="win-h"><i></i><h2>Results</h2><span class="cnt" id="psCntResults">0</span>
+            <div class="btns"><button class="btn sm" id="psCopy">Copy available</button><button class="btn sm" id="psExport">Export .txt</button><button class="btn sm" id="psClearFound">Clear</button></div></div>
+          <div class="log" id="psResultsLog"></div>
         </div>
         <div class="win glass" data-w="pstest" id="psTestWin" hidden>
           <div class="win-h"><i></i><h2>Test names</h2><span class="cnt" id="psCntTest">0</span>
@@ -2210,20 +2221,9 @@ footer{background:rgba(5,5,5,.6)}
     </section>
 
   </main>
+  </div>
 
 </div>
-<dialog id="mainMenu" class="glass modal" aria-labelledby="mainMenuTitle">
-  <div class="modal-h"><h2 id="mainMenuTitle">Switch app</h2><button class="x" id="mainMenuX" aria-label="Close">×</button></div>
-  <div class="apps-grid">
-    <button class="apps-tile" data-app="discord" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Discord</span></button>
-    <button class="apps-tile" data-app="roblox" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="10" height="10" rx="1.5" transform="rotate(-15 9.5 9.5)"/></svg><span>Roblox</span></button>
-    <button class="apps-tile" data-app="minecraft" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l8-5 8 5v6l-8 5-8-5z"/><path d="M4 9l8 5 8-5M12 14v5"/></svg><span>Minecraft</span></button>
-    <button class="apps-tile" data-app="tiktok" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M16 3a5 5 0 0 0 5 5"/></svg><span>TikTok</span></button>
-    <button class="apps-tile" data-app="riot" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 9-16 9 16"/><path d="M7.5 12h9"/></svg><span>Riot</span></button>
-    <button class="apps-tile" data-app="xbox" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 7.5c2-1.5 5-1.5 7 0M8.5 16.5c2 1.5 5 1.5 7 0M6.5 10c1-2.5 3-4 5.5-4s4.5 1.5 5.5 4M6.5 14c1 2.5 3 4 5.5 4s4.5-1.5 5.5-4"/></svg><span>Xbox</span></button>
-    <button class="apps-tile" data-app="psn" style="cursor:pointer;border-style:solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v16M9 4h5a3.5 3.5 0 0 1 0 7H9M15 15l4 5"/></svg><span>PSN</span></button>
-  </div>
-</dialog>
 <dialog id="bgAsk" class="glass modal" aria-labelledby="bgAskTitle">
   <div class="modal-h"><h2 id="bgAskTitle">Minimize to background?</h2><button class="x" id="bgAskX" aria-label="Close">×</button></div>
   <p class="note" style="font-size:14px;margin:10px 0 18px">Pro Tool will keep running in the background. Scans carry on and found names still pop up as notifications. To bring it back, click the Pro Tool icon by the clock in the taskbar.</p>
@@ -2253,7 +2253,13 @@ const APPS = {
   psn: { home: "psn", tabs: [["psn","Scan"],["pssearch","Search"],["pswebhook","Webhook"],["psresults","Results"],["psactivity","Activity"],["pserrors","Errors"]] },
 };
 const NAV_ICONS = {   // line icons for the side menu (24x24, drawn with the text colour) - shared by all apps' matching tabs
-  home: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', roblox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', minecraft: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', tiktok: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', riot: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', xbox: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', psn: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  home: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>',
+  roblox: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg>',
+  minecraft: '<svg viewBox="0 0 1080 1080" fill="currentColor" stroke="none"><g transform="matrix(1,0,0,1,1.5342738628391999,-73.16510772705055)"><rect x="162.98" y="225.18" width="240.09" height="229.043"/></g><g transform="matrix(1,0,0,1,486.13751220703125,-59.90253829956032)"><rect x="162.98" y="225.18" width="240.09" height="229.043"/></g><rect x="407.652" y="496.72" width="229.654" height="288.882"/><rect x="636.169" y="565.958" width="116.499" height="393.218"/><rect x="293.611" y="562.607" width="116.499" height="393.218"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+  riot: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.458.86 0 7.093l3.353 12.761 2.552-.313-.701-8.024.838-.373 1.447 8.202 4.361-.535-.775-8.857.83-.37 1.591 9.025 4.412-.542-.849-9.708.84-.374 1.74 9.87L24 17.318V3.5Zm.316 19.356.222 1.256L24 23.14v-4.18l-10.22 1.256Z"/></svg>',
+  xbox: '<svg viewBox="0 0 88 88" fill="currentColor" stroke="none"><path d="M39.73 86.91c-6.628-.635-13.338-3.015-19.102-6.776-4.83-3.15-5.92-4.447-5.92-7.032 0-5.193 5.71-14.29 15.48-24.658 5.547-5.89 13.275-12.79 14.11-12.604 1.626.363 14.616 13.034 19.48 19 7.69 9.43 11.224 17.154 9.428 20.597-1.365 2.617-9.837 7.733-16.06 9.698-5.13 1.62-11.867 2.306-17.416 1.775zM8.184 67.703c-4.014-6.158-6.042-12.22-7.02-20.988-.324-2.895-.21-4.55.733-10.494 1.173-7.4 5.39-15.97 10.46-21.24 2.158-2.24 2.35-2.3 4.982-1.41 3.19 1.08 6.6 3.436 11.89 8.22l3.09 2.794-1.69 2.07c-7.828 9.61-16.09 23.24-19.2 31.67-1.69 4.58-2.37 9.18-1.64 11.095.49 1.294.04.812-1.61-1.714zm70.453 1.047c.397-1.936-.105-5.49-1.28-9.076-2.545-7.765-11.054-22.21-18.867-32.032l-2.46-3.092 2.662-2.443c3.474-3.19 5.886-5.1 8.49-6.723 2.053-1.28 4.988-2.413 6.25-2.413.777 0 3.516 2.85 5.726 5.95 3.424 4.8 5.942 10.63 7.218 16.69.825 3.92.894 12.3.133 16.21-.63 3.208-1.95 7.366-3.23 10.187-.97 2.113-3.36 6.218-4.41 7.554-.54.687-.54.686-.24-.796zM40.44 11.505C36.834 9.675 31.272 7.71 28.2 7.18c-1.076-.185-2.913-.29-4.08-.23-2.536.128-2.423-.004 1.643-1.925 3.38-1.597 6.2-2.536 10.03-3.34C40.098.78 48.193.77 52.43 1.663c4.575.965 9.964 2.97 13 4.84l.904.554-2.07-.104C60.148 6.745 54.15 8.408 47.71 11.54c-1.942.946-3.63 1.7-3.754 1.68-.123-.024-1.706-.795-3.52-1.715z"/></svg>',
+  psn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"/></svg>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', msearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', ttsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', rtsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', xbsearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', pssearch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   account: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
   webhook: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
@@ -2365,6 +2371,7 @@ function setMsg(el, text, kind){ el.textContent = text||""; el.className = "msg 
 // ---------- navigation
 function buildNav(){
   const nav = $("#nav");
+  $$("#sidebar .sb-apps button").forEach(b => b.classList.toggle("on", b.dataset.app === currentApp));
   const badge = k => k === "errors" ? '<span class="nav-badge" id="navErrCnt" hidden></span>'
     : k === "rerrors" ? '<span class="nav-badge" id="navRbxErrCnt" hidden></span>'
     : k === "merrors" ? '<span class="nav-badge" id="navMcErrCnt" hidden></span>'
@@ -2732,12 +2739,12 @@ function renderDict(){ setMsg($("#dictMsg"), S.dict_lang ? CFG.dict_msg.text : "
 // each window shows one kind of log line; "Clear" just hides what came before (per window)
 const WINS = {
   err:   {el: "#errLog",   cnt: "#cntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#takenLog", cnt: "#cntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#resultsLog", cnt: "#cntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#sysLog",   cnt: "#cntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const clearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const clearedAt = {err: 0, results: 0, sys: 0, test: 0};
 let logDirty = false;
 function renderLog(){
   if (document.hidden) { logDirty = true; return; }               // perf: catch up when the window is shown again
@@ -2749,6 +2756,13 @@ function renderLog(){
     const row = e => `<div class="${e.kind}"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }   // count in the menu
+    if (w.reverse) {   // merged results window: newest first, simple full redraw (names arrive slowly enough)
+      const top = el.scrollTop;
+      el.innerHTML = rows.length ? rows.slice(-500).reverse().map(row).join("")
+                                 : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
+      el.scrollTop = top;
+      continue;
+    }
     const key = clearedAt[k] + "|" + winFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
     if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {   // full redraw
       el.innerHTML = rows.length ? rows.slice(-500).map(row).join("")
@@ -2788,11 +2802,6 @@ function foundRow(n){
   return `<div data-name="${esc(n)}"><button class="star ${fav?'on':''}" data-fav="${esc(n)}" title="Favourite">${fav?'★':'☆'}</button>`
     + `<span>${esc(n)}</span><span class="rate" title="${esc(r.why.join(', '))}">${stars(r.score)}</span>`
     + `<button data-copy="${esc(n)}">copy</button></div>`;
-}
-function renderFound(found){
-  const rows = winFilter ? found.filter(n => n.toLowerCase().includes(winFilter)) : found;
-  $("#found").innerHTML = rows.length ? rows.slice().reverse().map(foundRow).join("")   // newest first
-    : `<div class="empty">${winFilter ? "No matches." : "Available names show up here."}</div>`;
 }
 // token alerts: a yellow banner (stays until dismissed), the account list refreshes to show the yellow row
 let tokSeen = 0;
@@ -2859,9 +2868,7 @@ async function poll(){
   if (fk !== lastFound) {
     const prev = lastFound === "" ? [] : lastFound.split("\n").filter(Boolean);
     lastFound = fk;
-    $("#cntOk").textContent = fmtN(st.found.length);
     foundList = st.found;
-    renderFound(st.found);
     const fresh = st.found.filter(n => !prev.includes(n));     // notify / chime only for genuinely new names
     if (fresh.length && foundInit) {
       toast("Available: " + fresh[fresh.length - 1]); chime("found"); fresh.forEach(notify);
@@ -3063,23 +3070,24 @@ function rbxUpdateCards(){
 let rbxWinFilter = "";
 const RBX_WINS = {
   err:   {el: "#rbxErrLog",   cnt: "#rbxCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#rbxTakenLog", cnt: "#rbxCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#rbxResultsLog", cnt: "#rbxCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#rbxSysLog",   cnt: "#rbxCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const rbxClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const rbxClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function rbxRenderLog(){
   for (const [k, w] of Object.entries(RBX_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = RBX_LOG.filter(e => e.id > rbxClearedAt[k] && w.match(e));
-    const rows = rbxWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rbxWinFilter)) : all;
+    let rows = rbxWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rbxWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navRbxErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   rbxRenderTest();
 }
@@ -3137,12 +3145,7 @@ async function rbxPoll(){
   $("#rbxProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   rbxSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== rbxLastFound) {
-    rbxLastFound = fk; rbxFoundList = st.found;
-    $("#rbxCntOk").textContent = fmtN(st.found.length);
-    $("#rbxFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available names show up here.</div>`;
-  }
+  if (fk !== rbxLastFound) { rbxLastFound = fk; rbxFoundList = st.found; }
   setTimeout(rbxPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the Roblox scan, same shape as the Discord one (speedTrack/drawSpeed)
@@ -3204,7 +3207,7 @@ function wireRoblox(){
   $$('[data-act="rpause"]').forEach(b => b.onclick = () => act("/api/roblox/pause", {}));
   $("#rbxWinFilter").oninput = e => { rbxWinFilter = e.target.value.trim().toLowerCase(); rbxRenderLog(); };
   $("#rbxWinReset").onclick = () => resetWinLayout('.page[data-page="roblox"] .wins');
-  $("#rbxClearFound").onclick = () => act("/api/roblox/clear_found", {}).then(() => { rbxLastFound = "\u0000"; });
+  $("#rbxClearFound").onclick = () => act("/api/roblox/clear_found", {}).then(() => { rbxLastFound = "\u0000"; rbxClearedAt.results = rbxSeq; rbxRenderLog(); });
   $("#rbxCopy").onclick = () => copy(rbxFoundList.join("\n"), $("#rbxCopy"));
   $("#rbxExport").onclick = () => rbxFoundList.length ? downloadBlob(rbxFoundList.join("\n") + "\n", "roblox_usernames.txt", "text/plain") : toast("No names yet");
   $("#rbxRetryBtn").onclick = async () => { const r = await act("/api/roblox/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -3223,7 +3226,7 @@ function wireRoblox(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "rtaken" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
+    if (k === "rresults" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rbxClearedAt[k.slice(1)] = rbxSeq; rbxRenderLog(); };
   });
 }
 let mcSeq = 0, MC_LOG = [], mcLastFound = "", mcFoundList = [];
@@ -3281,23 +3284,24 @@ function mcUpdateCards(){
 let mcWinFilter = "";
 const MC_WINS = {
   err:   {el: "#mcErrLog",   cnt: "#mcCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#mcTakenLog", cnt: "#mcCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#mcResultsLog", cnt: "#mcCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#mcSysLog",   cnt: "#mcCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const mcClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const mcClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function mcRenderLog(){
   for (const [k, w] of Object.entries(MC_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = MC_LOG.filter(e => e.id > mcClearedAt[k] && w.match(e));
-    const rows = mcWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(mcWinFilter)) : all;
+    let rows = mcWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(mcWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navMcErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   mcRenderTest();
 }
@@ -3355,12 +3359,7 @@ async function mcPoll(){
   $("#mcProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   mcSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== mcLastFound) {
-    mcLastFound = fk; mcFoundList = st.found;
-    $("#mcCntOk").textContent = fmtN(st.found.length);
-    $("#mcFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available names show up here.</div>`;
-  }
+  if (fk !== mcLastFound) { mcLastFound = fk; mcFoundList = st.found; }
   setTimeout(mcPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the Minecraft scan, same shape as the Discord/Roblox ones
@@ -3422,7 +3421,7 @@ function wireMinecraft(){
   $$('[data-act="mpause"]').forEach(b => b.onclick = () => act("/api/minecraft/pause", {}));
   $("#mcWinFilter").oninput = e => { mcWinFilter = e.target.value.trim().toLowerCase(); mcRenderLog(); };
   $("#mcWinReset").onclick = () => resetWinLayout('.page[data-page="minecraft"] .wins');
-  $("#mcClearFound").onclick = () => act("/api/minecraft/clear_found", {}).then(() => { mcLastFound = "\u0000"; });
+  $("#mcClearFound").onclick = () => act("/api/minecraft/clear_found", {}).then(() => { mcLastFound = "\u0000"; mcClearedAt.results = mcSeq; mcRenderLog(); });
   $("#mcCopy").onclick = () => copy(mcFoundList.join("\n"), $("#mcCopy"));
   $("#mcExport").onclick = () => mcFoundList.length ? downloadBlob(mcFoundList.join("\n") + "\n", "minecraft_usernames.txt", "text/plain") : toast("No names yet");
   $("#mcRetryBtn").onclick = async () => { const r = await act("/api/minecraft/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -3441,7 +3440,7 @@ function wireMinecraft(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "mtaken" || k === "msys" || k === "merr" || k === "mtest") b.onclick = () => { mcClearedAt[k.slice(1)] = mcSeq; mcRenderLog(); };
+    if (k === "mresults" || k === "msys" || k === "merr" || k === "mtest") b.onclick = () => { mcClearedAt[k.slice(1)] = mcSeq; mcRenderLog(); };
   });
 }
 
@@ -3500,23 +3499,24 @@ function ttUpdateCards(){
 let ttWinFilter = "";
 const TT_WINS = {
   err:   {el: "#ttErrLog",   cnt: "#ttCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#ttTakenLog", cnt: "#ttCntTaken", match: e => e.kind === "taken", empty: "Taken names show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#ttResultsLog", cnt: "#ttCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#ttSysLog",   cnt: "#ttCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const ttClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const ttClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function ttRenderLog(){
   for (const [k, w] of Object.entries(TT_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = TT_LOG.filter(e => e.id > ttClearedAt[k] && w.match(e));
-    const rows = ttWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(ttWinFilter)) : all;
+    let rows = ttWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(ttWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navTtErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   ttRenderTest();
 }
@@ -3574,12 +3574,7 @@ async function ttPoll(){
   $("#ttProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   ttSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== ttLastFound) {
-    ttLastFound = fk; ttFoundList = st.found;
-    $("#ttCntOk").textContent = fmtN(st.found.length);
-    $("#ttFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available names show up here.</div>`;
-  }
+  if (fk !== ttLastFound) { ttLastFound = fk; ttFoundList = st.found; }
   setTimeout(ttPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the TikTok scan, same shape as the other apps
@@ -3641,7 +3636,7 @@ function wireTikTok(){
   $$('[data-act="tpause"]').forEach(b => b.onclick = () => act("/api/tiktok/pause", {}));
   $("#ttWinFilter").oninput = e => { ttWinFilter = e.target.value.trim().toLowerCase(); ttRenderLog(); };
   $("#ttWinReset").onclick = () => resetWinLayout('.page[data-page="tiktok"] .wins');
-  $("#ttClearFound").onclick = () => act("/api/tiktok/clear_found", {}).then(() => { ttLastFound = "\u0000"; });
+  $("#ttClearFound").onclick = () => act("/api/tiktok/clear_found", {}).then(() => { ttLastFound = "\u0000"; ttClearedAt.results = ttSeq; ttRenderLog(); });
   $("#ttCopy").onclick = () => copy(ttFoundList.join("\n"), $("#ttCopy"));
   $("#ttExport").onclick = () => ttFoundList.length ? downloadBlob(ttFoundList.join("\n") + "\n", "tiktok_usernames.txt", "text/plain") : toast("No names yet");
   $("#ttRetryBtn").onclick = async () => { const r = await act("/api/tiktok/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -3660,7 +3655,7 @@ function wireTikTok(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "ttaken" || k === "tsys" || k === "terr" || k === "ttest") b.onclick = () => { ttClearedAt[k.slice(1)] = ttSeq; ttRenderLog(); };
+    if (k === "tresults" || k === "tsys" || k === "terr" || k === "ttest") b.onclick = () => { ttClearedAt[k.slice(1)] = ttSeq; ttRenderLog(); };
   });
 }
 
@@ -3724,23 +3719,24 @@ function rtUpdateCards(){
 let rtWinFilter = "";
 const RT_WINS = {
   err:   {el: "#rtErrLog",   cnt: "#rtCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#rtTakenLog", cnt: "#rtCntTaken", match: e => e.kind === "taken", empty: "Taken Riot IDs show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#rtResultsLog", cnt: "#rtCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#rtSysLog",   cnt: "#rtCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const rtClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const rtClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function rtRenderLog(){
   for (const [k, w] of Object.entries(RT_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = RT_LOG.filter(e => e.id > rtClearedAt[k] && w.match(e));
-    const rows = rtWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rtWinFilter)) : all;
+    let rows = rtWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rtWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navRtErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   rtRenderTest();
 }
@@ -3798,12 +3794,7 @@ async function rtPoll(){
   $("#rtProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   rtSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== rtLastFound) {
-    rtLastFound = fk; rtFoundList = st.found;
-    $("#rtCntOk").textContent = fmtN(st.found.length);
-    $("#rtFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available Riot IDs show up here.</div>`;
-  }
+  if (fk !== rtLastFound) { rtLastFound = fk; rtFoundList = st.found; }
   setTimeout(rtPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the Riot scan, same shape as the other apps
@@ -3869,7 +3860,7 @@ function wireRiot(){
   $$('[data-act="rpause"]').forEach(b => b.onclick = () => act("/api/riot/pause", {}));
   $("#rtWinFilter").oninput = e => { rtWinFilter = e.target.value.trim().toLowerCase(); rtRenderLog(); };
   $("#rtWinReset").onclick = () => resetWinLayout('.page[data-page="riot"] .wins');
-  $("#rtClearFound").onclick = () => act("/api/riot/clear_found", {}).then(() => { rtLastFound = "\u0000"; });
+  $("#rtClearFound").onclick = () => act("/api/riot/clear_found", {}).then(() => { rtLastFound = "\u0000"; rtClearedAt.results = rtSeq; rtRenderLog(); });
   $("#rtCopy").onclick = () => copy(rtFoundList.join("\n"), $("#rtCopy"));
   $("#rtExport").onclick = () => rtFoundList.length ? downloadBlob(rtFoundList.join("\n") + "\n", "riot_ids.txt", "text/plain") : toast("No names yet");
   $("#rtRetryBtn").onclick = async () => { const r = await act("/api/riot/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -3888,7 +3879,7 @@ function wireRiot(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "rtaken" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rtClearedAt[k.slice(1)] = rtSeq; rtRenderLog(); };
+    if (k === "rresults" || k === "rsys" || k === "rerr" || k === "rtest") b.onclick = () => { rtClearedAt[k.slice(1)] = rtSeq; rtRenderLog(); };
   });
 }
 
@@ -3949,23 +3940,24 @@ function xbUpdateCards(){
 let xbWinFilter = "";
 const XB_WINS = {
   err:   {el: "#xbErrLog",   cnt: "#xbCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#xbTakenLog", cnt: "#xbCntTaken", match: e => e.kind === "taken", empty: "Taken gamertags show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#xbResultsLog", cnt: "#xbCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#xbSysLog",   cnt: "#xbCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const xbClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const xbClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function xbRenderLog(){
   for (const [k, w] of Object.entries(XB_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = XB_LOG.filter(e => e.id > xbClearedAt[k] && w.match(e));
-    const rows = xbWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(xbWinFilter)) : all;
+    let rows = xbWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(xbWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navXbErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   xbRenderTest();
 }
@@ -4023,12 +4015,7 @@ async function xbPoll(){
   $("#xbProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   xbSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== xbLastFound) {
-    xbLastFound = fk; xbFoundList = st.found;
-    $("#xbCntOk").textContent = fmtN(st.found.length);
-    $("#xbFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available gamertags show up here.</div>`;
-  }
+  if (fk !== xbLastFound) { xbLastFound = fk; xbFoundList = st.found; }
   setTimeout(xbPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the Xbox scan, same shape as the other apps
@@ -4095,7 +4082,7 @@ function wireXbox(){
   $$('[data-act="xpause"]').forEach(b => b.onclick = () => act("/api/xbox/pause", {}));
   $("#xbWinFilter").oninput = e => { xbWinFilter = e.target.value.trim().toLowerCase(); xbRenderLog(); };
   $("#xbWinReset").onclick = () => resetWinLayout('.page[data-page="xbox"] .wins');
-  $("#xbClearFound").onclick = () => act("/api/xbox/clear_found", {}).then(() => { xbLastFound = "\u0000"; });
+  $("#xbClearFound").onclick = () => act("/api/xbox/clear_found", {}).then(() => { xbLastFound = "\u0000"; xbClearedAt.results = xbSeq; xbRenderLog(); });
   $("#xbCopy").onclick = () => copy(xbFoundList.join("\n"), $("#xbCopy"));
   $("#xbExport").onclick = () => xbFoundList.length ? downloadBlob(xbFoundList.join("\n") + "\n", "xbox_gamertags.txt", "text/plain") : toast("No names yet");
   $("#xbRetryBtn").onclick = async () => { const r = await act("/api/xbox/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -4114,7 +4101,7 @@ function wireXbox(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "xbtaken" || k === "xbsys" || k === "xberr" || k === "xbtest") b.onclick = () => { xbClearedAt[k.slice(2)] = xbSeq; xbRenderLog(); };
+    if (k === "xbresults" || k === "xbsys" || k === "xberr" || k === "xbtest") b.onclick = () => { xbClearedAt[k.slice(2)] = xbSeq; xbRenderLog(); };
   });
 }
 
@@ -4173,23 +4160,24 @@ function psUpdateCards(){
 let psWinFilter = "";
 const PS_WINS = {
   err:   {el: "#psErrLog",   cnt: "#psCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  taken: {el: "#psTakenLog", cnt: "#psCntTaken", match: e => e.kind === "taken", empty: "Taken online IDs show up here.",
-          text: e => e.text.replace(/ +taken$/, "")},
+  results: {el: "#psResultsLog", cnt: "#psCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+          empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#psSysLog",   cnt: "#psCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
 };
-const psClearedAt = {err: 0, taken: 0, sys: 0, test: 0};
+const psClearedAt = {err: 0, results: 0, sys: 0, test: 0};
 function psRenderLog(){
   for (const [k, w] of Object.entries(PS_WINS)) {
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = PS_LOG.filter(e => e.id > psClearedAt[k] && w.match(e));
-    const rows = psWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(psWinFilter)) : all;
+    let rows = psWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(psWinFilter)) : all;
+    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navPsErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
-    el.innerHTML = rows.length ? rows.slice(-500).map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
+    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
   }
   psRenderTest();
 }
@@ -4247,12 +4235,7 @@ async function psPoll(){
   $("#psProgText").innerHTML = parts.length ? parts.map(p => `<span>${p}</span>`).join("") : "<span>Ready.</span>";
   psSpeedTrack(st.stats.checked, st.running);
   const fk = st.found.join("\n");
-  if (fk !== psLastFound) {
-    psLastFound = fk; psFoundList = st.found;
-    $("#psCntOk").textContent = fmtN(st.found.length);
-    $("#psFound").innerHTML = st.found.length ? st.found.slice().reverse().map(foundRow).join("")
-      : `<div class="empty">Available online IDs show up here.</div>`;
-  }
+  if (fk !== psLastFound) { psLastFound = fk; psFoundList = st.found; }
   setTimeout(psPoll, st.running ? 500 : 2000);
 }
 // ---- live checks-per-minute chart for the PSN scan, same shape as the other apps
@@ -4314,7 +4297,7 @@ function wirePsn(){
   $$('[data-act="pspause"]').forEach(b => b.onclick = () => act("/api/psn/pause", {}));
   $("#psWinFilter").oninput = e => { psWinFilter = e.target.value.trim().toLowerCase(); psRenderLog(); };
   $("#psWinReset").onclick = () => resetWinLayout('.page[data-page="psn"] .wins');
-  $("#psClearFound").onclick = () => act("/api/psn/clear_found", {}).then(() => { psLastFound = "\u0000"; });
+  $("#psClearFound").onclick = () => act("/api/psn/clear_found", {}).then(() => { psLastFound = "\u0000"; psClearedAt.results = psSeq; psRenderLog(); });
   $("#psCopy").onclick = () => copy(psFoundList.join("\n"), $("#psCopy"));
   $("#psExport").onclick = () => psFoundList.length ? downloadBlob(psFoundList.join("\n") + "\n", "psn_online_ids.txt", "text/plain") : toast("No names yet");
   $("#psRetryBtn").onclick = async () => { const r = await act("/api/psn/start", {retry: true}); if (r.ok) toast("Retrying errors"); };
@@ -4333,7 +4316,7 @@ function wirePsn(){
   };
   $$("[data-clear]").forEach(b => {
     const k = b.dataset.clear;
-    if (k === "pstaken" || k === "pssys" || k === "pserr" || k === "pstest") b.onclick = () => { psClearedAt[k.slice(2)] = psSeq; psRenderLog(); };
+    if (k === "psresults" || k === "pssys" || k === "pserr" || k === "pstest") b.onclick = () => { psClearedAt[k.slice(2)] = psSeq; psRenderLog(); };
   });
 }
 async function copy(text, btn){
@@ -4356,13 +4339,12 @@ function wire(){
   });
   $$("[data-clear]").forEach(b => b.onclick = async () => {
     const k = b.dataset.clear;
-    if (k === "ok") {
-      if (!foundList.length) return;
-      if (!confirm(`Clear all ${foundList.length} name(s) from the Available list? (The .txt file and Results tab keep them either way.)`)) return;
-      const undoable = foundList.slice();
-      await api("/api/clear_found", {}); lastFound = "\u0000";   // forces a redraw on the next poll
-      toastUndo(`Cleared ${undoable.length} name(s)`, async () => { await api("/api/restore_found", {names: undoable}); lastFound = "\u0000"; });
-      return;
+    if (k === "results") {
+      if (foundList.length && confirm(`Clear all ${foundList.length} name(s) from the Available list? (The .txt file and Results tab keep them either way.)`)) {
+        const undoable = foundList.slice();
+        await api("/api/clear_found", {}); lastFound = "\u0000";   // forces a redraw on the next poll
+        toastUndo(`Cleared ${undoable.length} name(s)`, async () => { await api("/api/restore_found", {names: undoable}); lastFound = "\u0000"; });
+      }
     }
     clearedAt[k] = seq; renderLog();
   });
@@ -4533,16 +4515,16 @@ function wire(){
   $("#resStarredOnly").classList.toggle("on", resStarredOnly);
   $("#resGraveLink").onclick = () => show("graveyard");
   $("#graveRefresh").onclick = loadGraveyard;
-  $$("#mainMenu .apps-tile[data-app]").forEach(b => b.onclick = () => { $("#mainMenu").close(); switchApp(b.dataset.app); });
+  $$("#sidebar .sb-apps button[data-app]").forEach(b => b.onclick = () => switchApp(b.dataset.app));
   $("#resSort").value = resSort;
   $("#resSort").onchange = e => { resSort = e.target.value; try { localStorage.setItem("pt_res_sort", resSort); } catch (x) {} renderResults(); };
   // scan-page filter + favourites
-  $("#winFilter").oninput = e => { winFilter = e.target.value.trim().toLowerCase(); renderLog(); renderFound(foundList); };
+  $("#winFilter").oninput = e => { winFilter = e.target.value.trim().toLowerCase(); renderLog(); };
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-fav]"); if (!b) return;
     const name = b.dataset.fav, on = !FAVS.has(name.toLowerCase());
     on ? FAVS.add(name.toLowerCase()) : FAVS.delete(name.toLowerCase());
-    renderFound(foundList); testKey = ""; renderTest(); if ($('.page[data-page="results"]').classList.contains("on")) renderResults();
+    testKey = ""; renderTest(); if ($('.page[data-page="results"]').classList.contains("on")) renderResults();
     api("/api/favourite", {name, on});
   });
   // notifications: ask the browser's permission the first time it's switched on
@@ -4557,7 +4539,7 @@ function wire(){
   });
   $("#uReset").onclick = () => { UI = {...UI_DEFAULTS}; applyUI(); saveUI(); toast("Personalization reset"); };
   const RW_SLIDERS = {len: "#rwLen", dig: "#rwDig", mark: "#rwMark", flow: "#rwFlow"};
-  const rwRefresh = () => { foundInit && renderFound(foundList); if ($('.page[data-page="results"]').classList.contains("on")) renderResults(); };
+  const rwRefresh = () => { if ($('.page[data-page="results"]').classList.contains("on")) renderResults(); };
   for (const [k, sel] of Object.entries(RW_SLIDERS)) {
     const input = $(sel), out = $(sel + "V");
     input.value = Math.round(RW[k] * 100); out.textContent = input.value + "%";
@@ -4881,12 +4863,12 @@ function roll(el, n){
 
 // A find: sparks fly out of the Available count, the window flashes and the new row glows.
 function celebrate(){
-  const win = $('.win[data-w="ok"]');
+  const win = $('.win[data-w="results"]');
   if (!win || !$('.page[data-page="home"]').classList.contains("on")) return;
-  const row = $("#found div[data-name]"); if (row) row.classList.add("new");
+  const row = $("#resultsLog div.ok"); if (row) row.classList.add("new");
   win.classList.add("flash"); setTimeout(() => win.classList.remove("flash"), 1200);
   if (REDUCED) return;
-  const r = $("#cntOk").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = hueNow();
+  const r = $("#cntResults").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = hueNow();
   const cols = ["#4ade80", "#8fb8ff", `hsl(${h + 10} 90% 70%)`, `hsl(${h + 18} 85% 72%)`, "#ffffff"];
   for (let i = 0; i < 26; i++) {
     const s = document.createElement("i"), c = cols[i % cols.length];
@@ -4957,10 +4939,6 @@ function fx(){
   const winCall = m => { const a = window.pywebview && window.pywebview.api; if (a && a[m]) a[m](); };
   $("#tbMin").onclick = () => winCall("minimize");
   // minimize to background: ask first, then hide the window; the tray icon brings it back
-  const mainMenu = $("#mainMenu");
-  $("#menuToggle").onclick = () => mainMenu.showModal();
-  $("#mainMenuX").onclick = () => mainMenu.close();
-  mainMenu.addEventListener("click", e => { if (e.target === mainMenu) mainMenu.close(); });
   $("#navBack").onclick = () => history.back();
   $("#navFwd").onclick = () => history.forward();
 

@@ -310,6 +310,11 @@ fn product(chars: &[u8], len: usize, f: Emit) -> bool {
     }
 }
 
+/// Discord rejects ".." anywhere, and a name that starts or ends with a period.
+fn bad_shape(name: &str) -> bool {
+    name.contains("..") || name.starts_with('.') || name.ends_with('.')
+}
+
 fn char_names(p: &Plan, f: Emit) -> bool {
     let (must, lf) = (p.must.as_str(), p.must.len());
     for l in p.lo.max(lf)..=p.hi {
@@ -318,7 +323,7 @@ fn char_names(p: &Plan, f: Emit) -> bool {
         let go = product(&p.chars, rest, &mut |fill: &str| {
             splits.iter().all(|&sp| {
                 let name = format!("{}{must}{}", &fill[..sp], &fill[sp..]);
-                if name.contains("..") || (p.place == "any" && name.find(must) != Some(sp)) {
+                if bad_shape(&name) || (p.place == "any" && name.find(must) != Some(sp)) {
                     return true;    // same name already produced with the word at its first position
                 }
                 f(&name)
@@ -338,7 +343,7 @@ fn sequential_names(p: &Plan, f: Emit) -> bool {
     if !p.must.is_empty() {
         return char_names(p, f);
     }
-    (p.lo..=p.hi).all(|len| product(&p.chars, len, &mut |name: &str| name.contains("..") || f(name)))
+    (p.lo..=p.hi).all(|len| product(&p.chars, len, &mut |name: &str| bad_shape(name) || f(name)))
 }
 
 fn random_candidate(p: &Plan, rng: &mut impl Rng) -> Option<String> {
@@ -370,7 +375,7 @@ fn random_candidate(p: &Plan, rng: &mut impl Rng) -> Option<String> {
         let len = rng.random_range(p.lo..=p.hi);
         pick(rng, len)
     };
-    (!name.contains("..") && (p.lo..=p.hi).contains(&name.len())).then_some(name)
+    (!bad_shape(&name) && (p.lo..=p.hi).contains(&name.len())).then_some(name)
 }
 
 fn random_names(p: &Plan, f: Emit) -> bool {
@@ -395,7 +400,7 @@ pub fn for_each_name(p: &Plan, f: Emit) {
     let mut i = 0u64;
     let mut wrap = |n: &str| -> bool {
         let name = if p.prefix.is_empty() && p.suffix.is_empty() { n.to_string() } else { format!("{}{n}{}", p.prefix, p.suffix) };
-        if name.contains("..") || p.exclude.iter().any(|x| name.contains(x.as_str())) {
+        if bad_shape(&name) || p.exclude.iter().any(|x| name.contains(x.as_str())) {
             return true;
         }
         if p.limit > 0 && i >= p.limit {
@@ -457,7 +462,7 @@ mod tests {
     fn every_combination_in_order_and_counted() {
         let p = plan("ab.", 1, 2);
         let v = all(&p);
-        assert_eq!(v, ["a", "b", ".", "aa", "ab", "a.", "ba", "bb", "b.", ".a", ".b"]);   // no ".."
+        assert_eq!(v, ["a", "b", "aa", "ab", "ba", "bb"]);   // no "..", and no leading/trailing "."
         assert_eq!(count_names(&p), 12.0);   // an upper bound, like Python
     }
 
