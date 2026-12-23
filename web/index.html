@@ -442,7 +442,22 @@ body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-
 #stars,#spot,#logo3d{display:none!important}
 html.on-base #logo3d{display:block!important}   /* base screen: the big logo, turning, nothing in front of it */
 html.on-base #resultsRail{display:none}
-#nav.tabbar{display:none}   /* replaced by the per-platform combined settings page */
+/* the platform tab "turns into" this - its own pages, listed right under its button, replacing the old horizontal tab bar */
+#nav.tabbar{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 14px;padding:0;background:none;border:0}
+#nav.tabbar button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--dim);
+  padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);position:relative}
+#nav.tabbar button:hover{border-color:var(--term-border-hi);color:var(--text)}
+#nav.tabbar button .tip{position:static;opacity:1!important;transform:none;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;white-space:nowrap}
+#nav.tabbar .dia{display:none}
+#nav.tabbar .nav-badge{position:static;margin-left:auto}
+/* a platform's bigger pages (Search, Webhook, Results, Activity, Errors, Accounts) float over the Scan page instead of replacing it */
+#ovBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:59;display:none}
+#ovBackdrop.on{display:block}
+.page.ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;
+  width:min(760px,92vw);max-height:85vh;overflow:auto;display:none;
+  background:var(--term-bg);border:1px solid var(--term-border);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}   /* opaque - it floats over other page content, unlike the see-through panels */
+.page.ov.on{display:block;animation:none}   /* the page-switch fade-in never finishes here - unclear why, so it's just skipped */
+.page.ov[data-page="results"] .list{height:auto;max-height:60vh}   /* the viewport-based height above doesn't fit a floating panel */
 h1,h2,.logo,nav button,.btn,.chips button,.kbd-hint{font-family:var(--mono)!important}
 h1{font-weight:700;letter-spacing:0;color:var(--cy);text-transform:none}
 h2{font-weight:700;letter-spacing:.04em;color:var(--dim)}
@@ -769,7 +784,10 @@ footer{background:rgba(5,5,5,.6)}
         <button data-app="xbox"><svg viewBox="0 0 88 88"><path d="M39.73 86.91c-6.628-.635-13.338-3.015-19.102-6.776-4.83-3.15-5.92-4.447-5.92-7.032 0-5.193 5.71-14.29 15.48-24.658 5.547-5.89 13.275-12.79 14.11-12.604 1.626.363 14.616 13.034 19.48 19 7.69 9.43 11.224 17.154 9.428 20.597-1.365 2.617-9.837 7.733-16.06 9.698-5.13 1.62-11.867 2.306-17.416 1.775zM8.184 67.703c-4.014-6.158-6.042-12.22-7.02-20.988-.324-2.895-.21-4.55.733-10.494 1.173-7.4 5.39-15.97 10.46-21.24 2.158-2.24 2.35-2.3 4.982-1.41 3.19 1.08 6.6 3.436 11.89 8.22l3.09 2.794-1.69 2.07c-7.828 9.61-16.09 23.24-19.2 31.67-1.69 4.58-2.37 9.18-1.64 11.095.49 1.294.04.812-1.61-1.714zm70.453 1.047c.397-1.936-.105-5.49-1.28-9.076-2.545-7.765-11.054-22.21-18.867-32.032l-2.46-3.092 2.662-2.443c3.474-3.19 5.886-5.1 8.49-6.723 2.053-1.28 4.988-2.413 6.25-2.413.777 0 3.516 2.85 5.726 5.95 3.424 4.8 5.942 10.63 7.218 16.69.825 3.92.894 12.3.133 16.21-.63 3.208-1.95 7.366-3.23 10.187-.97 2.113-3.36 6.218-4.41 7.554-.54.687-.54.686-.24-.796zM40.44 11.505C36.834 9.675 31.272 7.71 28.2 7.18c-1.076-.185-2.913-.29-4.08-.23-2.536.128-2.423-.004 1.643-1.925 3.38-1.597 6.2-2.536 10.03-3.34C40.098.78 48.193.77 52.43 1.663c4.575.965 9.964 2.97 13 4.84l.904.554-2.07-.104C60.148 6.745 54.15 8.408 47.71 11.54c-1.942.946-3.63 1.7-3.754 1.68-.123-.024-1.706-.795-3.52-1.715z"/></svg><span>Xbox</span></button>
         <button data-app="psn"><svg viewBox="0 0 24 24"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"/></svg><span>PSN</span></button>
       </div>
+      <!-- the selected platform's own pages - this is the "platform tab turns into settings" part -->
+      <nav id="nav" class="tabbar"></nav>
     </div>
+    <div id="ovBackdrop"></div>
     <div class="sb-bottom">
       <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
       <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
@@ -779,7 +797,6 @@ footer{background:rgba(5,5,5,.6)}
     </div>
   </aside>
   <main>
-    <nav id="nav" class="tabbar"></nav>
     <!-- SCAN -->
     <!-- BASE: shown on launch, before a platform is picked - just the big spinning logo, nothing in front of it -->
     <section class="page" data-page="base"></section>
@@ -2442,8 +2459,18 @@ function fitLists(){
 }
 addEventListener("resize", fitLists);
 let navigating = false;   // true while show() is reacting to Back/Forward, so it doesn't push a new entry
+function openOverlay(tab){   // a platform's bigger pages (Search, Webhook, Results, Activity, Errors, Accounts) float over the Scan page instead of replacing it
+  const pg = $(`.page[data-page="${tab}"]`); if (!pg) return;
+  pg.classList.add("ov", "on");
+  $("#ovBackdrop").classList.add("on");
+}
+function closeOverlay(){
+  $$(".page.ov").forEach(p => p.classList.remove("ov", "on"));
+  $("#ovBackdrop").classList.remove("on");
+}
 function show(tab){
   document.querySelectorAll(".cat-modal[open]").forEach(d => d.close());
+  closeOverlay();
   document.documentElement.classList.toggle("on-base", tab === "base");
   if (tab === "base") {
     $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === "base"));
@@ -2462,12 +2489,12 @@ function show(tab){
   }
   if (owner) buildNav();
   if (!$(`.page[data-page="${tab}"]`)) tab = owner ? APPS[owner].home : APPS[currentApp].home;
-  // a platform's whole settings - every one of its pages (Scan stats, Search, Webhook, Results, Activity, Errors...) shows at once
-  const combined = owner ? new Set(APPS[owner].tabs.map(t => t[0])) : new Set([tab]);
-  $$(".page").forEach(p => p.classList.toggle("on", combined.has(p.dataset.page)));
+  const isHome = owner ? APPS[owner].home === tab : false;
+  if (owner && !isHome) openOverlay(tab);   // Search/Webhook/Results/Activity/Errors/Accounts float over the Scan page
+  else $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === tab));
   $$("#resultsRail .rail-body").forEach(d => d.classList.toggle("on", d.dataset.app === currentApp));
   window.scrollTo(0, 0);
-  if (!owner) fitLists();   // the combined settings page is meant to scroll, not squeeze its lists to fit one screen
+  if (isHome || !owner) fitLists();   // an overlay scrolls on its own, not squeezed to fit one screen
   if (location.hash !== "#"+tab) {
     if (navigating) history.replaceState(null, "", "#"+tab); else history.pushState(null, "", "#"+tab);
   }
@@ -4487,6 +4514,8 @@ async function copy(text, btn){
 
 // ---------- wiring
 function wire(){
+  $("#ovBackdrop").onclick = closeOverlay;
+  addEventListener("keydown", e => { if (e.key === "Escape" && $("#ovBackdrop").classList.contains("on")) closeOverlay(); });
   document.addEventListener("click", async e => {
     const c = e.target.closest("[data-copy]"); if (c) return copy(c.dataset.copy);
     const a = e.target.closest("[data-act]"); if (!a) return;
