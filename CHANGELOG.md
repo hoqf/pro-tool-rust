@@ -1,5 +1,8 @@
 # Changelog
 
+## build 24 - 2026-12-22
+- New: Xbox gamertag checker, signing in with Microsoft since Xbox has no public availability check - same word search (Must contain / Real words / Word builder / Describe) as Riot
+
 ## build 23 - 2026-12-22
 - Riot checker: search for words (Must contain / Real words / Word builder / Describe), same as the other apps; also fixes those cards never updating on the TikTok page
 
