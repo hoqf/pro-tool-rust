@@ -1,5 +1,8 @@
 # Changelog
 
+## build 28 - 2026-12-22
+- CMD-style terminal redesign: left panel platform switcher, merged newest-first results, cyan accent theme, real platform logos, and fixes for a few username-generation edge cases
+
 ## build 27 - 2026-12-22
 - New: PSN online ID checker - no sign-in needed, uses Sony's own account-creation check directly - same word search (Must contain / Real words / Word builder / Describe) as Riot/Xbox
 
