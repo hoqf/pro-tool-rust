@@ -1,5 +1,8 @@
 # Changelog
 
+## build 46 - 2026-12-23
+- Fix missing Scan icons, pin back button layout
+
 ## build 45 - 2026-12-23
 - Plain white list text, align platform and nav list text
 
