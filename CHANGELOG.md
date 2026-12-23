@@ -1,5 +1,8 @@
 # Changelog
 
+## build 26 - 2026-12-22
+- Fix: Xbox sign-in could fail with a generic error because the token exchange was missing the scope field
+
 ## build 25 - 2026-12-22
 - Fix: Xbox sign-in was rejecting a valid code due to a double percent-encoding bug
 
