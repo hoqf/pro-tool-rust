@@ -1,5 +1,8 @@
 # Changelog
 
+## build 41 - 2026-12-23
+- Scan button and settings gear share a row, fix sidebar page list gap
+
 ## build 40 - 2026-12-23
 - Platform list swaps for its own pages, fix scan button overlap
 
