@@ -364,8 +364,7 @@ html.in-app #titlebar{display:flex;position:fixed;top:0;left:0;right:0;height:34
   border-bottom:1px solid rgba(255,255,255,.05)}
 .tb-drag{flex:1;display:flex;align-items:center;gap:8px;padding-left:13px;font:600 11.5px var(--display);letter-spacing:.08em;color:rgba(214,219,235,.5)}
 .tb-drag svg{width:15px;height:15px;flex:none}
-#tbHeartagram{animation:tbSpin 4s linear infinite;transform-origin:50% 50%}
-@keyframes tbSpin{to{transform:rotate(360deg)}}
+#tbHeartagram{width:20px;height:20px;flex:none;display:block}
 .tb-btns{display:flex}
 .tb-btns button{width:46px;border:0;background:transparent;color:rgba(230,234,245,.72);display:grid;place-items:center;padding:0;transition:background .15s,color .15s}
 .tb-btns svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.1}
@@ -416,7 +415,7 @@ main{padding-bottom:64px}
 /* a find: sparks burst from the count, the window flashes, the new row glows */
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:130}
 .win.flash{box-shadow:0 0 0 1px var(--ok),0 0 40px hsl(142 70% 55% / .35),0 14px 44px rgba(0,0,0,.55)!important;transition:box-shadow .3s}
-#resultsLog div.new{animation:newRow 2.4s ease-out}
+.log div.new{animation:newRow 2.4s ease-out}
 @keyframes newRow{0%{background:hsl(142 70% 55% / .28)}100%{background:transparent}}
 
 /* command palette (Ctrl+K) */
@@ -429,7 +428,7 @@ main{padding-bottom:64px}
 .palette li{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
 .palette li small{color:var(--muted);font-size:12px}
 .palette li.sel{background:linear-gradient(100deg,hsl(calc(var(--hue) + 18) 85% 66% / .22),hsl(calc(var(--hue) + 6) 90% 60% / .14))}
-@media (prefers-reduced-motion:reduce){.page.on .rise,.scanning .logo-wrap .ring,.scanning #runBtn,.scanning .stat.ok b,#resultsLog div.new{animation:none}}
+@media (prefers-reduced-motion:reduce){.page.on .rise,.scanning .logo-wrap .ring,.scanning #runBtn,.scanning .stat.ok b,.log div.new{animation:none}}
 
 /* ================= CMD theme: flat dark terminal, cyan accent, monospace, left-panel nav ================= */
 :root,:root[data-mode]{
@@ -629,7 +628,7 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 .scanning #runBtn,.scanning .stat.ok b{animation:none!important}
 .status{background:#0c0c0c!important;border-color:#1f1f1f!important;font-family:var(--display)}
 .win.flash{box-shadow:0 0 0 1px #555!important}
-#resultsLog div.new{animation:newRowGrey 2s ease-out}
+.log div.new{animation:newRowGrey 2s ease-out}
 @keyframes newRowGrey{0%{background:rgba(255,255,255,.09)}100%{background:transparent}}
 .palette,.modal,.toast{background:#0e0e0e!important;border:1px solid #222!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .palette li.sel{background:#1c1c1c!important}
@@ -731,10 +730,7 @@ footer{background:rgba(5,5,5,.6)}
 <!-- the desktop app's own title bar (only shown inside the app window) -->
 <div id="titlebar">
   <div class="tb-drag pywebview-drag-region">
-    <svg id="tbHeartagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 21s-8-5.5-8-11.5C4 6 6.5 4 9 4c1.8 0 3 1 3 1s1.2-1 3-1c2.5 0 5 2 5 5.5C20 15.5 12 21 12 21z"/>
-      <path d="M12 5 13.23 8.3 16.76 8.46 14 10.65 14.94 14.04 12 12.1 9.06 14.04 10 10.65 7.25 8.46 10.77 8.3Z"/>
-    </svg>
+    <canvas id="tbHeartagram" aria-hidden="true"></canvas>
   </div>
   <div class="tb-btns">
     <button id="tbHide" title="Minimize to background" aria-label="Minimize to background"><svg viewBox="0 0 10 10"><path d="M5 1v6.2M2.2 4.6 5 7.4l2.8-2.8"/></svg></button>
@@ -2796,11 +2792,21 @@ function renderLog(){
     const row = e => `<div class="${e.kind}"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }   // count in the menu
-    if (w.reverse) {   // merged results window: newest first, simple full redraw (names arrive slowly enough)
-      const top = el.scrollTop;
-      el.innerHTML = rows.length ? rows.slice(-500).reverse().map(row).join("")
-                                 : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
-      el.scrollTop = top;
+    if (w.reverse) {   // merged results window: newest first - new ones pop in at the top instead of a full redraw
+      const key = clearedAt[k] + "|" + winFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {   // full redraw: filter/clear changed, or log reset
+        el.innerHTML = rows.length ? rows.slice(-500).reverse().map(row).join("")
+                                   : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last).reverse();
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
       continue;
     }
     const key = clearedAt[k] + "|" + winFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
@@ -3121,13 +3127,30 @@ function rbxRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = RBX_LOG.filter(e => e.id > rbxClearedAt[k] && w.match(e));
-    let rows = rbxWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rbxWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = rbxWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rbxWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navRbxErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = rbxClearedAt[k] + "|" + rbxWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   rbxRenderTest();
 }
@@ -3335,13 +3358,30 @@ function mcRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = MC_LOG.filter(e => e.id > mcClearedAt[k] && w.match(e));
-    let rows = mcWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(mcWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = mcWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(mcWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navMcErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = mcClearedAt[k] + "|" + mcWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   mcRenderTest();
 }
@@ -3550,13 +3590,30 @@ function ttRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = TT_LOG.filter(e => e.id > ttClearedAt[k] && w.match(e));
-    let rows = ttWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(ttWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = ttWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(ttWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navTtErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = ttClearedAt[k] + "|" + ttWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   ttRenderTest();
 }
@@ -3770,13 +3827,30 @@ function rtRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = RT_LOG.filter(e => e.id > rtClearedAt[k] && w.match(e));
-    let rows = rtWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rtWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = rtWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(rtWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navRtErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = rtClearedAt[k] + "|" + rtWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   rtRenderTest();
 }
@@ -3991,13 +4065,30 @@ function xbRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = XB_LOG.filter(e => e.id > xbClearedAt[k] && w.match(e));
-    let rows = xbWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(xbWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = xbWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(xbWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navXbErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = xbClearedAt[k] + "|" + xbWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   xbRenderTest();
 }
@@ -4211,13 +4302,30 @@ function psRenderLog(){
     const el = $(w.el); if (!el) continue;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     const all = PS_LOG.filter(e => e.id > psClearedAt[k] && w.match(e));
-    let rows = psWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(psWinFilter)) : all;
-    rows = w.reverse ? rows.slice(-500).reverse() : rows.slice(-500);
+    const filtered = psWinFilter ? all.filter(e => w.text(e).toLowerCase().includes(psWinFilter)) : all;
     const row = e => `<div class="${e.kind}">${esc(w.text(e))}</div>`;
     $(w.cnt).textContent = fmtN(all.length);
     if (k === "err") { const nb = $("#navPsErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }
+    if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
+      const rows = filtered.slice(-500).reverse();
+      const key = psClearedAt[k] + "|" + psWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
+      if (w._key !== key || !w._last || !rows.length || newest < w._last) {
+        el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
+        w._key = key; w._last = newest;
+      } else if (newest > w._last) {
+        const fresh = rows.filter(e => e.id > w._last);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
+      }
+      continue;
+    }
+    const rows = filtered.slice(-500);
     el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
-    if (!w.reverse && atBottom) el.scrollTop = el.scrollHeight;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
   psRenderTest();
 }
@@ -5221,13 +5329,14 @@ winLayout('.page[data-page="psn"] .wins', "pt_ps_win_layout_v1");
 document.getElementById("winReset")?.addEventListener("click", () => resetWinLayout('.page[data-page="home"] .wins'));
 </script>
 <script>
-// The Pro Tool logo (models/logo.glb), polished silver, turning slowly in the middle of the app.
-(() => {
-  const cv = document.getElementById("logo3d");
+// Renders a GLB model to a transparent WebGL2 canvas, polished silver, turning slowly - shared by the
+// big logo in the middle of the app and the small spinning heartagram in the title bar.
+function mount3DModel(cvId, modelUrl, {turnSeconds = 24, parallax = 0} = {}) {
+  const cv = document.getElementById(cvId);
   const gl = cv && cv.getContext("webgl2", {alpha: true, antialias: true, premultipliedAlpha: true});
   if (!gl) { if (cv) cv.remove(); return; }
-  const TURN_SECONDS = 24;                      // one full turn
-  const PARALLAX = 0.09;                        // how far the logo drifts away from the mouse (it is ~2 units wide)
+  const TURN_SECONDS = turnSeconds;             // one full turn
+  const PARALLAX = parallax;                    // how far the logo drifts away from the mouse (it is ~2 units wide)
   const FRAME_MS = 1000 / 30 - 2;               // 30 fps is smooth for the slow turn; full refresh rate costs ~4x the CPU
   const MOVING_MS = 1000 / 60 - 2;              // 60 fps while the parallax is gliding, so it doesn't look choppy
   const GLIDE_MS = 320;                         // how long the logo takes to catch up with the mouse (about 2/3 of the way)
@@ -5267,15 +5376,15 @@ document.getElementById("winReset")?.addEventListener("click", () => resetWinLay
   // The app sends the mouse position on the whole screen (__ptCursor); in a browser only the page's own area is known.
   const aim = {x: 0, y: 0}, at = {x: 0, y: 0};
   let screenWide = false, prevNow = 0;
-  if (!still) {
+  if (!still && parallax > 0) {
     window.__ptCursor = (x, y) => { screenWide = true; aim.x = x; aim.y = y; };
     addEventListener("pointermove", e => { if (!screenWide) { aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1; } }, {passive: true});
     document.documentElement.addEventListener("pointerleave", () => { if (!screenWide) aim.x = aim.y = 0; });
   }
-  const gliding = () => Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) > 0.002;
+  const gliding = () => parallax > 0 && Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) > 0.002;
 
   let draws = [], center = [0, 0, 0], scale = 1, ready = false;
-  fetch("/models/logo.glb").then(r => r.arrayBuffer()).then(buf => {
+  fetch(modelUrl).then(r => r.arrayBuffer()).then(buf => {
     const jl = new DataView(buf).getUint32(12, true);
     const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
     const bin = 28 + jl;                                       // after the JSON chunk and the BIN chunk header
@@ -5322,7 +5431,9 @@ document.getElementById("winReset")?.addEventListener("click", () => resetWinLay
   const loop = now => { if (ready && !document.hidden && now - last >= (gliding() ? MOVING_MS : FRAME_MS)) { last = now; frame(now); } requestAnimationFrame(loop); };
   if (!still) requestAnimationFrame(loop);
   else addEventListener("resize", () => ready && frame(0));
-})();
+}
+mount3DModel("logo3d", "/models/logo.glb", {turnSeconds: 24, parallax: 0.09});
+mount3DModel("tbHeartagram", "/models/logo.glb", {turnSeconds: 3});
 </script>
 </body>
 </html>
