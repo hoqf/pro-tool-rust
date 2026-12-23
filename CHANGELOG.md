@@ -1,5 +1,8 @@
 # Changelog
 
+## build 38 - 2026-12-22
+- Pin the scan button and settings gear to the sidebar's bottom left
+
 ## build 37 - 2026-12-22
 - Base screen with the spinning logo; platforms open one combined settings page
 
