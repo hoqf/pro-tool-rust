@@ -451,18 +451,22 @@ html:not(.on-base) #sidebar .sb-platforms{display:none}
 html:not(.on-base) #sbBack{display:flex}
 #nav.tabbar{display:flex;flex-direction:column;justify-content:flex-start;flex:none;gap:2px;margin:4px 0 0 14px;padding:0;background:none;border:0}
 #nav.tabbar button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--dim);
-  padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);position:relative}
+  padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);position:relative;
+  transition:border-color .15s ease,color .15s ease}
 #nav.tabbar button:hover{border-color:var(--term-border-hi);color:var(--text)}
 #nav.tabbar button .tip{position:static;opacity:1!important;transform:none;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;white-space:nowrap}
 #nav.tabbar .dia{display:none}
 #nav.tabbar .nav-badge{position:static;margin-left:auto}
 /* a platform's bigger pages (Search, Webhook, Results, Activity, Errors, Accounts) float over the Scan page instead of replacing it */
-#ovBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:59;display:none}
-#ovBackdrop.on{display:block}
-.page.ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;
-  width:min(760px,92vw);max-height:85vh;overflow:auto;display:none;
-  background:var(--term-bg);border:1px solid var(--term-border);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}   /* opaque - it floats over other page content, unlike the see-through panels */
-.page.ov.on{display:block;animation:none}   /* the page-switch fade-in never finishes here - unclear why, so it's just skipped */
+#ovBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:59;display:none;opacity:0;transition:opacity .18s ease}
+#ovBackdrop.show{display:block}
+#ovBackdrop.on{opacity:1}
+.page.ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);z-index:60;
+  width:min(760px,92vw);max-height:85vh;overflow:auto;display:none;opacity:0;pointer-events:none;animation:none;
+  background:var(--term-bg);border:1px solid var(--term-border);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  transition:opacity .18s ease,transform .18s ease}   /* opaque - it floats over other page content, unlike the see-through panels; animation:none overrides .page.on's keyframe, which otherwise fights this transition */
+.page.ov.show{display:block}
+.page.ov.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .page.ov[data-page="results"] .list{height:auto;max-height:60vh}   /* the viewport-based height above doesn't fit a floating panel */
 h1,h2,.logo,nav button,.btn,.chips button,.kbd-hint{font-family:var(--mono)!important}
 h1{font-weight:700;letter-spacing:0;color:var(--cy);text-transform:none}
@@ -508,12 +512,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar{flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
   background:var(--app-bg-panel);border:0;border-right:1px solid var(--term-border);border-radius:0;padding:10px;height:100%;overflow:auto}
 #sidebar .sb-title{font:700 12px var(--mono);letter-spacing:.08em;color:var(--dim);padding:4px 6px;text-transform:uppercase}
-#sidebar .sb-apps{display:flex;flex-direction:column;gap:2px}
-#sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
-  padding:7px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%}
+#sidebar .sb-apps{display:flex;flex-direction:column;border:1px solid var(--term-border);border-radius:0}
+#sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--term-border);background:none;color:var(--text);
+  padding:10px 8px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%;transition:background .15s ease,color .15s ease}
+#sidebar .sb-apps button:last-child{border-bottom:0}
 #sidebar .sb-apps button svg{width:17px;height:17px;flex:none;fill:currentColor;color:var(--dim)}
-#sidebar .sb-apps button:hover{border-color:var(--term-border-hi)}
-#sidebar .sb-apps button.on{border-color:var(--cy);color:var(--cy)}
+#sidebar .sb-apps button:hover{background:var(--term-field);color:var(--cy)}
+#sidebar .sb-apps button.on{color:var(--cy)}
 #sidebar .sb-apps button.on svg{color:var(--cy)}
 #sidebar hr{border:0;border-top:1px solid var(--term-border);margin:2px 0}
 #sidebar .sb-bottom{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--term-border)}
@@ -529,7 +534,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 .settings-list{display:flex;flex-direction:column;border:1px solid var(--term-border);border-radius:0}
 .settings-list .row-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:12px;
   padding:12px 14px;border:0;border-bottom:1px solid var(--term-border);background:none;color:var(--text);
-  font:14px var(--mono);cursor:pointer}
+  font:14px var(--mono);cursor:pointer;transition:background .15s ease,color .15s ease}
 .settings-list .row-item:last-child{border-bottom:0}
 .settings-list button.row-item:hover{background:var(--term-field);color:var(--cy)}
 .settings-list .row-item.static{cursor:default}
@@ -831,7 +836,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="winFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="winReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="test" id="testWin" hidden>
@@ -1161,7 +1165,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="rbxWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="rbxWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="rbxtest" id="rbxTestWin" hidden>
@@ -1325,7 +1328,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="mcWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="mcWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="mctest" id="mcTestWin" hidden>
@@ -1489,7 +1491,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="ttWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="ttWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="tttest" id="ttTestWin" hidden>
@@ -1654,7 +1655,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="rtWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="rtWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="rttest" id="rtTestWin" hidden>
@@ -1834,7 +1834,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="xbWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="xbWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="xbtest" id="xbTestWin" hidden>
@@ -2006,7 +2005,6 @@ footer{background:rgba(5,5,5,.6)}
         <input type="text" id="psWinFilter" placeholder="Filter all windows…">
         <label class="tog"><input type="checkbox" data-k="notify"> Notify</label>
         <label class="tog"><input type="checkbox" data-k="sound"> Sound</label>
-        <button class="btn sm" id="psWinReset" style="margin-left:auto" title="Put the windows back to how they started">Reset layout</button>
       </div>
       <div class="wins">
         <div class="win glass" data-w="pstest" id="psTestWin" hidden>
@@ -2462,14 +2460,22 @@ function fitLists(){   // main is the only thing that scrolls now, so fit agains
 }
 addEventListener("resize", fitLists);
 let navigating = false;   // true while show() is reacting to Back/Forward, so it doesn't push a new entry
+let ovCloseT = null;   // setTimeout, not transitionend - a transition can get stuck mid-flight here, so the close doesn't wait on it
 function openOverlay(tab){   // a platform's bigger pages (Search, Webhook, Results, Activity, Errors, Accounts) float over the Scan page instead of replacing it
+  clearTimeout(ovCloseT);
   const pg = $(`.page[data-page="${tab}"]`); if (!pg) return;
-  pg.classList.add("ov", "on");
+  $$(".page.ov").forEach(p => { if (p !== pg) p.classList.remove("ov", "show", "on"); });
+  pg.classList.add("ov", "show");
+  $("#ovBackdrop").classList.add("show");
+  void pg.offsetHeight;   // force a reflow - rAF doesn't reliably fire here, so this is what actually restarts the transition
+  pg.classList.add("on");
   $("#ovBackdrop").classList.add("on");
 }
 function closeOverlay(){
-  $$(".page.ov").forEach(p => p.classList.remove("ov", "on"));
+  $$(".page.ov.show").forEach(p => p.classList.remove("on"));
   $("#ovBackdrop").classList.remove("on");
+  clearTimeout(ovCloseT);
+  ovCloseT = setTimeout(() => { $$(".page.ov").forEach(p => p.classList.remove("ov", "show")); $("#ovBackdrop").classList.remove("show"); }, 200);
 }
 function show(tab){
   document.querySelectorAll(".cat-modal[open]").forEach(d => d.close());
@@ -3306,7 +3312,6 @@ function wireRoblox(){
   $("#rbxStop").onclick = () => act("/api/roblox/stop", {});
   $$('[data-act="rpause"]').forEach(b => b.onclick = () => act("/api/roblox/pause", {}));
   $("#rbxWinFilter").oninput = e => { rbxWinFilter = e.target.value.trim().toLowerCase(); rbxRenderLog(); };
-  $("#rbxWinReset").onclick = () => resetWinLayout('.page[data-page="roblox"] .wins');
   $("#rbxClearFound").onclick = () => act("/api/roblox/clear_found", {}).then(() => { rbxLastFound = "\u0000"; rbxClearedAt.results = rbxSeq; rbxRenderLog(); });
   $("#rbxCopy").onclick = () => copy(rbxFoundList.join("\n"), $("#rbxCopy"));
   $("#rbxExport").onclick = () => rbxFoundList.length ? downloadBlob(rbxFoundList.join("\n") + "\n", "roblox_usernames.txt", "text/plain") : toast("No names yet");
@@ -3538,7 +3543,6 @@ function wireMinecraft(){
   $("#mcStop").onclick = () => act("/api/minecraft/stop", {});
   $$('[data-act="mpause"]').forEach(b => b.onclick = () => act("/api/minecraft/pause", {}));
   $("#mcWinFilter").oninput = e => { mcWinFilter = e.target.value.trim().toLowerCase(); mcRenderLog(); };
-  $("#mcWinReset").onclick = () => resetWinLayout('.page[data-page="minecraft"] .wins');
   $("#mcClearFound").onclick = () => act("/api/minecraft/clear_found", {}).then(() => { mcLastFound = "\u0000"; mcClearedAt.results = mcSeq; mcRenderLog(); });
   $("#mcCopy").onclick = () => copy(mcFoundList.join("\n"), $("#mcCopy"));
   $("#mcExport").onclick = () => mcFoundList.length ? downloadBlob(mcFoundList.join("\n") + "\n", "minecraft_usernames.txt", "text/plain") : toast("No names yet");
@@ -3771,7 +3775,6 @@ function wireTikTok(){
   $("#ttStop").onclick = () => act("/api/tiktok/stop", {});
   $$('[data-act="tpause"]').forEach(b => b.onclick = () => act("/api/tiktok/pause", {}));
   $("#ttWinFilter").oninput = e => { ttWinFilter = e.target.value.trim().toLowerCase(); ttRenderLog(); };
-  $("#ttWinReset").onclick = () => resetWinLayout('.page[data-page="tiktok"] .wins');
   $("#ttClearFound").onclick = () => act("/api/tiktok/clear_found", {}).then(() => { ttLastFound = "\u0000"; ttClearedAt.results = ttSeq; ttRenderLog(); });
   $("#ttCopy").onclick = () => copy(ttFoundList.join("\n"), $("#ttCopy"));
   $("#ttExport").onclick = () => ttFoundList.length ? downloadBlob(ttFoundList.join("\n") + "\n", "tiktok_usernames.txt", "text/plain") : toast("No names yet");
@@ -4013,7 +4016,6 @@ function wireRiot(){
   $("#rtStop").onclick = () => act("/api/riot/stop", {});
   $$('[data-act="rpause"]').forEach(b => b.onclick = () => act("/api/riot/pause", {}));
   $("#rtWinFilter").oninput = e => { rtWinFilter = e.target.value.trim().toLowerCase(); rtRenderLog(); };
-  $("#rtWinReset").onclick = () => resetWinLayout('.page[data-page="riot"] .wins');
   $("#rtClearFound").onclick = () => act("/api/riot/clear_found", {}).then(() => { rtLastFound = "\u0000"; rtClearedAt.results = rtSeq; rtRenderLog(); });
   $("#rtCopy").onclick = () => copy(rtFoundList.join("\n"), $("#rtCopy"));
   $("#rtExport").onclick = () => rtFoundList.length ? downloadBlob(rtFoundList.join("\n") + "\n", "riot_ids.txt", "text/plain") : toast("No names yet");
@@ -4253,7 +4255,6 @@ function wireXbox(){
   $("#xbStop").onclick = () => act("/api/xbox/stop", {});
   $$('[data-act="xpause"]').forEach(b => b.onclick = () => act("/api/xbox/pause", {}));
   $("#xbWinFilter").oninput = e => { xbWinFilter = e.target.value.trim().toLowerCase(); xbRenderLog(); };
-  $("#xbWinReset").onclick = () => resetWinLayout('.page[data-page="xbox"] .wins');
   $("#xbClearFound").onclick = () => act("/api/xbox/clear_found", {}).then(() => { xbLastFound = "\u0000"; xbClearedAt.results = xbSeq; xbRenderLog(); });
   $("#xbCopy").onclick = () => copy(xbFoundList.join("\n"), $("#xbCopy"));
   $("#xbExport").onclick = () => xbFoundList.length ? downloadBlob(xbFoundList.join("\n") + "\n", "xbox_gamertags.txt", "text/plain") : toast("No names yet");
@@ -4486,7 +4487,6 @@ function wirePsn(){
   $("#psStop").onclick = () => act("/api/psn/stop", {});
   $$('[data-act="pspause"]').forEach(b => b.onclick = () => act("/api/psn/pause", {}));
   $("#psWinFilter").oninput = e => { psWinFilter = e.target.value.trim().toLowerCase(); psRenderLog(); };
-  $("#psWinReset").onclick = () => resetWinLayout('.page[data-page="psn"] .wins');
   $("#psClearFound").onclick = () => act("/api/psn/clear_found", {}).then(() => { psLastFound = "\u0000"; psClearedAt.results = psSeq; psRenderLog(); });
   $("#psCopy").onclick = () => copy(psFoundList.join("\n"), $("#psCopy"));
   $("#psExport").onclick = () => psFoundList.length ? downloadBlob(psFoundList.join("\n") + "\n", "psn_online_ids.txt", "text/plain") : toast("No names yet");
@@ -5285,8 +5285,7 @@ boot();
 </script>
 <script>
 // ---------- Scan page windows: drag a window's title bar to rearrange them.
-// The layout (order, heights, full-width) is remembered on this PC; "Reset layout" puts it back.
-const WIN_LAYOUTS = {};
+// The layout (order, heights, full-width) is remembered on this PC.
 function winLayout(gridSel, key){
   const grid = document.querySelector(gridSel); if (!grid) return;
   const KEY = key, MIN_H = 120, MAX_H = 1000, DEF_H = 300;
@@ -5360,11 +5359,6 @@ function winLayout(gridSel, key){
 
   // --- remember / reset
   apply(load());
-  WIN_LAYOUTS[gridSel] = () => { try { localStorage.removeItem(KEY); } catch (e) {} flip(null, () => apply(null)); };
-}
-function resetWinLayout(gridSel){
-  const fn = WIN_LAYOUTS[gridSel]; if (!fn) return;
-  fn(); if (typeof toast === "function") toast("Window layout reset");
 }
 winLayout('.page[data-page="home"] .wins', "pt_win_layout_v1");
 winLayout('.page[data-page="roblox"] .wins', "pt_rbx_win_layout_v1");
@@ -5373,7 +5367,6 @@ winLayout('.page[data-page="tiktok"] .wins', "pt_tt_win_layout_v1");
 winLayout('.page[data-page="riot"] .wins', "pt_rt_win_layout_v1");
 winLayout('.page[data-page="xbox"] .wins', "pt_xb_win_layout_v1");
 winLayout('.page[data-page="psn"] .wins', "pt_ps_win_layout_v1");
-document.getElementById("winReset")?.addEventListener("click", () => resetWinLayout('.page[data-page="home"] .wins'));
 </script>
 <script>
 // Renders a GLB model to a transparent WebGL2 canvas, polished silver, turning slowly - shared by the
