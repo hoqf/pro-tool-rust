@@ -641,7 +641,7 @@ h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em
 .status{background:#0c0c0c!important;border-color:#1f1f1f!important;font-family:var(--display)}
 .win.flash{box-shadow:0 0 0 1px #555!important}
 .log div.new{animation:newRowGrey 2s ease-out}
-@keyframes newRowGrey{0%{background:rgba(255,255,255,.09)}100%{background:transparent}}
+@keyframes newRowGrey{0%{opacity:0;transform:translateY(-10px);background:rgba(255,255,255,.09)}15%{opacity:1;transform:translateY(0)}100%{background:transparent}}
 .palette,.modal,.toast{background:#0e0e0e!important;border:1px solid #222!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .palette li.sel{background:#1c1c1c!important}
 .test-badge{color:#cfcfcf;border-color:#444;background:#141414;font-family:var(--display)}
