@@ -490,9 +490,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 .statusline .taken{color:var(--dim)}
 .statusline .err{color:#e2807e}
 /* ---------- left panel: platform switcher + this platform's tabs, replacing the top nav bar ---------- */
-.shell{display:flex;align-items:flex-start;gap:0;max-width:1400px;margin:0 auto;padding:14px 16px 0}
-#sidebar{position:sticky;top:14px;flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
-  background:var(--term-panel);border:1px solid var(--term-border);border-radius:3px;padding:10px;max-height:calc(100vh - 28px);overflow:auto}
+.shell{display:flex;align-items:stretch;gap:0;margin:0;padding:0;min-height:100vh}
+#sidebar{position:sticky;top:0;flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
+  background:var(--term-panel);border:0;border-right:1px solid var(--term-border);border-radius:0;padding:10px;height:100vh;overflow:auto}
 #sidebar .sb-title{font:700 12px var(--mono);letter-spacing:.08em;color:var(--dim);padding:4px 6px;text-transform:uppercase}
 #sidebar .sb-apps{display:flex;flex-direction:column;gap:2px}
 #sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
@@ -515,11 +515,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-ctl .status{justify-content:flex-start}
 #sidebar .sb-ctl #runBtn{width:100%}
 #sidebar .sb-ctl .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
-.shell main{flex:1;min-width:0;margin:0 0 0 16px;padding:0 0 48px}
+.shell main{flex:1;min-width:0;margin:0;padding:16px 16px 48px}
 .shell header.glass-bar{display:none}
 /* results: a standing panel on the far right, logo at its top, always showing the active platform's live feed */
-#resultsRail{position:sticky;top:14px;flex:none;width:380px;margin-left:16px;display:flex;flex-direction:column;
-  background:var(--term-panel);border:1px solid var(--term-border);border-radius:3px;max-height:calc(100vh - 28px);overflow:hidden}
+#resultsRail{position:sticky;top:0;flex:none;width:380px;margin:0;display:flex;flex-direction:column;
+  background:var(--term-panel);border:0;border-left:1px solid var(--term-border);border-radius:0;height:100vh;overflow:hidden}
 #resultsRail .rail-head{flex:none;padding:10px 14px;border-bottom:1px solid var(--term-border);
   font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text);text-align:right}
 #resultsRail .rail-body{display:none;flex-direction:column;min-height:0;flex:1;padding:10px}
@@ -528,13 +528,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #resultsRail .log{flex:1;min-height:0;height:auto!important}
 .wins{grid-template-columns:1fr}
 @media (max-width:980px){
-  .shell{flex-direction:column;padding:10px}
-  #sidebar{position:static;width:100%;max-height:none;flex-direction:row;flex-wrap:wrap}
+  .shell{flex-direction:column;padding:0}
+  #sidebar{position:static;width:100%;height:auto;max-height:none;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--term-border)}
   #sidebar .sb-apps,#sidebar .sb-tabs{flex-direction:row;flex-wrap:wrap}
   #sidebar .sb-ctl{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
   #sidebar .sb-ctl #runBtn{width:auto}
-  .shell main{margin:12px 0 0}
-  #resultsRail{position:static;width:100%;max-height:420px;margin:12px 0 0}
+  .shell main{margin:0;padding:16px}
+  #resultsRail{position:static;width:100%;height:auto;max-height:420px;margin:0;border-left:0;border-top:1px solid var(--term-border)}
 }
 </style>
 <style>
