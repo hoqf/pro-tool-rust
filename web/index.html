@@ -450,7 +450,7 @@ html.on-base #resultsRail{display:none}
 html.on-base #sbBack,html.on-base #nav.tabbar{display:none}
 html:not(.on-base) #sidebar .sb-platforms{display:none}
 html:not(.on-base) #sbBack{display:flex}
-#nav.tabbar{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 14px;padding:0;background:none;border:0}
+#nav.tabbar{display:flex;flex-direction:column;justify-content:flex-start;flex:none;gap:2px;margin:4px 0 0 14px;padding:0;background:none;border:0}
 #nav.tabbar button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--dim);
   padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);position:relative}
 #nav.tabbar button:hover{border-color:var(--term-border-hi);color:var(--text)}
@@ -521,8 +521,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-bottom .test-badge{align-self:flex-start}
 #sidebar .sb-bottom .status{justify-content:flex-start}
 #sidebar .sb-bottom .status[hidden]{display:none!important}   /* only shown for a warn/err - the .status{display:flex} rule would otherwise win over the plain [hidden] default */
-#sidebar .sb-bottom #runBtn{width:100%}
-#sidebar .sb-bottom .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
+#sidebar .sb-row{display:flex;gap:8px}
+#sidebar .sb-bottom #runBtn{width:auto;flex:1;min-width:0}
+#sidebar .sb-bottom .gear{align-self:stretch;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:0;width:38px;padding:0}
 .shell main{flex:1;min-width:0;margin:0;padding:0 16px 48px;background:var(--app-bg-panel)}
 .shell header.glass-bar{display:none}
 /* Personalization: a plain list of rows instead of a grid of panels; a row too big for the list opens a <dialog> window */
@@ -800,8 +801,10 @@ footer{background:rgba(5,5,5,.6)}
       <div class="bar mini" id="miniBar" hidden title="Scan progress, visible on every tab"><i></i></div>
       <span class="test-badge" id="testBadge" hidden title="Test mode is on: names are generated, not checked">TEST MODE</span>
       <div class="status" id="status" data-k="idle" hidden><i class="dot"></i><span class="txt">Idle</span></div>
-      <button class="btn primary" id="runBtn" data-act="start">Start scan</button>
-      <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div class="sb-row">
+        <button class="btn primary" id="runBtn" data-act="start">Start scan</button>
+        <button class="kbd-hint gear" id="persBtn" title="Personalization" aria-label="Personalization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
     </div>
   </aside>
   <main>
