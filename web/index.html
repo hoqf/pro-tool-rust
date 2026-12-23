@@ -440,6 +440,9 @@ main{padding-bottom:64px}
 }
 body{background:var(--term-bg)!important;font-family:var(--mono)!important;font-size:14px}
 #stars,#spot,#logo3d{display:none!important}
+html.on-base #logo3d{display:block!important}   /* base screen: the big logo, turning, nothing in front of it */
+html.on-base #resultsRail{display:none}
+#nav.tabbar{display:none}   /* replaced by the per-platform combined settings page */
 h1,h2,.logo,nav button,.btn,.chips button,.kbd-hint{font-family:var(--mono)!important}
 h1{font-weight:700;letter-spacing:0;color:var(--cy);text-transform:none}
 h2{font-weight:700;letter-spacing:.04em;color:var(--dim)}
@@ -499,16 +502,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-ctl .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
 .shell main{flex:1;min-width:0;margin:0;padding:0 16px 48px;background:var(--app-bg-panel)}
 .shell header.glass-bar{display:none}
-/* the per-platform tab row: outlined buttons, not a bar, at the top of the content - same slots in the same order on every platform */
-#nav.tabbar{display:flex;flex-direction:row;gap:8px;
-  background:none;border-bottom:0;margin:0 0 16px;padding:0}
-#nav.tabbar button{display:flex;align-items:center;gap:8px;border:1px solid var(--term-border);background:none;color:var(--dim);
-  padding:7px 10px;border-radius:2px;cursor:pointer;font:13px var(--mono);white-space:nowrap}
-#nav.tabbar button svg{width:15px;height:15px;flex:none;opacity:.8}
-#nav.tabbar button:hover{color:var(--text);border-color:var(--term-border-hi)}
-#nav.tabbar button.on{color:var(--cy);border-color:var(--cy);background:var(--term-field)}
-#nav.tabbar button .tip{position:static;opacity:1;background:none;border:0;padding:0;margin:0;color:inherit;transform:none;pointer-events:none}
-#nav.tabbar .nav-badge{margin-left:4px}
 /* Personalization: a plain list of rows instead of a grid of panels; a row too big for the list opens a <dialog> window */
 .settings-list{display:flex;flex-direction:column;border:1px solid var(--term-border);border-radius:0}
 .settings-list .row-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:12px;
@@ -536,7 +529,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
   #sidebar .sb-ctl{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
   #sidebar .sb-ctl #runBtn{width:auto}
   .shell main{margin:0;padding:0 16px 16px}
-  #nav.tabbar{flex-wrap:wrap}
   #resultsRail{position:static;width:100%;height:auto;max-height:420px;margin:0;border-left:0;border-top:1px solid var(--term-border)}
 }
 </style>
@@ -789,6 +781,9 @@ footer{background:rgba(5,5,5,.6)}
   <main>
     <nav id="nav" class="tabbar"></nav>
     <!-- SCAN -->
+    <!-- BASE: shown on launch, before a platform is picked - just the big spinning logo, nothing in front of it -->
+    <section class="page" data-page="base"></section>
+
     <section class="page" data-page="home">
       <div class="hero" aria-hidden="true">
         <div class="word l">PRO</div>
@@ -2439,61 +2434,50 @@ addEventListener("resize", fitLists);
 let navigating = false;   // true while show() is reacting to Back/Forward, so it doesn't push a new entry
 function show(tab){
   document.querySelectorAll(".cat-modal[open]").forEach(d => d.close());
+  document.documentElement.classList.toggle("on-base", tab === "base");
+  if (tab === "base") {
+    $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === "base"));
+    $$("#sidebar .sb-apps button").forEach(b => b.classList.remove("on"));   // no platform picked yet
+    window.scrollTo(0, 0);
+    if (location.hash !== "#base") { if (navigating) history.replaceState(null, "", "#base"); else history.pushState(null, "", "#base"); }
+    return;
+  }
   // which app's bar this tab belongs to - prefer staying in the current app for a tab (like Webhook) shared by both
   const owner = APPS[currentApp].tabs.some(t => t[0] === tab) ? currentApp : Object.keys(APPS).find(a => APPS[a].tabs.some(t => t[0] === tab));
   if (owner && owner !== currentApp) {
     currentApp = owner;
     try { localStorage.setItem("pt_app", owner); } catch(e) {}
     document.body.classList.toggle("app-roblox", owner !== "discord");
-    buildNav();
   }
-  if (!$(`.page[data-page="${tab}"]`)) tab = APPS[currentApp].home;
-  $$(".page").forEach(p => p.classList.toggle("on", p.dataset.page === tab));
+  if (owner) buildNav();
+  if (!$(`.page[data-page="${tab}"]`)) tab = owner ? APPS[owner].home : APPS[currentApp].home;
+  // a platform's whole settings - every one of its pages (Scan stats, Search, Webhook, Results, Activity, Errors...) shows at once
+  const combined = owner ? new Set(APPS[owner].tabs.map(t => t[0])) : new Set([tab]);
+  $$(".page").forEach(p => p.classList.toggle("on", combined.has(p.dataset.page)));
   $$("#resultsRail .rail-body").forEach(d => d.classList.toggle("on", d.dataset.app === currentApp));
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  try { localStorage.setItem("dsv_tab", tab); } catch(e) {}
   window.scrollTo(0, 0);
-  fitLists();
+  if (!owner) fitLists();   // the combined settings page is meant to scroll, not squeeze its lists to fit one screen
   if (location.hash !== "#"+tab) {
     if (navigating) history.replaceState(null, "", "#"+tab); else history.pushState(null, "", "#"+tab);
   }
-  if (tab === "results") loadResults();
-  if (tab === "search") estimate();
+  if (owner === "discord") { estimate(); loadResults(); }
   if (tab === "personal") { loadGraveyard(); loadStats(); loadChangelog(); }
-  if (tab === "roblox") loadRoblox();
-  if (tab === "rsearch") loadRoblox();
-  if (tab === "rwebhook") loadRoblox();
-  if (tab === "rresults") rbxLoadResults();
+  if (owner === "roblox") { loadRoblox(); rbxLoadResults(); }
   if (tab === "activity" || tab === "errors") { const l = $(tab === "errors" ? "#errLog" : "#sysLog"); l.scrollTop = l.scrollHeight; }   // newest lines in view
   if (tab === "ractivity" || tab === "rerrors") { const l = $(tab === "rerrors" ? "#rbxErrLog" : "#rbxSysLog"); l.scrollTop = l.scrollHeight; }
-  if (tab === "minecraft") loadMinecraft();
-  if (tab === "msearch") loadMinecraft();
-  if (tab === "mwebhook") loadMinecraft();
-  if (tab === "mresults") mcLoadResults();
+  if (owner === "minecraft") { loadMinecraft(); mcLoadResults(); }
   if (tab === "mactivity" || tab === "merrors") { const l = $(tab === "merrors" ? "#mcErrLog" : "#mcSysLog"); l.scrollTop = l.scrollHeight; }
-  if (tab === "tiktok") loadTikTok();
-  if (tab === "ttsearch") loadTikTok();
-  if (tab === "twebhook") loadTikTok();
-  if (tab === "tresults") ttLoadResults();
-  if (tab === "riot") loadRiot();
-  if (tab === "rtsearch") loadRiot();
-  if (tab === "rtwebhook") loadRiot();
-  if (tab === "rtresults") rtLoadResults();
+  if (owner === "tiktok") { loadTikTok(); ttLoadResults(); }
+  if (owner === "riot") { loadRiot(); rtLoadResults(); }
   if (tab === "tactivity" || tab === "terrors") { const l = $(tab === "terrors" ? "#ttErrLog" : "#ttSysLog"); l.scrollTop = l.scrollHeight; }
   if (tab === "rtactivity" || tab === "rterrors") { const l = $(tab === "rterrors" ? "#rtErrLog" : "#rtSysLog"); l.scrollTop = l.scrollHeight; }
-  if (tab === "xbox") loadXbox();
-  if (tab === "xbsearch") loadXbox();
-  if (tab === "xbwebhook") loadXbox();
-  if (tab === "xbresults") xbLoadResults();
+  if (owner === "xbox") { loadXbox(); xbLoadResults(); }
   if (tab === "xbactivity" || tab === "xberrors") { const l = $(tab === "xberrors" ? "#xbErrLog" : "#xbSysLog"); l.scrollTop = l.scrollHeight; }
-  if (tab === "psn") loadPsn();
-  if (tab === "pssearch") loadPsn();
-  if (tab === "pswebhook") loadPsn();
-  if (tab === "psresults") psLoadResults();
+  if (owner === "psn") { loadPsn(); psLoadResults(); }
   if (tab === "psactivity" || tab === "pserrors") { const l = $(tab === "pserrors" ? "#psErrLog" : "#psSysLog"); l.scrollTop = l.scrollHeight; }
   stagger(tab);                                                   // v2: cards rise in one after another
 }
-addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || APPS[currentApp].home); navigating = false; });
+addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || "base"); navigating = false; });
 
 // ---------- settings binding
 function fillSettings(){
@@ -5164,9 +5148,9 @@ async function init(){   // started by the lock screen once the password is acce
   // minimal look: no black-hole intro, no starfield / solar system background
   document.body.classList.toggle("app-roblox", currentApp !== "discord");
   buildNav(); wire(); wireRoblox(); wireMinecraft(); wireTikTok(); wireRiot(); wireXbox(); wirePsn(); bindSettings(); fx();
-  let tab = location.hash.slice(1); try { tab = tab || localStorage.getItem("dsv_tab"); } catch(e) {}
+  const tab = location.hash.slice(1) || "base";   // every launch opens on the base screen unless a hash says otherwise
   await loadConfig();
-  navigating = true; show(tab || APPS[currentApp].home); navigating = false;
+  navigating = true; show(tab); navigating = false;
   renderLog();
   addEventListener("hashchange", () => show(location.hash.slice(1)));
   poll();
