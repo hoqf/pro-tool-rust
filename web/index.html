@@ -502,21 +502,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-apps button.on{border-color:var(--cy);color:var(--cy)}
 #sidebar .sb-apps button.on svg{color:var(--cy)}
 #sidebar hr{border:0;border-top:1px solid var(--term-border);margin:2px 0}
-#sidebar .sb-tabs{display:flex;flex-direction:column;gap:1px}
-#sidebar .sb-tabs button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--dim);
-  padding:7px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%;white-space:nowrap}
-#sidebar .sb-tabs button svg{width:15px;height:15px;flex:none;opacity:.8}
-#sidebar .sb-tabs button:hover{color:var(--text)}
-#sidebar .sb-tabs button.on{color:var(--cy);background:var(--term-field)}
-#sidebar .sb-tabs button .tip{position:static;opacity:1;background:none;border:0;padding:0;margin:0;color:inherit;transform:none;pointer-events:none}
-#sidebar .nav-badge{margin-left:auto}
 #sidebar .sb-ctl{display:flex;flex-direction:column;gap:8px}
 #sidebar .sb-ctl .test-badge{align-self:flex-start}
 #sidebar .sb-ctl .status{justify-content:flex-start}
 #sidebar .sb-ctl #runBtn{width:100%}
 #sidebar .sb-ctl .gear{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
-.shell main{flex:1;min-width:0;margin:0;padding:16px 16px 48px}
+.shell main{flex:1;min-width:0;margin:0;padding:0 16px 48px}
 .shell header.glass-bar{display:none}
+/* the per-platform tab row: a static horizontal bar at the top of the content, same slots in the same order on every platform */
+#nav.tabbar{display:flex;flex-direction:row;gap:2px;
+  background:var(--term-bg);border-bottom:1px solid var(--term-border);margin:0 -16px 16px;padding:10px 16px}
+#nav.tabbar button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--dim);
+  padding:7px 10px;border-radius:2px;cursor:pointer;font:13px var(--mono);white-space:nowrap}
+#nav.tabbar button svg{width:15px;height:15px;flex:none;opacity:.8}
+#nav.tabbar button:hover{color:var(--text)}
+#nav.tabbar button.on{color:var(--cy);background:var(--term-field)}
+#nav.tabbar button .tip{position:static;opacity:1;background:none;border:0;padding:0;margin:0;color:inherit;transform:none;pointer-events:none}
+#nav.tabbar .nav-badge{margin-left:4px}
 /* results: a standing panel on the far right, logo at its top, always showing the active platform's live feed */
 #resultsRail{position:sticky;top:0;flex:none;width:380px;margin:0;display:flex;flex-direction:column;
   background:var(--term-panel);border:0;border-left:1px solid var(--term-border);border-radius:0;height:100vh;overflow:hidden}
@@ -530,10 +532,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 @media (max-width:980px){
   .shell{flex-direction:column;padding:0}
   #sidebar{position:static;width:100%;height:auto;max-height:none;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--term-border)}
-  #sidebar .sb-apps,#sidebar .sb-tabs{flex-direction:row;flex-wrap:wrap}
+  #sidebar .sb-apps{flex-direction:row;flex-wrap:wrap}
   #sidebar .sb-ctl{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
   #sidebar .sb-ctl #runBtn{width:auto}
-  .shell main{margin:0;padding:16px}
+  .shell main{margin:0;padding:0 16px 16px}
+  #nav.tabbar{flex-wrap:wrap;margin:0 -16px 16px}
   #resultsRail{position:static;width:100%;height:auto;max-height:420px;margin:0;border-left:0;border-top:1px solid var(--term-border)}
 }
 </style>
@@ -784,10 +787,9 @@ footer{background:rgba(5,5,5,.6)}
         <button data-app="psn"><svg viewBox="0 0 24 24"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"/></svg><span>PSN</span></button>
       </div>
     </div>
-    <hr>
-    <nav id="nav" class="sb-tabs"></nav>
   </aside>
   <main>
+    <nav id="nav" class="tabbar"></nav>
     <!-- SCAN -->
     <section class="page" data-page="home">
       <div class="hero" aria-hidden="true">
@@ -1128,7 +1130,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- ROBLOX -->
     <section class="page" data-page="roblox">
-      <h1>Roblox</h1><p class="sub">Finds available Roblox usernames. No account needed - this uses Roblox's own public sign-up check.</p>
+      <h1>Roblox</h1><p class="sub">Finds available Roblox usernames. No account needed.</p>
 
       <div class="statusline">checked <b id="rbxChecked">0</b>  available <b id="rbxAvail">0</b>  taken <span class="taken" id="rbxTaken">0</span>  errors <span class="err" id="rbxErr">0</span></div>
 
@@ -1292,7 +1294,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- MINECRAFT -->
     <section class="page" data-page="minecraft">
-      <h1>Minecraft</h1><p class="sub">Finds available Minecraft (Java Edition) usernames. No account needed - this uses Mojang's own public lookup.</p>
+      <h1>Minecraft</h1><p class="sub">Finds available Minecraft usernames. No account needed.</p>
 
       <div class="statusline">checked <b id="mcChecked">0</b>  available <b id="mcAvail">0</b>  taken <span class="taken" id="mcTaken">0</span>  errors <span class="err" id="mcErr">0</span></div>
 
@@ -1456,7 +1458,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- TIKTOK -->
     <section class="page" data-page="tiktok">
-      <h1>TikTok</h1><p class="sub">Finds available TikTok usernames by checking the public profile page. Unofficial - TikTok has no public "is this taken" API, so this can be blocked or change without notice.</p>
+      <h1>TikTok</h1><p class="sub">Finds available TikTok usernames. Unofficial - may be blocked without notice.</p>
 
       <div class="statusline">checked <b id="ttChecked">0</b>  available <b id="ttAvail">0</b>  taken <span class="taken" id="ttTaken">0</span>  errors <span class="err" id="ttErr">0</span></div>
 
@@ -1621,7 +1623,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- RIOT -->
     <section class="page" data-page="riot">
-      <h1>Riot</h1><p class="sub">Finds available Riot IDs (name#tag) using Riot's own account lookup API. Needs a free API key from the Riot Developer Portal (Webhook tab).</p>
+      <h1>Riot</h1><p class="sub">Finds available Riot IDs. Needs a free API key (Webhook tab).</p>
 
       <div class="statusline">checked <b id="rtChecked">0</b>  available <b id="rtAvail">0</b>  taken <span class="taken" id="rtTaken">0</span>  errors <span class="err" id="rtErr">0</span></div>
 
@@ -1801,7 +1803,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- XBOX -->
     <section class="page" data-page="xbox">
-      <h1>Xbox</h1><p class="sub">Finds available Xbox gamertags. Xbox has no public "is this taken" check, so this signs in with a Microsoft account (Webhook tab) to use Xbox's own profile lookup.</p>
+      <h1>Xbox</h1><p class="sub">Finds available Xbox gamertags. Needs a Microsoft sign-in (Webhook tab).</p>
 
       <div class="statusline">checked <b id="xbChecked">0</b>  available <b id="xbAvail">0</b>  taken <span class="taken" id="xbTaken">0</span>  errors <span class="err" id="xbErr">0</span></div>
 
@@ -1973,7 +1975,7 @@ footer{background:rgba(5,5,5,.6)}
 
     <!-- PSN -->
     <section class="page" data-page="psn">
-      <h1>PSN</h1><p class="sub">Finds available PlayStation Network online IDs. Sony's own account-creation check answers directly, so no sign-in is needed.</p>
+      <h1>PSN</h1><p class="sub">Finds available PSN online IDs. No sign-in needed.</p>
 
       <div class="statusline">checked <b id="psChecked">0</b>  available <b id="psAvail">0</b>  taken <span class="taken" id="psTaken">0</span>  errors <span class="err" id="psErr">0</span></div>
 
@@ -2277,7 +2279,7 @@ footer{background:rgba(5,5,5,.6)}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 // ---- apps: the waffle button switches which app's icon bar and pages are active
 const APPS = {
-  discord: { home: "home", tabs: [["home","Scan"],["search","Search"],["account","Accounts"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"]] },
+  discord: { home: "home", tabs: [["home","Scan"],["search","Search"],["webhook","Webhook"],["results","Results"],["activity","Activity"],["errors","Errors"],["account","Accounts"]] },
   roblox:  { home: "roblox", tabs: [["roblox","Scan"],["rsearch","Search"],["rwebhook","Webhook"],["rresults","Results"],["ractivity","Activity"],["rerrors","Errors"]] },
   minecraft: { home: "minecraft", tabs: [["minecraft","Scan"],["msearch","Search"],["mwebhook","Webhook"],["mresults","Results"],["mactivity","Activity"],["merrors","Errors"]] },
   tiktok: { home: "tiktok", tabs: [["tiktok","Scan"],["ttsearch","Search"],["twebhook","Webhook"],["tresults","Results"],["tactivity","Activity"],["terrors","Errors"]] },
