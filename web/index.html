@@ -512,12 +512,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar{flex:none;width:208px;display:flex;flex-direction:column;gap:14px;
   background:var(--app-bg-panel);border:0;border-right:1px solid var(--term-border);border-radius:0;padding:10px;height:100%;overflow:auto}
 #sidebar .sb-title{font:700 12px var(--mono);letter-spacing:.08em;color:var(--dim);padding:4px 6px;text-transform:uppercase}
-#sidebar .sb-apps{display:flex;flex-direction:column;border:1px solid var(--term-border);border-radius:0}
-#sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--term-border);background:none;color:var(--text);
-  padding:10px 8px;cursor:pointer;font:13px var(--mono);text-align:left;width:100%;transition:background .15s ease,color .15s ease}
-#sidebar .sb-apps button:last-child{border-bottom:0}
+#sidebar .sb-apps{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 14px}
+#sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--dim);
+  padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);
+  transition:border-color .15s ease,color .15s ease}
 #sidebar .sb-apps button svg{width:17px;height:17px;flex:none;fill:currentColor;color:var(--dim)}
-#sidebar .sb-apps button:hover{background:var(--term-field);color:var(--cy)}
+#sidebar .sb-apps button:hover{border-color:var(--term-border-hi);color:var(--text)}
 #sidebar .sb-apps button.on{color:var(--cy)}
 #sidebar .sb-apps button.on svg{color:var(--cy)}
 #sidebar hr{border:0;border-top:1px solid var(--term-border);margin:2px 0}
