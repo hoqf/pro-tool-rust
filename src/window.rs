@@ -1,10 +1,12 @@
 //! The app window: borderless, with the page drawing its own title bar (Edge WebView2 on Windows).
 //! The page calls window.pywebview.api.* for the window buttons; a small script below provides those.
 
+use std::collections::HashMap;
+use std::sync::{mpsc, Mutex};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::{ResizeDirection, WindowBuilder};
+use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
+use tao::window::{ResizeDirection, WindowBuilder, WindowId};
 use wry::{WebContext, WebViewBuilder};
 
 enum Cmd {
@@ -16,6 +18,20 @@ enum Cmd {
     Hide,
     Show,
     Cursor(f32, f32),
+    SignIn(mpsc::Sender<Result<String, String>>),
+    SignInDone(WindowId, Result<String, String>),
+}
+
+static SIGNIN_PROXY: Mutex<Option<EventLoopProxy<Cmd>>> = Mutex::new(None);
+
+/// Opens a "Sign in with Microsoft" popup window and blocks until it either catches the redirect
+/// (success/failure from Microsoft) or the user closes it. Called from a web-request thread, not
+/// the window's own thread - that's what the channel is for.
+pub fn request_sign_in() -> Result<String, String> {
+    let proxy = SIGNIN_PROXY.lock().unwrap_or_else(|e| e.into_inner()).clone().ok_or("The Pro Tool window isn't open.")?;
+    let (tx, rx) = mpsc::channel();
+    proxy.send_event(Cmd::SignIn(tx)).map_err(|_| "The Pro Tool window isn't open.".to_string())?;
+    rx.recv_timeout(std::time::Duration::from_secs(600)).map_err(|_| "Sign-in timed out.".to_string())?
 }
 
 /// The page's window controls, under the names it already uses.
@@ -134,6 +150,8 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
 
     let mut context = WebContext::new(Some(data_dir.join("app-webview-rust")));
     let proxy = event_loop.create_proxy();
+    *SIGNIN_PROXY.lock().unwrap_or_else(|e| e.into_inner()) = Some(proxy.clone());
+    let signin_proxy = proxy.clone();
     let mut builder = WebViewBuilder::new_with_web_context(&mut context);
     #[cfg(windows)]
     if let Ok(extra) = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
@@ -167,11 +185,37 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
 
     let mut was_max = false;
     let mut told = false;
-    event_loop.run(move |event, _, flow| {
+    let mut popups: HashMap<WindowId, (tao::window::Window, wry::WebView, mpsc::Sender<Result<String, String>>)> = HashMap::new();
+    event_loop.run(move |event, wt, flow| {
         *flow = ControlFlow::Wait;
         match event {
             Event::UserEvent(cmd) => match cmd {
                 Cmd::Minimize => window.set_minimized(true),
+                Cmd::SignIn(reply) => {
+                    let login_url = crate::msauth::authorize_url();
+                    match WindowBuilder::new().with_title("Sign in with Microsoft").with_inner_size(LogicalSize::new(480.0, 640.0)).build(wt) {
+                        Ok(popup) => {
+                            let id = popup.id();
+                            let nav_proxy = signin_proxy.clone();
+                            let wv = WebViewBuilder::new().with_url(&login_url).with_navigation_handler(move |url: String| {
+                                match crate::msauth::extract_code(&url) {
+                                    Some(code) => { let _ = nav_proxy.send_event(Cmd::SignInDone(id, Ok(code))); false }
+                                    None => true,
+                                }
+                            }).build(&popup);
+                            match wv {
+                                Ok(wv) => { popups.insert(id, (popup, wv, reply)); }
+                                Err(e) => { let _ = reply.send(Err(e.to_string())); }
+                            }
+                        }
+                        Err(e) => { let _ = reply.send(Err(e.to_string())); }
+                    }
+                }
+                Cmd::SignInDone(id, result) => {
+                    if let Some((_popup, _wv, reply)) = popups.remove(&id) {
+                        let _ = reply.send(result);
+                    }
+                }
                 Cmd::Cursor(x, y) => {
                     let _ = webview.evaluate_script(&format!("window.__ptCursor && __ptCursor({x:.4}, {y:.4})"));
                 }
@@ -211,7 +255,13 @@ pub fn run(url: &str, data_dir: &std::path::Path) -> Result<(), String> {
                     let _ = webview.evaluate_script(&format!("document.documentElement.classList.toggle('maxed', {max})"));
                 }
             }
-            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => *flow = ControlFlow::Exit,
+            Event::WindowEvent { window_id, event: WindowEvent::CloseRequested, .. } => {
+                if window_id == window.id() {
+                    *flow = ControlFlow::Exit;
+                } else if let Some((_popup, _wv, reply)) = popups.remove(&window_id) {
+                    let _ = reply.send(Err("Sign-in was closed.".into()));
+                }
+            }
             Event::LoopDestroyed => crate::tray::remove(),   // take the icon away when the app closes
             _ => {}
         }

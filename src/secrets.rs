@@ -53,6 +53,10 @@ pub struct Secrets {
     pub tt_hook: String,
     pub rt_hook: String,
     pub riot_key: String,
+    pub xb_hook: String,
+    /// The Microsoft refresh token from signing in with "Sign in with Microsoft" - renews the whole
+    /// Xbox Live session chain (see msauth.rs) without asking the user to sign in again.
+    pub xbox_refresh: String,
     pub accounts: Vec<Account>,
     /// token -> why it stopped working (also covers a pasted token that isn't saved)
     pub bad_why: std::collections::HashMap<String, String>,
@@ -100,6 +104,12 @@ impl Secrets {
         }
         if let Some(Value::String(enc)) = d.get("riot_key_enc") {
             s.riot_key = unprotect(enc).unwrap_or_default();
+        }
+        if let Some(Value::String(enc)) = d.get("xb_hook_enc") {
+            s.xb_hook = unprotect(enc).unwrap_or_default();
+        }
+        if let Some(Value::String(enc)) = d.get("xbox_refresh_enc") {
+            s.xbox_refresh = unprotect(enc).unwrap_or_default();
         }
         // "remember" is on unless turned off; it isn't written to the file until changed, so the default counts too
         let remember = d.get("remember_token").map(truthy).unwrap_or(true);
@@ -152,6 +162,10 @@ impl Secrets {
         let Ok(rt_hook_enc) = rt_hook_enc else { return };
         let riot_key_enc = if self.riot_key.is_empty() { Ok(String::new()) } else { protect(&self.riot_key) };
         let Ok(riot_key_enc) = riot_key_enc else { return };
+        let xb_hook_enc = if self.xb_hook.is_empty() { Ok(String::new()) } else { protect(&self.xb_hook) };
+        let Ok(xb_hook_enc) = xb_hook_enc else { return };
+        let xbox_refresh_enc = if self.xbox_refresh.is_empty() { Ok(String::new()) } else { protect(&self.xbox_refresh) };
+        let Ok(xbox_refresh_enc) = xbox_refresh_enc else { return };
         if remember {
             if !self.token.is_empty() {
                 let Ok(t) = protect(&self.token) else { return };
@@ -171,6 +185,8 @@ impl Secrets {
         ch.insert("tt_hook_enc".into(), Value::String(tt_hook_enc));
         ch.insert("rt_hook_enc".into(), Value::String(rt_hook_enc));
         ch.insert("riot_key_enc".into(), Value::String(riot_key_enc));
+        ch.insert("xb_hook_enc".into(), Value::String(xb_hook_enc));
+        ch.insert("xbox_refresh_enc".into(), Value::String(xbox_refresh_enc));
         ch.insert("token_enc".into(), Value::String(token_enc));
         ch.insert("accounts".into(), Value::Array(accounts));
         store.patch(ch);
@@ -248,6 +264,8 @@ impl Secrets {
             "rt_hook": self.rt_hook,
             "riot_key_set": !self.riot_key.is_empty(),
             "riot_key_tail": tail(&self.riot_key),
+            "xb_hook": self.xb_hook,
+            "xbox_signed_in": !self.xbox_refresh.is_empty(),
             "active": self.active_index(),
             "token_bad": self.bad_why.get(&self.token).cloned().unwrap_or_default(),
             "accounts": accounts,

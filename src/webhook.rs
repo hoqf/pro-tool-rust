@@ -73,6 +73,11 @@ pub fn rt_hooks(app: &App) -> Vec<String> {
     app.secrets.lock().unwrap_or_else(|e| e.into_inner()).rt_hook.split_whitespace().map(String::from).collect()
 }
 
+/// The Xbox app's own, separate webhook URLs.
+pub fn xb_hooks(app: &App) -> Vec<String> {
+    app.secrets.lock().unwrap_or_else(|e| e.into_inner()).xb_hook.split_whitespace().map(String::from).collect()
+}
+
 pub fn check_hooks(urls: &[String]) -> Result<(), PlanError> {
     match urls.iter().find(|u| !is_webhook(u)) {
         Some(bad) => Err(plan_err("Webhook", format!("'{}' doesn't look like a Discord webhook URL. Each one should start with https://discord.com/api/webhooks/",

@@ -25,6 +25,7 @@ pub struct App {
     pub minecraft: crate::minecraft::Minecraft,
     pub tiktok: crate::tiktok::TikTok,
     pub riot: crate::riot::Riot,
+    pub xbox: crate::xbox::Xbox,
 }
 
 pub type Shared = Arc<App>;
@@ -134,6 +135,12 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::riot::snapshot(app, since))
             }
             "/api/riot/results" => riot_results(req, app, &query),
+            "/api/xbox/config" => respond_json(req, 200, &xbox_config(app)),
+            "/api/xbox/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::xbox::snapshot(app, since))
+            }
+            "/api/xbox/results" => xbox_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -284,6 +291,21 @@ fn riot_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn xbox_config(app: &App) -> Value {
+    json!({"settings": crate::xbox::settings(app), "account": crate::xbox::account(app)})
+}
+
+fn xbox_results(req: Request, app: &App, query: &str) {
+    let names = crate::xbox::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"xbox_gamertags.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -294,7 +316,7 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
     if let Some(r) = crate::scan::handle(path, body, app).or_else(|| crate::webhook::handle(path, body, app))
         .or_else(|| crate::ntfy::handle(path, body, app)).or_else(|| crate::roblox::handle(path, body, app))
         .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
-        .or_else(|| crate::riot::handle(path, body, app)) {
+        .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {
