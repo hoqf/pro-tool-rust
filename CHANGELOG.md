@@ -1,5 +1,8 @@
 # Changelog
 
+## build 47 - 2026-12-23
+- Add X and Discord Vanity URL checking
+
 ## build 46 - 2026-12-23
 - Fix missing Scan icons, pin back button layout
 
