@@ -60,7 +60,6 @@ pub struct Secrets {
     pub ps_hook: String,
     pub x_hook: String,
     pub dv_hook: String,
-    pub rc_hook: String,
     pub accounts: Vec<Account>,
     /// token -> why it stopped working (also covers a pasted token that isn't saved)
     pub bad_why: std::collections::HashMap<String, String>,
@@ -120,9 +119,6 @@ impl Secrets {
         }
         if let Some(Value::String(enc)) = d.get("x_hook_enc") {
             s.x_hook = unprotect(enc).unwrap_or_default();
-        }
-        if let Some(Value::String(enc)) = d.get("rc_hook_enc") {
-            s.rc_hook = unprotect(enc).unwrap_or_default();
         }
         if let Some(Value::String(enc)) = d.get("dv_hook_enc") {
             s.dv_hook = unprotect(enc).unwrap_or_default();
@@ -188,8 +184,6 @@ impl Secrets {
         let Ok(x_hook_enc) = x_hook_enc else { return };
         let dv_hook_enc = if self.dv_hook.is_empty() { Ok(String::new()) } else { protect(&self.dv_hook) };
         let Ok(dv_hook_enc) = dv_hook_enc else { return };
-        let rc_hook_enc = if self.rc_hook.is_empty() { Ok(String::new()) } else { protect(&self.rc_hook) };
-        let Ok(rc_hook_enc) = rc_hook_enc else { return };
         if remember {
             if !self.token.is_empty() {
                 let Ok(t) = protect(&self.token) else { return };
@@ -214,7 +208,6 @@ impl Secrets {
         ch.insert("ps_hook_enc".into(), Value::String(ps_hook_enc));
         ch.insert("x_hook_enc".into(), Value::String(x_hook_enc));
         ch.insert("dv_hook_enc".into(), Value::String(dv_hook_enc));
-        ch.insert("rc_hook_enc".into(), Value::String(rc_hook_enc));
         ch.insert("token_enc".into(), Value::String(token_enc));
         ch.insert("accounts".into(), Value::Array(accounts));
         store.patch(ch);
@@ -297,7 +290,6 @@ impl Secrets {
             "ps_hook": self.ps_hook,
             "x_hook": self.x_hook,
             "dv_hook": self.dv_hook,
-            "rc_hook": self.rc_hook,
             "active": self.active_index(),
             "token_bad": self.bad_why.get(&self.token).cloned().unwrap_or_default(),
             "accounts": accounts,

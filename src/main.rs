@@ -16,7 +16,6 @@ mod secrets;
 mod riot;
 mod x;
 mod discord_vanity;
-mod roblox_community;
 mod server;
 mod settings;
 mod tiktok;
@@ -86,7 +85,7 @@ fn main() {
     };
     let store = settings::Store::new(settings::Paths::new(&a.data.unwrap_or_else(default_data_dir)));
     let secrets = secrets::Secrets::load(&store);
-    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default(), roblox: Default::default(), minecraft: Default::default(), tiktok: Default::default(), riot: Default::default(), xbox: Default::default(), psn: Default::default(), x: Default::default(), dv: Default::default(), rc: Default::default() });
+    let app = Arc::new(server::App { store, secrets: Mutex::new(secrets), scan: Default::default(), roblox: Default::default(), minecraft: Default::default(), tiktok: Default::default(), riot: Default::default(), xbox: Default::default(), psn: Default::default(), x: Default::default(), dv: Default::default() });
     println!("Pro Tool - {}\nData folder: {}\nOpen: {url}", server::CREDIT, app.store.paths.dir.display());
 
     let board = app.clone();
