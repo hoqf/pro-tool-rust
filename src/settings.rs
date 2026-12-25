@@ -31,6 +31,8 @@ pub struct Paths {
     pub x_checked: PathBuf,
     pub dv_results: PathBuf,
     pub dv_checked: PathBuf,
+    pub rc_results: PathBuf,
+    pub rc_checked: PathBuf,
 }
 
 impl Paths {
@@ -59,6 +61,8 @@ impl Paths {
             x_checked: dir.join("x_checked.txt"),
             dv_results: dir.join("discord_vanity_codes.txt"),
             dv_checked: dir.join("discord_vanity_checked.txt"),
+            rc_results: dir.join("roblox_communities.txt"),
+            rc_checked: dir.join("roblox_communities_checked.txt"),
             dir,
         }
     }
