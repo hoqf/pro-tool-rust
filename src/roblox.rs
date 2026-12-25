@@ -17,7 +17,6 @@ use std::time::{Duration, Instant};
 const VALIDATE_URL: &str = "https://auth.roblox.com/v1/usernames/validate";
 const MAX_DELAY: f64 = 600.0;
 const LOG_MAX: usize = 3000;
-const TEST_PACE: f64 = 0.1;
 
 fn s<'a>(cfg: &'a Map<String, Value>, k: &str) -> &'a str {
     cfg.get(k).and_then(Value::as_str).unwrap_or("")
@@ -386,27 +385,6 @@ fn check(agent: &ureq::Agent, name: &str, csrf: &mut String) -> Outcome {
     Outcome::Error("couldn't validate (blocked by Roblox)".into())
 }
 
-fn run_test(app: &App, p: &Plan) {
-    let rb = &app.roblox;
-    let mut reason = "Finished".to_string();
-    let mut low = 0u64;
-    for_each_name(p, &mut |name: &str| {
-        if !rbx_shaped(name) { return true; }
-        if out_of_range(name, p.rating) { low += 1; return true; }
-        if rb.stop.load(SeqCst) { reason = "Stopped".into(); return false; }
-        guard(&rb.st).stats.checked += 1;
-        rb.add_log(name, "test");
-        rb.wait(TEST_PACE);
-        true
-    });
-    finish(app, format!("Test {}", reason.split(':').next().unwrap_or("").to_lowercase()), "idle");
-    if low > 0 {
-        rb.add_log(&format!("Skipped {} names not rated {}.", crate::scan::commas(low), range_text(p.rating.unwrap_or((0, 10)))), "info");
-    }
-    let checked = guard(&rb.st).stats.checked;
-    rb.add_log(&format!("Test mode {}: {} name(s) generated. Nothing was checked.", reason.to_lowercase(), crate::scan::commas(checked)), "info");
-    rb.running.store(false, SeqCst);
-}
 
 fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCfg, hook_done: bool, ntfy_topic: Option<String>) {
     let rb = &app.roblox;
@@ -527,16 +505,6 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
         None => build_plan(app, &cfg)?,
     };
     let total = count_names(&p);
-    let main_cfg = app.store.merged();
-    let test_mode = b(&main_cfg, "test_mode");
-    if test_mode {
-        reset(app, "Test mode", total);
-        app.roblox.add_log(&format!("TEST MODE: generating names, lengths {}-{}. Nothing is checked, and Roblox isn't contacted.", p.tot_lo, p.tot_hi), "warn");
-        app.roblox.running.store(true, SeqCst);
-        let a = app.clone();
-        std::thread::spawn(move || run_test(&a, &p));
-        return Ok(json!({"ok": true, "total": total, "test": true}));
-    }
     let hooks = if b(&cfg, "hook_on") {
         let urls = crate::webhook::rbx_hooks(app);
         if urls.is_empty() {

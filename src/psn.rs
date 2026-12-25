@@ -21,7 +21,6 @@ use std::time::{Duration, Instant};
 
 const MAX_DELAY: f64 = 600.0;
 const LOG_MAX: usize = 3000;
-const TEST_PACE: f64 = 0.1;
 const CHECK_URL: &str = "https://accounts.api.playstation.com/api/v1/accounts/onlineIds";
 
 fn s<'a>(cfg: &'a Map<String, Value>, k: &str) -> &'a str {
@@ -367,27 +366,6 @@ fn check(name: &str) -> Outcome {
     }
 }
 
-fn run_test(app: &App, p: &Plan) {
-    let ps = &app.psn;
-    let mut reason = "Finished".to_string();
-    let mut low = 0u64;
-    for_each_name(p, &mut |name: &str| {
-        if out_of_range(name, p.rating) { low += 1; return true; }
-        if ps.stop.load(SeqCst) { reason = "Stopped".into(); return false; }
-        guard(&ps.st).stats.checked += 1;
-        ps.add_log(name, "test");
-        ps.wait(TEST_PACE);
-        true
-    });
-    finish(app, format!("Test {}", reason.split(':').next().unwrap_or("").to_lowercase()), "idle");
-    if low > 0 {
-        ps.add_log(&format!("Skipped {} names not rated {}.", crate::scan::commas(low), range_text(p.rating.unwrap_or((0, 10)))), "info");
-    }
-    let checked = guard(&ps.st).stats.checked;
-    ps.add_log(&format!("Test mode {}: {} name(s) generated. Nothing was checked.", reason.to_lowercase(), crate::scan::commas(checked)), "info");
-    ps.running.store(false, SeqCst);
-}
-
 fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCfg, hook_done: bool, ntfy_topic: Option<String>) {
     let ps = &app.psn;
     let mut pacer = Pacer::new(p.dmin, p.dmax);
@@ -511,16 +489,6 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
     };
     p.results_file = app.store.paths.ps_results.clone();
     let total = count_names(&p);
-    let main_cfg = app.store.merged();
-    let test_mode = b(&main_cfg, "test_mode");
-    if test_mode {
-        reset(app, "Test mode", total);
-        app.psn.add_log(&format!("TEST MODE: generating names, lengths {}-{}. Nothing is checked, and PSN isn't contacted.", p.tot_lo, p.tot_hi), "warn");
-        app.psn.running.store(true, SeqCst);
-        let a = app.clone();
-        std::thread::spawn(move || run_test(&a, &p));
-        return Ok(json!({"ok": true, "total": total, "test": true}));
-    }
     let hooks = if b(&cfg, "hook_on") {
         let urls = crate::webhook::ps_hooks(app);
         if urls.is_empty() {

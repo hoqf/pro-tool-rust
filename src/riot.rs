@@ -22,7 +22,6 @@ use std::time::{Duration, Instant};
 const REGIONS: &[&str] = &["americas", "europe", "asia"];
 const MAX_DELAY: f64 = 600.0;
 const LOG_MAX: usize = 3000;
-const TEST_PACE: f64 = 0.1;
 
 fn s<'a>(cfg: &'a Map<String, Value>, k: &str) -> &'a str {
     cfg.get(k).and_then(Value::as_str).unwrap_or("")
@@ -399,27 +398,6 @@ fn check(agent: &ureq::Agent, key: &str, region: &str, name: &str, tag: &str) ->
     }
 }
 
-fn run_test(app: &App, p: &Plan, tag: &str) {
-    let rt = &app.riot;
-    let mut reason = "Finished".to_string();
-    let mut low = 0u64;
-    for_each_name(p, &mut |name: &str| {
-        if out_of_range(name, p.rating) { low += 1; return true; }
-        if rt.stop.load(SeqCst) { reason = "Stopped".into(); return false; }
-        guard(&rt.st).stats.checked += 1;
-        rt.add_log(&format!("{name}#{tag}"), "test");
-        rt.wait(TEST_PACE);
-        true
-    });
-    finish(app, format!("Test {}", reason.split(':').next().unwrap_or("").to_lowercase()), "idle");
-    if low > 0 {
-        rt.add_log(&format!("Skipped {} names not rated {}.", crate::scan::commas(low), range_text(p.rating.unwrap_or((0, 10)))), "info");
-    }
-    let checked = guard(&rt.st).stats.checked;
-    rt.add_log(&format!("Test mode {}: {} name(s) generated. Nothing was checked.", reason.to_lowercase(), crate::scan::commas(checked)), "info");
-    rt.running.store(false, SeqCst);
-}
-
 #[allow(clippy::too_many_arguments)]
 fn run(app: &App, p: &Plan, key: String, region: String, tag: String, hooks: Vec<String>, hook_cfg: crate::webhook::HookCfg, hook_done: bool, ntfy_topic: Option<String>) {
     let rt = &app.riot;
@@ -552,16 +530,6 @@ fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError> {
     };
     p.results_file = app.store.paths.rt_results.clone();
     let total = count_names(&p);
-    let main_cfg = app.store.merged();
-    let test_mode = b(&main_cfg, "test_mode");
-    if test_mode {
-        reset(app, "Test mode", total);
-        app.riot.add_log(&format!("TEST MODE: generating names, lengths {}-{}, tag '{tag}'. Nothing is checked, and Riot isn't contacted.", p.tot_lo, p.tot_hi), "warn");
-        app.riot.running.store(true, SeqCst);
-        let a = app.clone();
-        std::thread::spawn(move || run_test(&a, &p, &tag));
-        return Ok(json!({"ok": true, "total": total, "test": true}));
-    }
     let key = app.secrets.lock().unwrap_or_else(|e| e.into_inner()).riot_key.clone();
     if key.is_empty() {
         return Err(plan_err("Riot API key", "Enter your Riot API key first (Webhook tab). Get a free personal key from developer.riotgames.com."));

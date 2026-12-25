@@ -80,7 +80,7 @@ pub fn defaults() -> Map<String, Value> {
         "hook_desc": "Found at {time}. {count} available so far.",
         "hook_footer": "DSV GUI - based on suenerve/DSV", "hook_color": "#ff0000",
         "hook_ts": true, "remember_token": true, "results_path": "",
-        "auto_switch": false, "notify": true, "sound": true, "test_mode": false,
+        "auto_switch": false, "notify": true, "sound": true,
         "describe": "", "min_rating": "0", "max_rating": "10",
         "build_on": false, "build_plain": false, "build_bases": "",
         "build_pre": "neo, pro, ultra, hyper, mega, re, un, ex, xo, lil",

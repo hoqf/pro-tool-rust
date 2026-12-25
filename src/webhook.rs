@@ -428,7 +428,7 @@ pub fn live_board(app: Shared) {
     loop {
         std::thread::sleep(Duration::from_secs(5));
         let (cfg, urls, running) = (app.store.merged(), hooks(&app), app.scan.running());
-        if !(truthy(&cfg["hook_live"]) && !urls.is_empty()) || truthy(&cfg["test_mode"]) {
+        if !(truthy(&cfg["hook_live"]) && !urls.is_empty()) {
             msgs.clear();
             was_running = running;
             continue;

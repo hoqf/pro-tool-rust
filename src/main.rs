@@ -16,6 +16,7 @@ mod secrets;
 mod riot;
 mod x;
 mod discord_vanity;
+mod generator;
 mod server;
 mod settings;
 mod tiktok;

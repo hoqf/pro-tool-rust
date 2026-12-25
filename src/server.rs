@@ -163,6 +163,7 @@ fn handle(mut req: Request, app: &Shared) {
                 respond_json(req, 200, &crate::discord_vanity::snapshot(app, since))
             }
             "/api/dv/results" => dv_results(req, app, &query),
+            "/api/gen/config" => respond_json(req, 200, &json!({"settings": crate::generator::settings(app)})),
             _ => static_file(req, &path),
         };
     }
@@ -385,7 +386,7 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
         .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
         .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app))
         .or_else(|| crate::psn::handle(path, body, app)).or_else(|| crate::x::handle(path, body, app))
-        .or_else(|| crate::discord_vanity::handle(path, body, app)) {
+        .or_else(|| crate::discord_vanity::handle(path, body, app)).or_else(|| crate::generator::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

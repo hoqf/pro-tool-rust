@@ -23,7 +23,6 @@ const MAX_DELAY: f64 = 600.0;
 const MAX_PRESETS: usize = 30;
 const BUILD_MAX: usize = 500_000;  // most names the word builder makes for one scan
 const LOG_MAX: usize = 3000;
-const TEST_PACE: f64 = 0.1;        // seconds per name in test mode
 
 // Only Latin-script languages: usernames allow just a-z, 0-9, _ and . (accents are folded).
 pub const LANGUAGES: &[(&str, &str)] = &[
@@ -652,18 +651,9 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
     p.rating = if is_list { None } else { rating_range(&cfg) };
     let total = count_names(&p);
 
-    if b(&cfg, "test_mode") {
-        reset(app, "Test mode", total);
-        let what = if is_list { format!("{} listed name(s)", commas(count as u64)) } else { format!("names, lengths {}-{}", p.tot_lo, p.tot_hi) };
-        app.scan.add_log(&format!("TEST MODE: generating {what}. Nothing is checked or saved, and Discord isn't contacted."), "warn");
-        app.scan.running.store(true, SeqCst);
-        let a = app.clone();
-        std::thread::spawn(move || run_test(&a, &p));
-        return Ok(json!({"ok": true, "total": num(total), "eta": total * TEST_PACE, "test": true}));
-    }
     let token = app.secrets.lock().unwrap_or_else(|e| e.into_inner()).token.clone();
     if token.is_empty() {
-        return Err(plan_err("No token", "Add your token first (Account tab), or turn on Test mode in Personalization."));
+        return Err(plan_err("No token", "Add your token first (Account tab)."));
     }
     let hooks = if b(&cfg, "hook_on") {
         let urls = crate::webhook::hooks(app);
@@ -709,39 +699,6 @@ pub fn start(app: &Shared, list: Option<Vec<String>>) -> Result<Value, PlanError
     let eta = total * p.delay;
     std::thread::spawn(move || run(&a, &p, token, auto_switch, hook, ntfy_topic));
     Ok(json!({"ok": true, "total": num(total), "eta": eta}))
-}
-
-/// Test mode: make names exactly like a scan, but check nothing, save nothing and never contact Discord.
-fn run_test(app: &App, p: &Plan) {
-    let sc = &app.scan;
-    let (mut reason, mut low) = ("Finished".to_string(), 0u64);
-    let t0 = now_secs();
-    for_each_name(p, &mut |name: &str| {
-        if out_of_range(name, p.rating) {
-            low += 1;
-            return true;
-        }
-        sc.wait_while_paused();
-        if sc.stop.load(SeqCst) {
-            reason = "Stopped".into();
-            return false;
-        }
-        if p.time_limit > 0.0 && now_secs() - t0 > p.time_limit * 60.0 {
-            reason = "Done: time limit reached".into();
-            return false;
-        }
-        guard(&sc.st).stats.checked += 1;
-        sc.add_log(name, "test");               // shown, rated, in the Scan tab's Test names window
-        sc.wait(TEST_PACE);
-        true
-    });
-    finish(app, format!("Test {}", reason.split(':').next().unwrap_or("").to_lowercase()), "idle");
-    if low > 0 {
-        sc.add_log(&format!("Skipped {} names not rated {}.", commas(low), range_text(p.rating.unwrap_or((0, 10)))), "info");
-    }
-    let checked = guard(&sc.st).stats.checked;
-    sc.add_log(&format!("Test mode {}: {} name(s) generated. Nothing was checked or saved.", reason.to_lowercase(), commas(checked)), "info");
-    sc.running.store(false, SeqCst);
 }
 
 fn read_names(path: &Path, into: &mut HashSet<String>) {
