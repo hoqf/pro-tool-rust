@@ -1,5 +1,8 @@
 # Changelog
 
+## build 51 - 2026-12-24
+- Remove the Claude handle checker
+
 ## build 50 - 2026-12-23
 - Add Claude handle checking as a new platform
 
