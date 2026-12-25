@@ -1,5 +1,8 @@
 # Changelog
 
+## build 52 - 2026-12-24
+- Add Roblox Community name checking
+
 ## build 51 - 2026-12-24
 - Remove the Claude handle checker
 
