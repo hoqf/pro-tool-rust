@@ -29,6 +29,7 @@ pub struct App {
     pub psn: crate::psn::Psn,
     pub x: crate::x::X,
     pub dv: crate::discord_vanity::DiscordVanity,
+    pub chess: crate::chess::Chess,
 }
 
 pub type Shared = Arc<App>;
@@ -164,6 +165,12 @@ fn handle(mut req: Request, app: &Shared) {
             }
             "/api/dv/results" => dv_results(req, app, &query),
             "/api/gen/config" => respond_json(req, 200, &json!({"settings": crate::generator::settings(app)})),
+            "/api/chess/config" => respond_json(req, 200, &chess_config(app)),
+            "/api/chess/state" => {
+                let since = query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse().ok()).unwrap_or(0);
+                respond_json(req, 200, &crate::chess::snapshot(app, since))
+            }
+            "/api/chess/results" => chess_results(req, app, &query),
             _ => static_file(req, &path),
         };
     }
@@ -374,6 +381,21 @@ fn dv_results(req: Request, app: &App, query: &str) {
     respond_json(req, 200, &json!({"names": names}));
 }
 
+fn chess_config(app: &App) -> Value {
+    json!({"settings": crate::chess::settings(app), "signup_url": "https://www.chess.com/register"})
+}
+
+fn chess_results(req: Request, app: &App, query: &str) {
+    let names = crate::chess::results(app);
+    if query.split('&').any(|kv| kv.starts_with("download=")) {
+        let mut text = names.join("\n");
+        text.push('\n');
+        return respond(req, 200, text.into_bytes(), "text/plain; charset=utf-8",
+                       &[("Content-Disposition", "attachment; filename=\"chess_usernames.txt\"")]);
+    }
+    respond_json(req, 200, &json!({"names": names}));
+}
+
 fn count_lines(path: &std::path::Path) -> usize {
     std::fs::read_to_string(path).map(|s| s.lines().filter(|l| !l.trim().is_empty()).count()).unwrap_or(0)
 }
@@ -386,7 +408,8 @@ fn post(path: &str, body: &Map<String, Value>, app: &Shared) -> Option<Result<Va
         .or_else(|| crate::minecraft::handle(path, body, app)).or_else(|| crate::tiktok::handle(path, body, app))
         .or_else(|| crate::riot::handle(path, body, app)).or_else(|| crate::xbox::handle(path, body, app))
         .or_else(|| crate::psn::handle(path, body, app)).or_else(|| crate::x::handle(path, body, app))
-        .or_else(|| crate::discord_vanity::handle(path, body, app)).or_else(|| crate::generator::handle(path, body, app)) {
+        .or_else(|| crate::discord_vanity::handle(path, body, app)).or_else(|| crate::generator::handle(path, body, app))
+        .or_else(|| crate::chess::handle(path, body, app)) {
         return Some(r);
     }
     Some(match path {

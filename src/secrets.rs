@@ -60,6 +60,7 @@ pub struct Secrets {
     pub ps_hook: String,
     pub x_hook: String,
     pub dv_hook: String,
+    pub ch_hook: String,
     pub accounts: Vec<Account>,
     /// token -> why it stopped working (also covers a pasted token that isn't saved)
     pub bad_why: std::collections::HashMap<String, String>,
@@ -123,6 +124,9 @@ impl Secrets {
         if let Some(Value::String(enc)) = d.get("dv_hook_enc") {
             s.dv_hook = unprotect(enc).unwrap_or_default();
         }
+        if let Some(Value::String(enc)) = d.get("ch_hook_enc") {
+            s.ch_hook = unprotect(enc).unwrap_or_default();
+        }
         // "remember" is on unless turned off; it isn't written to the file until changed, so the default counts too
         let remember = d.get("remember_token").map(truthy).unwrap_or(true);
         if cfg!(windows) && remember {
@@ -184,6 +188,8 @@ impl Secrets {
         let Ok(x_hook_enc) = x_hook_enc else { return };
         let dv_hook_enc = if self.dv_hook.is_empty() { Ok(String::new()) } else { protect(&self.dv_hook) };
         let Ok(dv_hook_enc) = dv_hook_enc else { return };
+        let ch_hook_enc = if self.ch_hook.is_empty() { Ok(String::new()) } else { protect(&self.ch_hook) };
+        let Ok(ch_hook_enc) = ch_hook_enc else { return };
         if remember {
             if !self.token.is_empty() {
                 let Ok(t) = protect(&self.token) else { return };
@@ -208,6 +214,7 @@ impl Secrets {
         ch.insert("ps_hook_enc".into(), Value::String(ps_hook_enc));
         ch.insert("x_hook_enc".into(), Value::String(x_hook_enc));
         ch.insert("dv_hook_enc".into(), Value::String(dv_hook_enc));
+        ch.insert("ch_hook_enc".into(), Value::String(ch_hook_enc));
         ch.insert("token_enc".into(), Value::String(token_enc));
         ch.insert("accounts".into(), Value::Array(accounts));
         store.patch(ch);
@@ -290,6 +297,7 @@ impl Secrets {
             "ps_hook": self.ps_hook,
             "x_hook": self.x_hook,
             "dv_hook": self.dv_hook,
+            "ch_hook": self.ch_hook,
             "active": self.active_index(),
             "token_bad": self.bad_why.get(&self.token).cloned().unwrap_or_default(),
             "accounts": accounts,
