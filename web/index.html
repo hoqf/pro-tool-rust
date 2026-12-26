@@ -3333,18 +3333,14 @@ function renderLog(){
     if (k === "err") { const nb = $("#navErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }   // count in the menu
     if (w.reverse) {   // merged results window: newest first - new ones pop in at the top instead of a full redraw
       const key = clearedAt[k] + "|" + winFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {   // full redraw: filter/clear changed, or log reset
         el.innerHTML = rows.length ? rows.slice(-500).reverse().map(row).join("")
                                    : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last).reverse();
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
@@ -3353,12 +3349,11 @@ function renderLog(){
       el.innerHTML = rows.length ? rows.slice(-500).map(row).join("")
                                  : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
       w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
     } else if (newest > w._last) {                                  // just append what's new
-      el.insertAdjacentHTML("beforeend", rows.filter(e => e.id > w._last).map(row).join(""));
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
       w._last = newest;
-      for (let extra = el.childElementCount - 500; extra > 0; extra--) el.firstElementChild.remove();
     }
-    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && logDirty) renderLog(); });
@@ -3663,23 +3658,26 @@ function rbxRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = rbxClearedAt[k] + "|" + rbxWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = rbxClearedAt[k] + "|" + rbxWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let RBX_RES = [], rbxResShown = [];
@@ -3878,23 +3876,26 @@ function mcRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = mcClearedAt[k] + "|" + mcWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = mcClearedAt[k] + "|" + mcWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let MC_RES = [], mcResShown = [];
@@ -4094,23 +4095,26 @@ function ttRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = ttClearedAt[k] + "|" + ttWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = ttClearedAt[k] + "|" + ttWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let TT_RES = [], ttResShown = [];
@@ -4310,23 +4314,26 @@ function xRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = xClearedAt[k] + "|" + xWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = xClearedAt[k] + "|" + xWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let X_RES = [], xResShown = [];
@@ -4526,23 +4533,26 @@ function dvRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = dvClearedAt[k] + "|" + dvWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = dvClearedAt[k] + "|" + dvWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let DV_RES = [], dvResShown = [];
@@ -4781,23 +4791,26 @@ function chRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = chClearedAt[k] + "|" + chWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = chClearedAt[k] + "|" + chWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let CH_RES = [], chResShown = [];
@@ -5002,23 +5015,26 @@ function rtRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = rtClearedAt[k] + "|" + rtWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = rtClearedAt[k] + "|" + rtWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let RT_RES = [], rtResShown = [];
@@ -5224,23 +5240,26 @@ function xbRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = xbClearedAt[k] + "|" + xbWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = xbClearedAt[k] + "|" + xbWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let XB_RES = [], xbResShown = [];
@@ -5445,23 +5464,26 @@ function psRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = psClearedAt[k] + "|" + psWinFilter, newest = rows.length ? rows[0].id : 0;
-      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        const before = el.scrollHeight;
-        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`).join(""));
+        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
         w._last = newest;
-        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
-        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
-    if (atBottom) el.scrollTop = el.scrollHeight;
+    const key = psClearedAt[k] + "|" + psWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
+      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
+      w._key = key; w._last = newest;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    } else if (newest > w._last) {
+      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      w._last = newest;
+    }
   }
 }
 let PS_RES = [], psResShown = [];
@@ -6322,13 +6344,33 @@ boot();
 <script>
 // ---------- smooth scrolling: the mouse wheel glides instead of jumping, for the page and the log/list windows.
 // A window that's already at its end passes the scroll on to the page, like normal scrolling does.
+// Shared by the wheel-glide below and the trickle feed further down, so a window easing toward the
+// bottom from a wheel-scroll and one easing there because a new row just landed never fight each other.
+const scrollLive = new Map();                                    // element -> {pos, target, raf, t}
+function scrollStep(el, s, now){
+  const dt = Math.min(.05, (now - s.t) / 1000); s.t = now;
+  if (Math.abs(el.scrollTop - s.pos) > 3) s.pos = el.scrollTop;        // moved by something else (scrollbar, auto-scroll)
+  const k = 1 - Math.pow(1 - .2, dt * 60);                               // same feel at any frame rate
+  s.pos += (s.target - s.pos) * k;
+  if (Math.abs(s.target - s.pos) < .5) { el.scrollTop = s.target; scrollLive.delete(el); return; }
+  el.scrollTop = s.pos;
+  s.raf = requestAnimationFrame(t => scrollStep(el, s, t));
+}
+// Eases an element's scrollTop toward target instead of jumping there - used when a list follows new content in.
+function animateScrollTo(el, target){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.scrollTop = target; return; }
+  let s = scrollLive.get(el);
+  if (!s) { s = {pos: el.scrollTop, target: el.scrollTop, raf: 0, t: performance.now()}; scrollLive.set(el, s); }
+  s.target = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, target));
+  s.t = performance.now();
+  if (!s.raf) s.raf = requestAnimationFrame(t => scrollStep(el, s, t));
+}
 (function smoothScroll(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const live = new Map();                                    // element -> {pos, target, raf, t}
   const canScroll = (el, dy) => {
     const cs = getComputedStyle(el);
     if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 1) return false;
-    const s = live.get(el), cur = s ? s.target : el.scrollTop, max = el.scrollHeight - el.clientHeight;
+    const s = scrollLive.get(el), cur = s ? s.target : el.scrollTop, max = el.scrollHeight - el.clientHeight;
     return dy < 0 ? cur > 0.5 : cur < max - 0.5;
   };
   const scrollerFor = (t, dy) => {
@@ -6336,30 +6378,49 @@ boot();
       if (canScroll(el, dy)) return el;
     return document.scrollingElement;
   };
-  function step(el, s, now){
-    const dt = Math.min(.05, (now - s.t) / 1000); s.t = now;
-    if (Math.abs(el.scrollTop - s.pos) > 3) s.pos = el.scrollTop;        // moved by something else (scrollbar, auto-scroll)
-    const k = 1 - Math.pow(1 - .2, dt * 60);                               // same feel at any frame rate
-    s.pos += (s.target - s.pos) * k;
-    if (Math.abs(s.target - s.pos) < .5) { el.scrollTop = s.target; live.delete(el); return; }
-    el.scrollTop = s.pos;
-    s.raf = requestAnimationFrame(t => step(el, s, t));
-  }
   addEventListener("wheel", e => {
     if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
     if (document.documentElement.classList.contains("intro-lock") || document.getElementById("lock") || document.getElementById("boot")) return;
     if (e.target.closest && e.target.closest("dialog, select, input[type=range]")) return;
     const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     const el = scrollerFor(e.target, dy), max = el.scrollHeight - el.clientHeight;
-    let s = live.get(el);
+    let s = scrollLive.get(el);
     if (!s) s = {pos: el.scrollTop, target: el.scrollTop, raf: 0, t: performance.now()};
     const next = Math.max(0, Math.min(max, s.target + dy));
-    if (next === s.target && !live.has(el)) return;                         // already at the end: nothing to do
+    if (next === s.target && !scrollLive.has(el)) return;                         // already at the end: nothing to do
     e.preventDefault();
     s.target = next;
-    if (!live.has(el)) { live.set(el, s); s.t = performance.now(); s.raf = requestAnimationFrame(t => step(el, s, t)); }
+    if (!scrollLive.has(el)) { scrollLive.set(el, s); s.t = performance.now(); s.raf = requestAnimationFrame(t => scrollStep(el, s, t)); }
   }, {passive: false});
 })();
+// ---------- trickle feed: smooths bursts of new log/result rows into a steady drip instead of clumps -
+// several names finishing in the same poll tick used to pop in all at once, then nothing for a while.
+// Too big a backlog (a fast scan outrunning the eye) flushes the rest at once instead of dragging on.
+const TRICKLE_MS = 90, TRICKLE_FLUSH = 40;
+const trickleQ = new Map();   // element -> {rows: [html, ...], reverse, cap}
+function trickleFeed(el, htmls, reverse, cap){
+  if (!el || !htmls.length) return;
+  let q = trickleQ.get(el);
+  if (!q) { q = {rows: [], reverse, cap}; trickleQ.set(el, q); }
+  q.rows.push(...htmls);
+}
+setInterval(() => {
+  for (const [el, q] of trickleQ) {
+    if (!el.isConnected) { trickleQ.delete(el); continue; }
+    if (!q.rows.length) continue;
+    const atEdge = q.reverse ? el.scrollTop < 20 : el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    const before = el.scrollHeight;
+    const batch = q.rows.length > TRICKLE_FLUSH ? q.rows.splice(0, q.rows.length) : [q.rows.shift()];
+    el.insertAdjacentHTML(q.reverse ? "afterbegin" : "beforeend", batch.join(""));
+    for (let extra = el.childElementCount - q.cap; extra > 0; extra--) (q.reverse ? el.lastElementChild : el.firstElementChild).remove();
+    if (q.reverse) {
+      if (atEdge) animateScrollTo(el, 0);
+      else el.scrollTop += el.scrollHeight - before;     // keep what you were reading in place
+    } else if (atEdge) {
+      animateScrollTo(el, el.scrollHeight);
+    }
+  }
+}, TRICKLE_MS);
 </script>
 <script>
 // ---------- Scan page windows: drag a window's title bar to rearrange them.
