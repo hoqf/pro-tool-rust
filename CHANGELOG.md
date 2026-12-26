@@ -1,5 +1,11 @@
 # Changelog
 
+## build 53 - 2026-12-25
+- Add Chess.com username checking
+- Add a standalone username generator
+- Remove Test mode (the Generator covers the same need)
+- Remove Roblox Community name checking
+
 ## build 52 - 2026-12-24
 - Add Roblox Community name checking
 
