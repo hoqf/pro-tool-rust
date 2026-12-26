@@ -1,5 +1,8 @@
 # Changelog
 
+## build 54 - 2026-12-25
+- Smoothed out the result and activity lists across every platform: new names now drip in steadily instead of popping in all at once, with the list easing down to follow them. A big backlog is still shown all at once instead of trickling forever.
+
 ## build 53 - 2026-12-25
 - Add Chess.com username checking
 - Add a standalone username generator
