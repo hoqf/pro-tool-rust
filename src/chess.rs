@@ -100,12 +100,13 @@ struct Stats {
     checked: u64,
     available: u64,
     taken: u64,
+    closed: u64,
     errors: u64,
 }
 
 impl Stats {
     fn json(&self) -> Value {
-        json!({"checked": self.checked, "available": self.available, "taken": self.taken, "errors": self.errors})
+        json!({"checked": self.checked, "available": self.available, "taken": self.taken, "closed": self.closed, "errors": self.errors})
     }
 }
 
@@ -351,7 +352,17 @@ fn finish(app: &App, status: String, kind: &str) {
 enum Outcome {
     Available,
     Taken,
+    /// A 200 whose own body says `"status":"closed"` - a name that was registered, then banned or
+    /// self-deleted. Chess.com never frees it back up, but it's not an active account either, so it's
+    /// worth telling apart from a normal taken name instead of lumping the two together.
+    Closed,
     Error(String),
+}
+
+/// A once-registered name whose account was later banned or deleted stays taken forever - Chess.com
+/// marks the player record `"status":"closed"` rather than ever going back to a 404.
+fn is_closed_account(body: &str) -> bool {
+    serde_json::from_str::<Value>(body).ok().and_then(|v| v.get("status").and_then(Value::as_str).map(str::to_string)) == Some("closed".into())
 }
 
 // Chess.com's Published-Data API is a plain, unauthenticated GET: 200 means the profile exists
@@ -363,7 +374,10 @@ fn check(agent: &ureq::Agent, name: &str) -> Outcome {
         Err(e) => return Outcome::Error(format!("network error: {e}")),
     };
     match r.status().as_u16() {
-        200 => Outcome::Taken,
+        200 => {
+            let text = r.body_mut().with_config().limit(1 << 20).read_to_string().unwrap_or_default();
+            if is_closed_account(&text) { Outcome::Closed } else { Outcome::Taken }
+        }
         404 => Outcome::Available,
         429 => Outcome::Error("rate limited".into()),
         code => {
@@ -425,6 +439,14 @@ fn run(app: &App, p: &Plan, hooks: Vec<String>, hook_cfg: crate::webhook::HookCf
                 st.stats.checked += 1; st.stats.taken += 1;
                 drop(st);
                 ch.add_log(&format!("{name}  taken"), "taken");
+            }
+            Outcome::Closed => {
+                if let Some(f) = checked_f.as_mut() { let _ = writeln!(f, "{name}"); }
+                n.taken += 1; n.checked += 1;
+                let mut st = guard(&ch.st);
+                st.stats.checked += 1; st.stats.closed += 1;
+                drop(st);
+                ch.add_log(&format!("{name}  taken (closed account)"), "closed");
             }
             Outcome::Available => {
                 let saved = fs::OpenOptions::new().create(true).append(true).open(&rfile).and_then(|mut f| writeln!(f, "{name}"));
@@ -621,7 +643,7 @@ pub fn results(app: &App) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::chess_valid;
+    use super::{chess_valid, is_closed_account};
 
     #[test]
     fn valid_name_rules() {
@@ -632,5 +654,14 @@ mod tests {
         assert!(!chess_valid("-abc"));
         assert!(!chess_valid("abc-"));
         assert!(!chess_valid("12345"));
+    }
+
+    #[test]
+    fn closed_account_detection() {
+        assert!(is_closed_account(r#"{"player_id":1,"username":"cunt","status":"closed"}"#));
+        assert!(!is_closed_account(r#"{"player_id":1,"username":"hikaru","status":"premium"}"#));
+        assert!(!is_closed_account(r#"{"player_id":1,"username":"news","status":"staff"}"#));
+        assert!(!is_closed_account("not json"));
+        assert!(!is_closed_account(r#"{"player_id":1}"#));
     }
 }

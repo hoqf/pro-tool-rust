@@ -49,7 +49,7 @@ header{position:sticky;top:14px;z-index:20;margin:14px auto 0;width:calc(100% - 
 nav{flex:1;display:flex;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav::-webkit-scrollbar{display:none}
 nav button{border:0;background:none;padding:7px 11px;border-radius:9px;cursor:pointer;font-size:14px;color:var(--muted);
-  white-space:nowrap;letter-spacing:.02em;transition:color .15s,background .15s}
+  white-space:nowrap;letter-spacing:.02em}
 nav button svg{display:none}
 nav button svg.ni{display:block;width:16px;height:16px;flex:none;opacity:.85}
 nav button:hover{color:var(--text)}
@@ -59,9 +59,8 @@ nav hr,nav .credit{display:none}
 .status{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border);
   font-size:13.5px;font-weight:600;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
-.status[data-k="run"] .dot{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.4s infinite}
+.status[data-k="run"] .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 .status[data-k="warn"] .dot{background:var(--warn);box-shadow:0 0 10px var(--warn)} .status[data-k="err"] .dot{background:var(--err)}
-@keyframes pulse{50%{opacity:.35}}
 
 main{max-width:1180px;width:100%;margin:0 auto;padding:28px 16px 48px;min-width:0}
 h1{font:700 24px var(--display);letter-spacing:.03em;margin:0 0 6px} .sub{color:var(--muted);margin:0 0 22px;font-size:14.5px}
@@ -80,7 +79,7 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 
 /* ---------- buttons: dark "Log In" style + gradient "Download" style */
 .btn{border:1px solid var(--border);border-radius:10px;padding:9px 16px;background:var(--chip);cursor:pointer;font-weight:600;font-size:14px;
-  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.02em;transition:background .15s,box-shadow .2s,transform .1s}
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.02em}
 .btn:hover{background:var(--chip-h)} .btn:active{transform:translateY(1px)} .btn:disabled{opacity:.4;cursor:default;transform:none}
 .btn.primary{background:var(--grad-btn);color:#fff;border-color:transparent;box-shadow:0 0 18px hsl(calc(var(--hue) + 14) 90% 65% / .35)}
 .btn.primary:hover:not(:disabled){box-shadow:0 0 28px hsl(calc(var(--hue) + 14) 90% 65% / .6);filter:brightness(1.06)}
@@ -93,7 +92,7 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .chips button.on{background:var(--grad-btn);color:#fff;border-color:transparent}
 .tog{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;user-select:none}
 .tog input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--chip-h);border:1px solid var(--border);position:relative;flex:none;cursor:pointer;margin:0}
-.tog input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.tog input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
 .tog input:checked{background:var(--grad-btn);border-color:transparent} .tog input:checked::after{left:18px}
 .note{font-size:13px;color:var(--muted);margin:6px 0 0}
 
@@ -118,9 +117,8 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .bar{height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden;margin:14px 0 8px}
 .bar.mini{position:absolute;left:16px;right:16px;bottom:-2px;height:3px;margin:0;z-index:2;border-radius:0 0 3px 3px}
 .bar.mini[hidden]{display:none}
-.bar i{display:block;height:100%;width:0;background:var(--grad-btn);box-shadow:0 0 12px var(--blue);transition:width .3s;border-radius:999px}
-.bar.indef i{width:30%;animation:slide 1.3s infinite ease-in-out}
-@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.bar i{display:block;height:100%;width:0;background:var(--grad-btn);box-shadow:0 0 12px var(--blue)border-radius:999px}
+.bar.indef i{width:30%}
 .prog-text{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
 .acctpick{display:flex;align-items:center;gap:8px}
 .acctpick>span{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
@@ -138,17 +136,13 @@ textarea{resize:vertical;min-height:110px;font-family:var(--mono);font-size:13px
 .log{height:360px;overflow:auto;font-family:var(--mono);font-size:12.5px;background:var(--bg2);border-radius:10px;padding:10px 12px;
   border:1px solid var(--border);overflow-wrap:anywhere}
 .log div{padding:1px 0} .log .t{color:var(--muted);margin-right:8px;opacity:.7}
-.log .ok{color:var(--ok);font-weight:700;text-shadow:0 0 10px hsl(142 70% 55% / .4)} .log .err{color:var(--err)} .log .warn{color:var(--warn)} .log .taken{color:var(--muted)}
+.log .ok{color:var(--ok);font-weight:700;text-shadow:0 0 10px hsl(142 70% 55% / .4)} .log .err{color:var(--err)} .log .warn{color:var(--warn)} .log .taken,.log .closed{color:var(--muted)}
 .list{height:360px;overflow:auto;background:var(--bg2);border-radius:10px;border:1px solid var(--border);padding:4px}
 .list div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;font-family:var(--mono);font-size:13px}
 .list div:hover{background:rgba(255,255,255,.05)}
 .list button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}
 .list button:hover{color:var(--cyan)}
 .empty{color:var(--muted);font-size:13px;padding:10px}
-/* skeleton shimmer while the first poll hasn't landed yet */
-html.loading .win .log, html.loading .win .list, html.loading .page[data-page="results"] .list{
-  background:linear-gradient(100deg,var(--bg2) 38%,rgba(255,255,255,.06) 50%,var(--bg2) 62%);background-size:200% 100%;animation:shimmer 1.3s infinite}
-@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 /* Results: dense list (smaller rows, fit more at once) */
 #results.dense div{padding:2px 6px;font-size:12px}
 /* Copy-all: brief checkmark after a successful copy */
@@ -169,7 +163,7 @@ html.loading .win .log, html.loading .win .list, html.loading .page[data-page="r
 .accts-list .acct.drag-over{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
 .drag-handle{color:var(--muted);font-size:13px;line-height:1;flex:none;cursor:grab;letter-spacing:-2px}
 .accts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
-.acct.card{flex-direction:column;justify-content:center;gap:6px;margin:0;padding:16px 10px 12px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.acct.card{flex-direction:column;justify-content:center;gap:6px;margin:0;padding:16px 10px 12px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-width:0}
 .acct.card:hover{border-color:var(--blue);transform:translateY(-2px)}
 .acct.card b,.acct.card small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct.card small{color:var(--muted);font-size:12px}
@@ -208,17 +202,15 @@ html.loading .win .log, html.loading .win .list, html.loading .page[data-page="r
 input[type=range]{width:100%;accent-color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--glass);border:1px solid var(--border);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);
-  padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px)}
+  padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:nonez-index:50;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%)} .toast.err{border-color:var(--err);color:var(--err)}
-.page{display:none} .page.on{display:block;animation:fade .3s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.page{display:none} .page.on{display:block}
 .mobile-run{display:none}
 @media (max-width:980px){
   header{flex-wrap:wrap}   /* nav{order:3...} used to live here too, for the old top tab bar - #nav is in the sidebar now and that broke its position */
   .stats{grid-template-columns:repeat(2,1fr)} .wins{grid-template-columns:1fr}
   .hero{min-height:240px} #heroLogo{width:220px;height:220px}
 }
-@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
 
 /* ---------- intro (black hole -> logo) */
 html.intro-lock,html.intro-lock body{overflow:hidden}
@@ -232,14 +224,12 @@ html.intro-lock,html.intro-lock body{overflow:hidden}
 #intro .i-hint{position:absolute;left:0;right:0;bottom:44px;display:flex;flex-direction:column;align-items:center;gap:12px;
   font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(238,240,246,.6);opacity:var(--hint);pointer-events:none}
 #intro .mouse{width:24px;height:38px;border:2px solid rgba(238,240,246,.55);border-radius:13px;position:relative}
-#intro .mouse i{position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--cyan);animation:wheel 1.6s infinite}
-@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+#intro .mouse i{position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--cyan)}
 #intro .i-prog{position:absolute;right:28px;top:50%;width:2px;height:120px;margin-top:-60px;background:rgba(255,255,255,.1);border-radius:2px;opacity:var(--ui)}
 #intro .i-prog i{position:absolute;left:0;right:0;top:0;height:calc(var(--prog) * 100%);background:var(--grad-btn);border-radius:2px;box-shadow:0 0 8px var(--blue)}
 #intro .i-skip{position:absolute;top:24px;right:24px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(238,240,246,.6);
   border-radius:9px;padding:6px 14px;font-size:12.5px;letter-spacing:.08em;cursor:pointer;opacity:var(--ui)}
 #intro .i-skip:hover{color:#fff;background:rgba(255,255,255,.08)}
-@media (prefers-reduced-motion:reduce){#intro .mouse i{animation:none}}
 
 /* ================= v3: darker space, liquid glass, minimal ================= */
 :root,:root[data-mode]{--bg0:#000;--muted:#8a90a3}
@@ -275,7 +265,7 @@ nav{gap:6px}
 nav button{font:500 13px var(--display);letter-spacing:.03em;color:rgba(214,219,235,.62);padding:8px 12px;display:inline-flex;align-items:center;gap:8px}
 nav button:hover{color:#fff;background:none}
 nav button.on{color:#fff;background:none}
-nav .dia{width:6px;height:6px;border:1.3px solid hsl(calc(var(--hue) + 10) 90% 72%);transform:rotate(45deg);opacity:.55;flex:none;transition:.2s}
+nav .dia{width:6px;height:6px;border:1.3px solid hsl(calc(var(--hue) + 10) 90% 72%);transform:rotate(45deg);opacity:.55;flex:none}
 nav button.on .dia{opacity:1;background:hsl(calc(var(--hue) + 10) 90% 72%);box-shadow:0 0 8px hsl(calc(var(--hue) + 10) 90% 70%)}
 .bar-r{display:flex;align-items:center;gap:8px}
 .status{background:rgba(12,13,20,.85);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:9px 14px;font:600 13px var(--display);letter-spacing:.02em}
@@ -364,7 +354,7 @@ html.in-app #titlebar{display:flex;position:fixed;top:0;left:0;right:0;height:34
 .tb-drag svg{width:15px;height:15px;flex:none}
 #tbHeartagram{width:20px;height:20px;flex:none;display:block}
 .tb-btns{display:flex}
-.tb-btns button{width:46px;border:0;background:transparent;color:rgba(230,234,245,.72);display:grid;place-items:center;padding:0;transition:background .15s,color .15s}
+.tb-btns button{width:46px;border:0;background:transparent;color:rgba(230,234,245,.72);display:grid;place-items:center;padding:0}
 .tb-btns svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.1}
 .tb-btns button:hover{background:rgba(255,255,255,.08);color:#fff}
 .tb-btns button.x:hover{background:#e81123;color:#fff}
@@ -391,29 +381,10 @@ main{padding-bottom:64px}
 .glass.tilt::before{background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,var(--sheen,.06)),transparent 60%),
   radial-gradient(90% 70% at 100% 100%,hsl(calc(var(--hue) + 10) 90% 70% / .045),transparent 60%)}
 
-/* cards rise in one after another when a page opens */
-@keyframes rise{from{opacity:0;scale:.965}to{opacity:1;scale:1}}
-.page.on .rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
-
 /* while scanning: rings ripple out of the logo, the Stop button and found count glow */
 .logo-wrap{position:relative;display:grid;place-items:center}
 .logo-wrap .ring{position:absolute;inset:18%;border-radius:50%;border:1px solid hsl(calc(var(--hue) + 10) 90% 70% / .5);opacity:0;pointer-events:none}
-.scanning .logo-wrap .ring{animation:ripple 3s cubic-bezier(.2,.6,.3,1) infinite}
-.scanning .logo-wrap .ring:nth-child(2){animation-delay:1s}
-.scanning .logo-wrap .ring:nth-child(3){animation-delay:2s}
-@keyframes ripple{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.7);opacity:0}}
-.scanning #runBtn{animation:pulseRed 2s ease-in-out infinite}
-@keyframes pulseRed{50%{box-shadow:0 0 22px rgba(248,113,113,.45)}}
-.scanning .stat.ok b{animation:glowNum 2.4s ease-in-out infinite}
-@keyframes glowNum{50%{text-shadow:0 0 22px hsl(142 70% 55% / .8)}}
-.roll{transition:color .3s,text-shadow .3s}
-.roll.bump{color:#fff;text-shadow:0 0 14px rgba(255,255,255,.5)}
 
-/* a find: sparks burst from the count, the window flashes, the new row glows */
-.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:130}
-.win.flash{box-shadow:0 0 0 1px var(--ok),0 0 40px hsl(142 70% 55% / .35),0 14px 44px rgba(0,0,0,.55)!important;transition:box-shadow .3s}
-.log div.new{animation:newRow 2.4s ease-out}
-@keyframes newRow{0%{background:hsl(142 70% 55% / .28)}100%{background:transparent}}
 
 /* command palette (Ctrl+K) */
 .palette{position:fixed;inset:0;margin:12vh auto auto;height:fit-content;max-width:560px;width:calc(100% - 32px);padding:0;border-radius:18px;color:var(--text);
@@ -425,7 +396,6 @@ main{padding-bottom:64px}
 .palette li{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
 .palette li small{color:var(--muted);font-size:12px}
 .palette li.sel{background:linear-gradient(100deg,hsl(calc(var(--hue) + 18) 85% 66% / .22),hsl(calc(var(--hue) + 6) 90% 60% / .14))}
-@media (prefers-reduced-motion:reduce){.page.on .rise,.scanning .logo-wrap .ring,.scanning #runBtn,.scanning .stat.ok b,.log div.new{animation:none}}
 
 /* ================= CMD theme: flat dark terminal, cyan accent, monospace, left-panel nav ================= */
 :root,:root[data-mode]{
@@ -450,19 +420,18 @@ html:not(.on-base) #sbBack{display:flex}
 #nav.tabbar{display:flex;flex-direction:column;justify-content:flex-start;flex:none;gap:2px;margin:-10px 0 0 14px;padding:0;background:none;border:0}   /* -10px cancels #sidebar's own 14px gap before this sibling, down to the net 4px .sb-apps sits below its own title by */
 #nav.tabbar button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
   padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);position:relative;
-  transition:border-color .15s ease,color .15s ease}
+  }
 #nav.tabbar button:hover{border-color:var(--term-border-hi);color:var(--text)}
 #nav.tabbar button .tip{position:static;opacity:1!important;transform:none;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;white-space:nowrap}
 #nav.tabbar .dia{display:none}
 #nav.tabbar .nav-badge{position:static;margin-left:auto}
 /* a platform's bigger pages (Search, Webhook, Results, Activity, Errors, Accounts) float over the Scan page instead of replacing it */
-#ovBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:59;display:none;opacity:0;transition:opacity .18s ease}
+#ovBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:59;display:none;opacity:0}
 #ovBackdrop.show{display:block}
 #ovBackdrop.on{opacity:1}
 .page.ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);z-index:60;
-  width:min(760px,92vw);max-height:85vh;overflow:auto;display:none;opacity:0;pointer-events:none;animation:none;
-  background:var(--term-bg);border:1px solid var(--term-border);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);
-  transition:opacity .18s ease,transform .18s ease}   /* opaque - it floats over other page content, unlike the see-through panels; animation:none overrides .page.on's keyframe, which otherwise fights this transition */
+  width:min(760px,92vw);max-height:85vh;overflow:auto;display:none;opacity:0;pointer-events:none;
+  background:var(--term-bg);border:1px solid var(--term-border);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}   /* opaque - it floats over other page content, unlike the see-through panels */
 .page.ov.show{display:block}
 .page.ov.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .page.ov[data-page="results"] .list{height:auto;max-height:60vh}   /* the viewport-based height above doesn't fit a floating panel */
@@ -495,7 +464,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 /* available = bright cyan; taken = dim gray - the single CMD vibe palette everywhere */
 .stat.ok b,.log .ok,.list div span{color:var(--cy)!important;text-shadow:none!important}
 .stat.err b,.log .err{color:#e2807e!important}
-.log .taken,.win[data-w$="results"] .log div.taken{color:var(--dim)!important;font-weight:400!important}
+.log .taken,.log .closed,.win[data-w$="results"] .log div.taken,.win[data-w$="results"] .log div.closed{color:var(--dim)!important;font-weight:400!important}
 .log .warn{color:#d9c36a!important}
 .win-h>i,.cnt{background:none!important;box-shadow:none!important;color:var(--cy)!important;border-color:var(--term-border)!important}
 .win-h>i{border:1px solid var(--cy);background:transparent!important;width:6px;height:6px}
@@ -513,7 +482,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 #sidebar .sb-apps{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 14px}
 #sidebar .sb-apps button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;color:var(--text);
   padding:6px 8px;border-radius:2px;cursor:pointer;font:13px var(--mono);text-align:left;width:calc(100% - 14px);
-  transition:border-color .15s ease,color .15s ease}
+  }
 #sidebar .sb-apps button svg{width:17px;height:17px;flex:none;fill:currentColor;color:var(--dim)}
 #sidebar .sb-apps button:hover{border-color:var(--term-border-hi);color:var(--text)}
 #sidebar .sb-apps button.on{color:var(--cy)}
@@ -531,7 +500,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 .settings-list{display:flex;flex-direction:column;border:1px solid var(--term-border);border-radius:0}
 .settings-list .row-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:12px;
   padding:12px 14px;border:0;border-bottom:1px solid var(--term-border);background:none;color:var(--text);
-  font:14px var(--mono);cursor:pointer;transition:background .15s ease,color .15s ease}
+  font:14px var(--mono);cursor:pointer}
 .settings-list .row-item:last-child{border-bottom:0}
 .settings-list button.row-item:hover{background:var(--term-field);color:var(--cy)}
 .settings-list .row-item.static{cursor:default}
@@ -551,13 +520,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy)!important;box-sha
 </style>
 <style>
 /* ---------- startup animation (an overlay only: it sits above the start screen and opens onto it) */
-#boot{position:fixed;inset:0;z-index:1000;background:#000;cursor:default;animation:bootSafe .5s 9s forwards}
+#boot{position:fixed;inset:0;z-index:1000;background:#000;cursor:default}
 #boot.live{background:transparent}
 #bootCv{position:absolute;inset:0;width:100%;height:100%;display:block}
-@keyframes bootSafe{to{opacity:0;visibility:hidden}}   /* failsafe: never leaves the screen black */
 /* it waits for the lock screen, and sits just under the app's title bar so the window can still be moved */
-#boot{display:none;z-index:395;animation:none}
-#boot.run{display:block;animation:bootSafe .5s 9s forwards}
+#boot{display:none;z-index:395}
+#boot.run{display:block}
 
 
 </style>
@@ -632,11 +600,7 @@ nav .dia{border-color:#5a5a5a!important} nav button.on .dia{background:#ddd!impo
 .logo svg,.f-brand .logo svg{filter:none!important}
 a,.link,.val,.est b,.msg.info{color:#cfcfcf}
 h1{font-weight:600;letter-spacing:.01em} h2{font-weight:600;letter-spacing:.06em}
-.scanning #runBtn,.scanning .stat.ok b{animation:none!important}
 .status{background:#0c0c0c!important;border-color:#1f1f1f!important;font-family:var(--display)}
-.win.flash{box-shadow:0 0 0 1px #555!important}
-.log div.new{animation:newRowGrey 2s ease-out}
-@keyframes newRowGrey{0%{opacity:0;transform:translateY(-10px);background:rgba(255,255,255,.09)}15%{opacity:1;transform:translateY(0)}100%{background:transparent}}
 .palette,.modal,.toast{background:#0e0e0e!important;border:1px solid #222!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .palette li.sel{background:#1c1c1c!important}
 /* ---------- top bar: one Menu button opens #mainMenu instead of an always-visible nav list ---- */
@@ -645,7 +609,7 @@ body.app-gen #runBtn,body.app-gen #status{display:none!important}   /* Generator
 /* back / forward, bottom-left of the window */
 #navHist{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;gap:6px}   /* left clashed with the sidebar's scan button */
 #navHist button{width:34px;height:34px;border-radius:9px;border:1px solid #262626;background:#0c0c0c;color:#d8d8d8;
-  display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
+  display:grid;place-items:center;padding:0;cursor:pointer}
 #navHist button:hover{background:#161616;border-color:#3a3a3a}
 #navHist button:disabled{opacity:.35;cursor:default}
 #navHist svg{width:16px;height:16px}
@@ -654,7 +618,7 @@ body.app-gen #runBtn,body.app-gen #status{display:none!important}   /* Generator
 nav button{position:relative;padding:9px 11px}
 nav button .tip{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;padding:5px 9px;
   border-radius:7px;background:#111;border:1px solid #262626;font-size:12px;white-space:nowrap;color:#fff;
-  opacity:0;pointer-events:none;transition:opacity .05s;z-index:50}
+  opacity:0;pointer-events:nonez-index:50}
 nav button:hover .tip,nav button:focus-visible .tip{opacity:1}
 /* sharp edges on every window, panel, card and pop-up */
 .panel,.panel.glass,.win,.win.glass,.stat,.stat.glass,.glass,header.glass-bar,.modal,.palette,.toast,.log,.list,
@@ -700,7 +664,7 @@ textarea{min-height:64px}
 .res-sort{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)} .res-sort select{width:auto;padding:6px 10px}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:start}
 .cat-card{display:flex;flex-direction:column;gap:9px;min-height:94px;text-align:left;padding:16px;cursor:pointer;color:inherit;font:inherit;
-  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);transition:border-color .15s,background .15s}
+  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius)}
 .cat-card:hover{background:var(--chip-h);border-color:var(--blue)} .cat-card:active{transform:translateY(1px)}
 .cat-card .cat-title{font:700 13px var(--display);letter-spacing:.07em;text-transform:uppercase}
 .cat-card .cat-sum{font-size:13px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
@@ -713,12 +677,7 @@ textarea{min-height:64px}
 .preset-controls select{flex:1 1 150px;min-width:0} .preset-controls input{flex:1 1 130px;min-width:0}
 @media (max-width:460px){.cat-presets-card{grid-column:span 1}}
 /* pop-up windows: quick 0.1s fade-in with a blurred backdrop */
-.modal[open],.palette[open]{animation:popIn .1s ease-out both}
-.modal[open]::backdrop,.palette[open]::backdrop{animation:popBg .1s ease-out both}
 .palette::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
-@keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes popBg{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.modal[open],.palette[open],.modal[open]::backdrop,.palette[open]::backdrop{animation-duration:.001s}}
 /* ---- see-through windows over the spinning 3D logo (backgrounds only, so text stays fully solid) */
 #logo3d{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 html.in-app #logo3d{top:34px;height:calc(100% - 34px)}
@@ -1960,7 +1919,7 @@ footer{background:rgba(5,5,5,.6)}
     <section class="page" data-page="chess">
       <h1>Chess.com</h1><p class="sub">Finds available Chess.com usernames. No account needed.</p>
 
-      <div class="statusline">checked <b id="chChecked">0</b>  available <b id="chAvail">0</b>  taken <span class="taken" id="chTaken">0</span>  errors <span class="err" id="chErr">0</span></div>
+      <div class="statusline">checked <b id="chChecked">0</b>  available <b id="chAvail">0</b>  taken <span class="taken" id="chTaken">0</span>  closed <span class="taken" id="chClosed">0</span>  errors <span class="err" id="chErr">0</span></div>
 
       <div class="panel glass">
         <div class="row" style="justify-content:space-between;align-items:center">
@@ -3033,7 +2992,6 @@ function show(tab){
   if (owner === "dv") { loadDv(); dvLoadResults(); }
   if (owner === "chess") { loadChess(); chLoadResults(); }
   if (tab === "dvactivity" || tab === "dverrors") { const l = $(tab === "dverrors" ? "#dvErrLog" : "#dvSysLog"); l.scrollTop = l.scrollHeight; }
-  stagger(tab);                                                   // v2: cards rise in one after another
 }
 addEventListener("popstate", () => { navigating = true; show(location.hash.slice(1) || "base"); navigating = false; });
 
@@ -3333,14 +3291,18 @@ function renderLog(){
     if (k === "err") { const nb = $("#navErrCnt"); if (nb) { nb.textContent = fmtN(all.length); nb.hidden = !all.length; } }   // count in the menu
     if (w.reverse) {   // merged results window: newest first - new ones pop in at the top instead of a full redraw
       const key = clearedAt[k] + "|" + winFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {   // full redraw: filter/clear changed, or log reset
         el.innerHTML = rows.length ? rows.slice(-500).reverse().map(row).join("")
                                    : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last).reverse();
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}"><span class="t">${e.t}</span>${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
@@ -3349,11 +3311,12 @@ function renderLog(){
       el.innerHTML = rows.length ? rows.slice(-500).map(row).join("")
                                  : `<div class="empty">${winFilter ? "No matches." : w.empty}</div>`;
       w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
     } else if (newest > w._last) {                                  // just append what's new
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
+      el.insertAdjacentHTML("beforeend", rows.filter(e => e.id > w._last).map(row).join(""));
       w._last = newest;
+      for (let extra = el.childElementCount - 500; extra > 0; extra--) el.firstElementChild.remove();
     }
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && logDirty) renderLog(); });
@@ -3433,7 +3396,6 @@ async function poll(){
     const fresh = st.found.filter(n => !prev.includes(n));     // notify / chime only for genuinely new names
     if (fresh.length && foundInit) {
       toast("Available: " + fresh[fresh.length - 1]); chime("found"); fresh.forEach(notify);
-      celebrate();                                                // v2: burst + highlight the new row
     }
   }
   if (!foundInit) document.documentElement.classList.remove("loading");   // first poll landed: skeletons off
@@ -3658,26 +3620,23 @@ function rbxRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = rbxClearedAt[k] + "|" + rbxWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = rbxClearedAt[k] + "|" + rbxWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rbxWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let RBX_RES = [], rbxResShown = [];
@@ -3876,26 +3835,23 @@ function mcRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = mcClearedAt[k] + "|" + mcWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = mcClearedAt[k] + "|" + mcWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${mcWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let MC_RES = [], mcResShown = [];
@@ -4095,26 +4051,23 @@ function ttRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = ttClearedAt[k] + "|" + ttWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = ttClearedAt[k] + "|" + ttWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${ttWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let TT_RES = [], ttResShown = [];
@@ -4314,26 +4267,23 @@ function xRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = xClearedAt[k] + "|" + xWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = xClearedAt[k] + "|" + xWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let X_RES = [], xResShown = [];
@@ -4533,26 +4483,23 @@ function dvRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = dvClearedAt[k] + "|" + dvWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = dvClearedAt[k] + "|" + dvWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${dvWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let DV_RES = [], dvResShown = [];
@@ -4773,7 +4720,7 @@ function chUpdateCards(){
 let chWinFilter = "";
 const CH_WINS = {
   err:   {el: "#chErrLog",   cnt: "#chCntErr",   match: e => e.kind === "err",   empty: "No errors.", text: e => e.text},
-  results: {el: "#chResultsLog", cnt: "#chCntResults", match: e => e.kind === "ok" || e.kind === "taken",
+  results: {el: "#chResultsLog", cnt: "#chCntResults", match: e => e.kind === "ok" || e.kind === "taken" || e.kind === "closed",
           empty: "Results show up here.", text: e => e.text, reverse: true},
   sys:   {el: "#chSysLog",   cnt: "#chCntSys",   match: e => e.kind === "info" || e.kind === "warn", empty: "Press Start to begin.",
           text: e => e.text},
@@ -4791,26 +4738,23 @@ function chRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = chClearedAt[k] + "|" + chWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = chClearedAt[k] + "|" + chWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${chWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let CH_RES = [], chResShown = [];
@@ -4836,6 +4780,7 @@ async function chPoll(){
   $("#chChecked").textContent = fmtN(st.stats.checked);
   $("#chAvail").textContent = fmtN(st.stats.available);
   $("#chTaken").textContent = fmtN(st.stats.taken);
+  $("#chClosed").textContent = fmtN(st.stats.closed);
   $("#chErr").textContent = fmtN(st.stats.errors);
   $("#chStatus").textContent = st.status + (st.elapsed ? " · " + fmtDur(st.elapsed) : "");
   if (currentApp === "chess") syncRunBtn(st.running);
@@ -5015,26 +4960,23 @@ function rtRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = rtClearedAt[k] + "|" + rtWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = rtClearedAt[k] + "|" + rtWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${rtWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let RT_RES = [], rtResShown = [];
@@ -5240,26 +5182,23 @@ function xbRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = xbClearedAt[k] + "|" + xbWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = xbClearedAt[k] + "|" + xbWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${xbWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let XB_RES = [], xbResShown = [];
@@ -5464,26 +5403,23 @@ function psRenderLog(){
     if (w.reverse) {   // newest-first window: new ones pop in at the top instead of a full redraw
       const rows = filtered.slice(-500).reverse();
       const key = psClearedAt[k] + "|" + psWinFilter, newest = rows.length ? rows[0].id : 0;
+      const atTop = el.scrollTop < 20;
       if (w._key !== key || !w._last || !rows.length || newest < w._last) {
         el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
         w._key = key; w._last = newest;
       } else if (newest > w._last) {
         const fresh = rows.filter(e => e.id > w._last);
-        trickleFeed(el, fresh.map(e => `<div class="${e.kind} new">${esc(w.text(e))}</div>`), true, 500);
+        const before = el.scrollHeight;
+        el.insertAdjacentHTML("afterbegin", fresh.map(e => `<div class="${e.kind}">${esc(w.text(e))}</div>`).join(""));
         w._last = newest;
+        for (let extra = el.childElementCount - 500; extra > 0; extra--) el.lastElementChild.remove();
+        el.scrollTop = atTop ? 0 : el.scrollTop + (el.scrollHeight - before);
       }
       continue;
     }
     const rows = filtered.slice(-500);
-    const key = psClearedAt[k] + "|" + psWinFilter, newest = rows.length ? rows[rows.length - 1].id : 0;
-    if (w._key !== key || !w._last || !rows.length || newest < w._last || rows[0].id > w._last) {
-      el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
-      w._key = key; w._last = newest;
-      if (atBottom) el.scrollTop = el.scrollHeight;
-    } else if (newest > w._last) {
-      trickleFeed(el, rows.filter(e => e.id > w._last).map(row), false, 500);
-      w._last = newest;
-    }
+    el.innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">${psWinFilter ? "No matches." : w.empty}</div>`;
+    if (atBottom) el.scrollTop = el.scrollHeight;
   }
 }
 let PS_RES = [], psResShown = [];
@@ -6139,46 +6075,7 @@ function intro(onDone){
 // ================= v2 effects (visual only) =================
 // Numbers count smoothly to their new value instead of jumping.
 function roll(el, n){
-  if (el._v === undefined || REDUCED) { el._v = el._to = n; el.textContent = fmtN(n); return; }
-  if (el._to === n) return;
-  const from = el._v; el._to = n;
-  el.classList.add("roll", "bump"); clearTimeout(el._bt); el._bt = setTimeout(() => el.classList.remove("bump"), 350);
-  const t0 = performance.now(), d = Math.min(700, 250 + Math.abs(n - from) * 40);
-  cancelAnimationFrame(el._raf);
-  const step = now => {
-    const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
-    el._v = Math.max(0, Math.round(from + (n - from) * e)) || 0; el.textContent = fmtN(el._v);   // never "-0"
-    if (k < 1) el._raf = requestAnimationFrame(step);
-  };
-  el._raf = requestAnimationFrame(step);
-}
-
-// A find: sparks fly out of the Available count, the window flashes and the new row glows.
-function celebrate(){
-  const win = $('.win[data-w="results"]');
-  if (!win || !$('.page[data-page="home"]').classList.contains("on")) return;
-  const row = $("#resultsLog div.ok"); if (row) row.classList.add("new");
-  win.classList.add("flash"); setTimeout(() => win.classList.remove("flash"), 1200);
-  if (REDUCED) return;
-  const r = $("#cntResults").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = hueNow();
-  const cols = ["#4ade80", "#8fb8ff", `hsl(${h + 10} 90% 70%)`, `hsl(${h + 18} 85% 72%)`, "#ffffff"];
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement("i"), c = cols[i % cols.length];
-    s.className = "spark"; s.style.cssText = `left:${x}px;top:${y}px;background:${c};box-shadow:0 0 8px ${c}`;
-    document.body.appendChild(s);
-    const a = Math.random() * 6.283, d = 40 + Math.random() * 90;
-    s.animate([{transform: "translate(-50%,-50%) scale(1)", opacity: 1},
-               {transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(.2)`, opacity: 0}],
-              {duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.2,1)"}).onfinish = () => s.remove();
-  }
-}
-
-// Cards rise in one after another when a page opens.
-function stagger(tab){
-  const page = $(`.page[data-page="${tab}"]`); if (!page) return;
-  page.querySelectorAll(".stat,.panel,.win").forEach((el, i) => {
-    el.classList.remove("rise"); el.style.setProperty("--i", Math.min(i, 12)); void el.offsetWidth; el.classList.add("rise");
-  });
+  el._v = el._to = n; el.textContent = fmtN(n);
 }
 
 // The odd shooting star streaks across the background (drawn by the starfield loop).
@@ -6328,12 +6225,8 @@ async function init(){   // started by the lock screen once the password is acce
 <script>
 // ---------- startup animation (separate from the tool: it only draws over the start screen, then removes itself)
 // black -> streaks of light gather into one point -> it flares like a star -> the start screen opens out from that point
-function boot(){   // started by the lock screen, after the PIN: a short, plain fade from black into the app
-  const el = document.getElementById("boot"); if (!el) return;
-  el.classList.add("run");
-  let done = false; const end = () => { if (!done) { done = true; el.remove(); } };
-  el.animate([{opacity: 1}, {opacity: 0}], {duration: 450, delay: 100, easing: "ease-out", fill: "forwards"}).onfinish = end;
-  setTimeout(end, 1500);                                   // never stays up
+function boot(){   // started by the lock screen, after the PIN: removes the start-up cover at once
+  const el = document.getElementById("boot"); if (el) el.remove();
 }
 </script>
 <script>
@@ -6344,33 +6237,13 @@ boot();
 <script>
 // ---------- smooth scrolling: the mouse wheel glides instead of jumping, for the page and the log/list windows.
 // A window that's already at its end passes the scroll on to the page, like normal scrolling does.
-// Shared by the wheel-glide below and the trickle feed further down, so a window easing toward the
-// bottom from a wheel-scroll and one easing there because a new row just landed never fight each other.
-const scrollLive = new Map();                                    // element -> {pos, target, raf, t}
-function scrollStep(el, s, now){
-  const dt = Math.min(.05, (now - s.t) / 1000); s.t = now;
-  if (Math.abs(el.scrollTop - s.pos) > 3) s.pos = el.scrollTop;        // moved by something else (scrollbar, auto-scroll)
-  const k = 1 - Math.pow(1 - .2, dt * 60);                               // same feel at any frame rate
-  s.pos += (s.target - s.pos) * k;
-  if (Math.abs(s.target - s.pos) < .5) { el.scrollTop = s.target; scrollLive.delete(el); return; }
-  el.scrollTop = s.pos;
-  s.raf = requestAnimationFrame(t => scrollStep(el, s, t));
-}
-// Eases an element's scrollTop toward target instead of jumping there - used when a list follows new content in.
-function animateScrollTo(el, target){
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.scrollTop = target; return; }
-  let s = scrollLive.get(el);
-  if (!s) { s = {pos: el.scrollTop, target: el.scrollTop, raf: 0, t: performance.now()}; scrollLive.set(el, s); }
-  s.target = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, target));
-  s.t = performance.now();
-  if (!s.raf) s.raf = requestAnimationFrame(t => scrollStep(el, s, t));
-}
 (function smoothScroll(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const live = new Map();                                    // element -> {pos, target, raf, t}
   const canScroll = (el, dy) => {
     const cs = getComputedStyle(el);
     if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 1) return false;
-    const s = scrollLive.get(el), cur = s ? s.target : el.scrollTop, max = el.scrollHeight - el.clientHeight;
+    const s = live.get(el), cur = s ? s.target : el.scrollTop, max = el.scrollHeight - el.clientHeight;
     return dy < 0 ? cur > 0.5 : cur < max - 0.5;
   };
   const scrollerFor = (t, dy) => {
@@ -6378,49 +6251,30 @@ function animateScrollTo(el, target){
       if (canScroll(el, dy)) return el;
     return document.scrollingElement;
   };
+  function step(el, s, now){
+    const dt = Math.min(.05, (now - s.t) / 1000); s.t = now;
+    if (Math.abs(el.scrollTop - s.pos) > 3) s.pos = el.scrollTop;        // moved by something else (scrollbar, auto-scroll)
+    const k = 1 - Math.pow(1 - .2, dt * 60);                               // same feel at any frame rate
+    s.pos += (s.target - s.pos) * k;
+    if (Math.abs(s.target - s.pos) < .5) { el.scrollTop = s.target; live.delete(el); return; }
+    el.scrollTop = s.pos;
+    s.raf = requestAnimationFrame(t => step(el, s, t));
+  }
   addEventListener("wheel", e => {
     if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
     if (document.documentElement.classList.contains("intro-lock") || document.getElementById("lock") || document.getElementById("boot")) return;
     if (e.target.closest && e.target.closest("dialog, select, input[type=range]")) return;
     const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     const el = scrollerFor(e.target, dy), max = el.scrollHeight - el.clientHeight;
-    let s = scrollLive.get(el);
+    let s = live.get(el);
     if (!s) s = {pos: el.scrollTop, target: el.scrollTop, raf: 0, t: performance.now()};
     const next = Math.max(0, Math.min(max, s.target + dy));
-    if (next === s.target && !scrollLive.has(el)) return;                         // already at the end: nothing to do
+    if (next === s.target && !live.has(el)) return;                         // already at the end: nothing to do
     e.preventDefault();
     s.target = next;
-    if (!scrollLive.has(el)) { scrollLive.set(el, s); s.t = performance.now(); s.raf = requestAnimationFrame(t => scrollStep(el, s, t)); }
+    if (!live.has(el)) { live.set(el, s); s.t = performance.now(); s.raf = requestAnimationFrame(t => step(el, s, t)); }
   }, {passive: false});
 })();
-// ---------- trickle feed: smooths bursts of new log/result rows into a steady drip instead of clumps -
-// several names finishing in the same poll tick used to pop in all at once, then nothing for a while.
-// Too big a backlog (a fast scan outrunning the eye) flushes the rest at once instead of dragging on.
-const TRICKLE_MS = 90, TRICKLE_FLUSH = 40;
-const trickleQ = new Map();   // element -> {rows: [html, ...], reverse, cap}
-function trickleFeed(el, htmls, reverse, cap){
-  if (!el || !htmls.length) return;
-  let q = trickleQ.get(el);
-  if (!q) { q = {rows: [], reverse, cap}; trickleQ.set(el, q); }
-  q.rows.push(...htmls);
-}
-setInterval(() => {
-  for (const [el, q] of trickleQ) {
-    if (!el.isConnected) { trickleQ.delete(el); continue; }
-    if (!q.rows.length) continue;
-    const atEdge = q.reverse ? el.scrollTop < 20 : el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-    const before = el.scrollHeight;
-    const batch = q.rows.length > TRICKLE_FLUSH ? q.rows.splice(0, q.rows.length) : [q.rows.shift()];
-    el.insertAdjacentHTML(q.reverse ? "afterbegin" : "beforeend", batch.join(""));
-    for (let extra = el.childElementCount - q.cap; extra > 0; extra--) (q.reverse ? el.lastElementChild : el.firstElementChild).remove();
-    if (q.reverse) {
-      if (atEdge) animateScrollTo(el, 0);
-      else el.scrollTop += el.scrollHeight - before;     // keep what you were reading in place
-    } else if (atEdge) {
-      animateScrollTo(el, el.scrollHeight);
-    }
-  }
-}, TRICKLE_MS);
 </script>
 <script>
 // ---------- Scan page windows: drag a window's title bar to rearrange them.
@@ -6445,14 +6299,7 @@ function winLayout(gridSel, key){
     wins().forEach(w => { body(w).style.height = ""; w.classList.remove("wide"); });   // normal size (no resizing)
   }
   // the others slide to their new places instead of jumping
-  function flip(except, change){
-    const others = wins().filter(w => w !== except), before = new Map(others.map(w => [w, w.getBoundingClientRect()]));
-    change();
-    others.forEach(w => {
-      const a = before.get(w), b = w.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
-      if (dx || dy) w.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: "translate(0,0)"}], {duration: 220, easing: "cubic-bezier(.2,.8,.2,1)"});
-    });
-  }
+  function flip(change){ change(); }
   const twoCols = () => getComputedStyle(grid).gridTemplateColumns.split(" ").length > 1;
 
   // --- drag to rearrange
@@ -6475,7 +6322,7 @@ function winLayout(gridSel, key){
     // (layout positions, not on-screen ones: a window that's still sliding must not trigger a swap back)
     const gr = grid.getBoundingClientRect(), px = e.clientX - gr.left, py = e.clientY - gr.top;
     const over = wins().find(o => o !== w && px > o.offsetLeft && px < o.offsetLeft + o.offsetWidth && py > o.offsetTop && py < o.offsetTop + o.offsetHeight);
-    if (over) flip(w, () => { const list = wins(); list.indexOf(w) < list.indexOf(over) ? over.after(w) : over.before(w); });
+    if (over) flip(() => { const list = wins(); list.indexOf(w) < list.indexOf(over) ? over.after(w) : over.before(w); });
     // keep the dragged window under the pointer
     w.style.left = w.style.top = "0px";
     const nat = w.getBoundingClientRect();
@@ -6486,10 +6333,8 @@ function winLayout(gridSel, key){
     if (!drag || (e && e.pointerId !== drag.id)) return;
     const {w, on} = drag; drag = null;
     if (!on) return;
-    const dx = parseFloat(w.style.left) || 0, dy = parseFloat(w.style.top) || 0;
     w.style.left = w.style.top = "";
     w.classList.remove("dragging"); root.classList.remove("win-moving");
-    w.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: "translate(0,0)"}], {duration: 240, easing: "cubic-bezier(.2,.8,.2,1)"});   // settle into its slot
     save();
   };
   grid.addEventListener("pointerup", endDrag);
