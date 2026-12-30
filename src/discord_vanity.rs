@@ -312,12 +312,14 @@ impl Pacer {
     }
 
     fn limited(&mut self, retry_after: f64) -> f64 {
-        self.factor = (self.factor * 1.5).min(120.0 / self.dmax.max(0.01));
+        // shortcut: targets a 20s worst-case gap (was 120s) and eases off fast, so a short burst of
+        // 429s can't strand the scan at a multi-minute delay for hundreds of checks afterward
+        self.factor = (self.factor * 1.5).min(20.0 / self.dmax.max(0.01));
         retry_after + rand::rng().random_range(0.2..0.8)
     }
 
     fn eased(&mut self) {
-        self.factor = (self.factor * 0.98).max(1.0);
+        self.factor = (self.factor * 0.85).max(1.0);
     }
 }
 
